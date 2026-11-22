@@ -4,6 +4,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+### Changed
+
+- Scanning or looking up a barcode already in the library offers that food (its sheet, or adding it to the recipe) instead of filling the form from Open Food Facts.
+
 ### Fixed
 
 - The weigh-in reminder shows the app's icon in the status bar again after an update, instead of a white and blue rectangle.

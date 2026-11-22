@@ -79,6 +79,7 @@ export default function FoodPage() {
         dialogRef={dialogRef}
         editingItem={editingItem}
         foodItems={foods.items}
+        existingAction={{ label: 'Voir l’aliment', onSelect: openSheet }}
       />
 
       <FoodSheet

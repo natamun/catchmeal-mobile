@@ -29,12 +29,18 @@ interface BarcodeFieldProps {
   showError: boolean;
   onChange: (value: string) => void;
   onProduct: (product: OffProduct) => void;
+  /**
+   * Called with a valid barcode before Open Food Facts is asked. Returns true
+   * when the form takes over (a food already saved), and nothing is looked up.
+   */
+  onBarcode: (barcode: string) => boolean;
 }
 
 /**
  * Barcode field of the food form, typed or scanned with the camera, then looked
  * up on Open Food Facts to fill the form. The number is checked first
- * (isValidBarcode), so a typo never sends a request.
+ * (isValidBarcode), so a typo never sends a request, and a food already saved
+ * is handed to the form instead (onBarcode).
  */
 export function BarcodeField({
   value,
@@ -42,6 +48,7 @@ export function BarcodeField({
   showError,
   onChange,
   onProduct,
+  onBarcode,
 }: BarcodeFieldProps) {
   const hasCamera = useHasCamera();
   const [isTouched, setIsTouched] = useState(false);
@@ -77,6 +84,9 @@ export function BarcodeField({
     const lookupId = lookupIdRef.current;
     if (!isValidBarcode(code)) {
       setLookupError({ message: INVALID_BARCODE, onField: true });
+      return;
+    }
+    if (onBarcode(code)) {
       return;
     }
     setIsLookingUp(true);

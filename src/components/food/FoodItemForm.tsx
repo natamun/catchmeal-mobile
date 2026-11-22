@@ -112,6 +112,16 @@ function portionOf(form: FoodItemFormState) {
  */
 const significantDigits = (barcode: string) => barcode.replace(/^0+/, '');
 
+/** The foods still in the library that carry this barcode. */
+function foodsWithBarcode(items: FoodItem[], barcode: string): FoodItem[] {
+  return items.filter(
+    (item) =>
+      !item.archived &&
+      item.barcode !== null &&
+      significantDigits(item.barcode) === significantDigits(barcode),
+  );
+}
+
 /**
  * Fills the form with an Open Food Facts product; the values they lack stay
  * empty.
@@ -203,11 +213,17 @@ interface FoodItemFormProps {
   foodItems: FoodItem[];
   /** Receives a food just added, such as a recipe adding it as ingredient. */
   onCreated?: (item: FoodItem) => void;
+  /**
+   * What to do with a food already saved when its barcode is scanned or looked
+   * up: the button's label, and the action once the form has closed.
+   */
+  existingAction: { label: string; onSelect: (item: FoodItem) => void };
 }
 
 /**
  * Dialog to create or edit a food: barcode lookup, name, brand, base quantity
- * and macros. It warns before adding a second food with the same barcode.
+ * and macros. A barcode already in the library offers that food instead of
+ * looking it up, and saving warns before adding a second food with it.
  * Deleting archives the food; duplicating turns the dialog into a new food
  * filled with a copy, until it closes.
  */
@@ -216,6 +232,7 @@ export function FoodItemForm({
   editingItem: openedItem,
   foodItems,
   onCreated,
+  existingAction,
 }: FoodItemFormProps) {
   const [isCopy, setIsCopy] = useState(false);
   // A copy is saved as a new food.
@@ -241,6 +258,8 @@ export function FoodItemForm({
     editingItem?.id ?? null,
   );
   const duplicateDialogRef = useRef<HTMLDialogElement>(null);
+  const existingDialogRef = useRef<HTMLDialogElement>(null);
+  const [existingItems, setExistingItems] = useState<FoodItem[]>([]);
 
   // Updating state during render, the React way to react to a prop change
   // without an effect: when the dialog opens on another food, the form is
@@ -276,14 +295,30 @@ export function FoodItemForm({
 
   const barcode = form.barcode.trim();
   const duplicates =
-    editingItem || barcode === ''
-      ? []
-      : foodItems.filter(
-          (item) =>
-            !item.archived &&
-            item.barcode !== null &&
-            significantDigits(item.barcode) === significantDigits(barcode),
-        );
+    editingItem || barcode === '' ? [] : foodsWithBarcode(foodItems, barcode);
+
+  const handleBarcode = (code: string) => {
+    const found = foodsWithBarcode(foodItems, code);
+    if (found.length === 0) {
+      return false;
+    }
+    setExistingItems(found);
+    existingDialogRef.current?.showModal();
+    return true;
+  };
+
+  // The form is emptied: it was only opened to find this food.
+  const pickExisting = () => {
+    const [item] = existingItems;
+    existingDialogRef.current?.close();
+    if (!item) return;
+    setForm(EMPTY_FORM);
+    resetValidation();
+    setError(null);
+    setBarcodeFieldKey((key) => key + 1);
+    closeDialog();
+    existingAction.onSelect(item);
+  };
 
   const handleProduct = (product: OffProduct) => {
     setForm(productToForm(product));
@@ -401,6 +436,7 @@ export function FoodItemForm({
                 setForm((prev) => ({ ...prev, barcode: value }))
               }
               onProduct={handleProduct}
+              onBarcode={handleBarcode}
             />
           )}
 
@@ -568,6 +604,21 @@ export function FoodItemForm({
         pendingLabel="Enregistrement..."
         isPending={isSubmitting}
         onConfirm={() => void save()}
+        tone="primary"
+      />
+
+      <ConfirmDialog
+        dialogRef={existingDialogRef}
+        title="Aliment déjà enregistré"
+        description={
+          existingItems.length > 1
+            ? `« ${existingItems[0]?.name ?? ''} » et ${existingItems.length - 1} autre${existingItems.length > 2 ? 's' : ''} ont déjà ce code-barres.`
+            : `« ${existingItems[0]?.name ?? ''} » a déjà ce code-barres.`
+        }
+        confirmLabel={existingAction.label}
+        pendingLabel={existingAction.label}
+        isPending={false}
+        onConfirm={pickExisting}
         tone="primary"
       />
     </>

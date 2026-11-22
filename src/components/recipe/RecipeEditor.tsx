@@ -321,6 +321,7 @@ export function IngredientsEditor({ editor }: { editor: IngredientsState }) {
         editingItem={null}
         foodItems={foodItems}
         onCreated={add}
+        existingAction={{ label: 'Ajouter à la recette', onSelect: add }}
       />
     </div>
   );
