@@ -6,6 +6,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ### Changed
 
+- The text for the AI gives the goal in force each day and every change of goal, and asks to check the measured expenditure rather than take it as given.
 - Scanning or looking up a barcode already in the library offers that food (its sheet, or adding it to the recipe) instead of filling the form from Open Food Facts.
 
 ### Fixed

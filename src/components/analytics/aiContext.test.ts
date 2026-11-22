@@ -4,7 +4,11 @@ import type { CompositionEntry } from '../../data/composition';
 import type { Workout } from '../fitness/types';
 import type { Profile } from '../profile/api';
 import { getAge } from '../profile/bmr';
-import { buildAiContext, type AiContextInput } from './aiContext';
+import {
+  buildAiContext,
+  buildAiReview,
+  type AiContextInput,
+} from './aiContext';
 import type { DashboardDay } from './types';
 
 const PROFILE: Profile = {
@@ -174,7 +178,7 @@ describe('buildAiContext', () => {
 
   it('gives the goals as the ones set by the person', () => {
     expect(build()).toContain(
-      '## Objectifs que je me suis fixés (par jour)\n- 2100 kcal, 150 g de protéines, 220 g de glucides, 65 g de lipides',
+      '## Objectifs que je me suis fixés (par jour)\n- Actuels : 2100 kcal, 150 g de protéines, 220 g de glucides, 65 g de lipides',
     );
   });
 
@@ -334,8 +338,8 @@ describe('buildAiContext', () => {
       .filter((line) => /^\| \D{3,5}\. \d/.test(line));
     expect(text).toContain('## Détail par jour');
     expect(rows).toHaveLength(6);
-    expect(text).toContain('| lun. 02/11 | 1800 | 140 | 200 | 60 | – |');
-    expect(text).toContain('| dim. 01/11 | – | – | – | – | – |');
+    expect(text).toContain('| lun. 02/11 | – | 1800 | 140 | 200 | 60 | – |');
+    expect(text).toContain('| dim. 01/11 | – | – | – | – | – | – |');
     expect(text).toContain('(en cours)');
   });
 
@@ -350,8 +354,51 @@ describe('buildAiContext', () => {
       .filter((line) => /^\| \d{2}\/\d{2} →/.test(line));
     expect(text).toContain('## Détail par semaine');
     expect(rows).toHaveLength(9);
-    expect(rows[0]).toBe('| 01/09 → 06/09 | 2/6 | 1900 | 140 | 200 | 60 | – |');
+    expect(rows[0]).toBe(
+      '| 01/09 → 06/09 | 2/6 | – | 1900 | 140 | 200 | 60 | – |',
+    );
     expect(rows[1]).toMatch(/^\| 07\/09 → 13\/09 \|/);
+  });
+
+  it('asks to check the measured expenditure rather than replace it', () => {
+    expect(build()).toContain(
+      'Ne la remplace pas par une formule générique, mais vérifie sa cohérence',
+    );
+  });
+
+  it('gives the goal of each day and its changes over the period', () => {
+    const text = build({
+      days: [
+        day('2026-11-01', { ...meal(2000), goalKcal: 2000, goalProtein: 150 }),
+        day('2026-11-04', { ...meal(1800), goalKcal: 1800, goalProtein: 150 }),
+      ],
+    });
+
+    expect(text).toContain(
+      "- Changements d'objectif sur la période :\n  - Jusqu'au 3 nov. 2026 : 2000 kcal, 150 g de protéines\n  - Depuis le 4 nov. 2026 : 1800 kcal, 150 g de protéines",
+    );
+    expect(text).toContain('| mar. 03/11 | 2000 | – |');
+    expect(text).toContain('| mer. 04/11 | 1800 | 1800 |');
+  });
+
+  it('lists no change of goal when one goal held the whole period', () => {
+    const text = build({
+      days: [day('2026-11-01', { ...meal(2000), goalKcal: 2000 })],
+    });
+    expect(text).not.toContain("Changements d'objectif");
+  });
+
+  it('shows a goal changed within a week in its row', () => {
+    const text = build({
+      from: '2026-09-01',
+      to: '2026-10-31',
+      days: [
+        day('2026-09-01', { ...meal(2000), goalKcal: 2000 }),
+        day('2026-09-03', { ...meal(1800), goalKcal: 1800 }),
+      ],
+    });
+    expect(text).toContain('| 01/09 → 06/09 | 2/6 | 2000 → 1800 | 1900 |');
+    expect(text).toContain('| 07/09 → 13/09 | 0/7 | 1800 |');
   });
 
   it('ends on the question to type', () => {
@@ -465,5 +512,135 @@ describe('buildAiContext', () => {
       );
       expect(text).toContain('| 07/09 → 13/09 | 0 |');
     });
+  });
+});
+
+describe('buildAiReview', () => {
+  const SQUAT = (performedOn: string, weightKg: number): Workout => ({
+    id: Number(performedOn.replaceAll('-', '')),
+    performedOn,
+    items: [
+      {
+        id: 1,
+        exerciseId: 1,
+        exerciseName: 'Squat',
+        kind: 'STRENGTH',
+        sets: [{ reps: 5, weightKg }],
+        cardioSets: [],
+      },
+    ],
+  });
+
+  const review = (input: Partial<AiContextInput> = {}) =>
+    buildAiReview({
+      from: '2026-09-01',
+      to: '2026-11-06',
+      days: [],
+      profile: PROFILE,
+      measured: null,
+      weighIns: [],
+      workouts: [],
+      today: TODAY,
+      ...input,
+    });
+
+  it('asks for the review as a coach, with an optional question at the end', () => {
+    const text = review();
+    expect(text.startsWith('Tu es mon coach nutrition et entraînement.')).toBe(
+      true,
+    );
+    expect(text).toContain('## Le bilan à faire');
+    expect(text).toContain('vérifie sa cohérence');
+    expect(text.endsWith('Question en plus (facultatif) : ')).toBe(true);
+    expect(text).not.toContain('Ma question');
+  });
+
+  it('sums up everything since the first day', () => {
+    const text = review({
+      days: [
+        day('2026-09-01', { ...meal(2000), weight: 84 }),
+        day('2026-11-02', { ...meal(1800), weight: 81 }),
+      ],
+    });
+    expect(text).toContain(
+      '## Depuis le début (1 sept. 2026 → 6 nov. 2026, 67 jours)',
+    );
+    expect(text).toContain('- Moyenne par jour loggé : 1900 kcal');
+    expect(text).toContain('- Poids : 84 → 81 kg (−3 kg)');
+  });
+
+  it('gives every week since the start, with its goal and its sessions', () => {
+    const text = review({
+      days: [day('2026-09-01', { ...meal(2000), goalKcal: 2000 })],
+      workouts: [SQUAT('2026-09-02', 80), SQUAT('2026-09-04', 82.5)],
+    });
+    const rows = text
+      .split('\n')
+      .filter((line) => /^\| \d{2}\/\d{2} →/.test(line));
+
+    expect(text).toContain(
+      '| Semaine | Jours loggés | Objectif kcal | kcal | Protéines (g) | Glucides (g) | Lipides (g) | Poids moyen (kg) | Séances |',
+    );
+    expect(rows).toHaveLength(10);
+    expect(rows[0]).toBe(
+      '| 01/09 → 06/09 | 1/6 | 2000 | 2000 | 140 | 200 | 60 | – | 2 |',
+    );
+  });
+
+  it('lists every change of goal since the start', () => {
+    const text = review({
+      days: [
+        day('2026-09-01', { ...meal(2000), goalKcal: 2000, goalProtein: 150 }),
+        day('2026-10-01', { ...meal(1900), goalKcal: 1900, goalProtein: 150 }),
+        day('2026-11-04', { ...meal(1800), goalKcal: 1800, goalProtein: 160 }),
+      ],
+    });
+    expect(text).toContain(
+      "- Changements d'objectif depuis le début :\n  - Jusqu'au 30 sept. 2026 : 2000 kcal, 150 g de protéines\n  - Du 1 oct. 2026 au 3 nov. 2026 : 1900 kcal, 150 g de protéines\n  - Depuis le 4 nov. 2026 : 1800 kcal, 160 g de protéines",
+    );
+  });
+
+  it('details the last 14 days one by one, today shown as in progress', () => {
+    const text = review({
+      days: [
+        day('2026-10-23', meal(2500)),
+        day('2026-10-24', meal(2100)),
+        day('2026-11-06', meal(600)),
+      ],
+    });
+    const rows = text
+      .split('\n')
+      .filter((line) => /^\| \D{3,5}\. \d/.test(line));
+
+    expect(text).toContain('## Détail des 14 derniers jours');
+    expect(rows).toHaveLength(14);
+    expect(rows[0]).toMatch(/^\| sam\. 24\/10 \|/);
+    expect(rows.at(-1)).toMatch(/^\| ven\. 06\/11 \(en cours\) \|/);
+    expect(text).not.toContain('| ven. 23/10 |');
+  });
+
+  it('details every day of a history shorter than 14 days', () => {
+    const text = review({ from: '2026-11-02' });
+    expect(text).toContain('## Détail des 5 derniers jours');
+  });
+
+  it('gives the sessions of the last 14 days and the loads since the start', () => {
+    const text = review({
+      workouts: [SQUAT('2026-09-02', 80), SQUAT('2026-11-03', 90)],
+    });
+
+    expect(text).toContain('## Entraînement depuis le début\n- Séances : 2');
+    expect(text).toContain(
+      '- Charge max, de la première à la dernière séance :\n  - Squat : 80 → 90 kg',
+    );
+    expect(text).toContain(
+      '## Séances des 14 derniers jours\n| Jour | Exercices |\n|---|---|\n| mar. 03/11 | Squat : 5×90 kg |\n',
+    );
+    expect(text).not.toContain('5×80');
+  });
+
+  it('says when there was no session lately', () => {
+    const text = review({ workouts: [SQUAT('2026-09-02', 80)] });
+    expect(text).toContain('## Séances des 14 derniers jours\n- Aucune séance');
   });
 });

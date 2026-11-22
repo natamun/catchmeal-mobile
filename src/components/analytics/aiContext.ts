@@ -178,7 +178,83 @@ function profileLines(profile: Profile, body: BodyNow) {
   return lines.length > 0 ? lines : ['- Non renseigné'];
 }
 
-function goalsLines(profile: Profile, body: BodyNow) {
+/** The calorie and protein goals in force over a run of days, both included. */
+interface GoalRun {
+  from: string;
+  to: string;
+  kcal: number | null;
+  protein: number | null;
+}
+
+const dayBefore = (day: string) => {
+  const date = startOfDay(day);
+  return toDateKey(
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1),
+  );
+};
+
+/**
+ * The goals in force from the first day with data to `to`, one run per goal:
+ * a run ends the day before the next one starts.
+ */
+function goalRuns(days: DashboardDay[], to: string): GoalRun[] {
+  const runs: GoalRun[] = [];
+  for (const entry of days) {
+    const last = runs.at(-1);
+    if (
+      last &&
+      last.kcal === entry.goalKcal &&
+      last.protein === entry.goalProtein
+    ) {
+      continue;
+    }
+    if (last) last.to = dayBefore(entry.day);
+    runs.push({
+      from: entry.day,
+      to,
+      kcal: entry.goalKcal,
+      protein: entry.goalProtein,
+    });
+  }
+  return runs;
+}
+
+const goalOn = (runs: GoalRun[], day: string) =>
+  runs.find((run) => run.from <= day && day <= run.to)?.kcal ?? null;
+
+const describeGoal = ({ kcal, protein }: GoalRun) =>
+  kcal === null
+    ? 'aucun objectif'
+    : [`${kcal} kcal`, protein !== null && `${protein} g de protéines`]
+        .filter(Boolean)
+        .join(', ');
+
+/**
+ * Each change of goal, so a day is judged on the goal of that day: the
+ * first run may have begun before the first day given, so it has no start.
+ */
+function goalHistoryLines(runs: GoalRun[], scope: string) {
+  if (runs.length < 2) return [];
+  return [
+    `- Changements d'objectif ${scope} :`,
+    ...runs.map((run, index) => {
+      const when =
+        index === 0
+          ? `Jusqu'au ${longDate(run.to)}`
+          : index === runs.length - 1
+            ? `Depuis le ${longDate(run.from)}`
+            : `Du ${longDate(run.from)} au ${longDate(run.to)}`;
+      return `  - ${when} : ${describeGoal(run)}`;
+    }),
+  ];
+}
+
+function goalsLines(
+  profile: Profile,
+  body: BodyNow,
+  runs: GoalRun[],
+  scope: string,
+) {
   const goals = [
     profile.dailyCalorieGoal !== null && `${profile.dailyCalorieGoal} kcal`,
     profile.dailyProteinGoal !== null &&
@@ -189,7 +265,10 @@ function goalsLines(profile: Profile, body: BodyNow) {
   ].filter(Boolean);
   const protein = proteinRule(body.goalType, body.fatFreeMass);
   return [
-    goals.length > 0 ? `- ${goals.join(', ')}` : '- Aucun objectif fixé',
+    goals.length > 0
+      ? `- Actuels : ${goals.join(', ')}`
+      : '- Aucun objectif fixé',
+    ...goalHistoryLines(runs, scope),
     `- L'app recommande ${formatKg(protein.perKg)} g de protéines par kg ${
       protein.onLeanMass ? 'de masse maigre' : 'de poids'
     } pour cet objectif`,
@@ -211,7 +290,7 @@ function compositionLine(
     : null;
 }
 
-/** How the app measures the expenditure, for the AI not to redo it. */
+/** How the app measures the expenditure, for the AI to check it. */
 const EXPENDITURE_METHOD =
   "- Méthode de l'app : moyenne des calories loggées, moins la tendance du poids (régression sur les pesées) × 7700 kcal par kg, sur les 4 dernières semaines";
 
@@ -328,27 +407,51 @@ function weekSplitLines(eaten: DashboardDay[]) {
 
 const MACRO_HEADERS = 'kcal | Protéines (g) | Glucides (g) | Lipides (g)';
 
+/**
+ * How to read the export: the AI checks the measured expenditure rather than
+ * swapping it for a formula, and a day without meals is missing, not empty.
+ */
+const READING_RULES = [
+  '## Comment lire ces données',
+  "- La dépense mesurée par l'app vient de mon journal et de mes pesées (méthode plus bas). Ne la remplace pas par une formule générique, mais vérifie sa cohérence avec mes apports et l'évolution de mon poids, et dis-moi si elle te paraît fausse et pourquoi.",
+  "- Un jour sans repas loggé n'est pas un jour à 0 kcal : il manque au journal.",
+];
+
 function dailyTable(
   calendar: string[],
   byDay: Map<string, DashboardDay>,
+  runs: GoalRun[],
   todayKey: string,
 ) {
   const rows = calendar.map((day) => {
     const entry = byDay.get(day);
     const label = `${weekdayDate(day)}${day === todayKey ? ' (en cours)' : ''}`;
-    return `| ${label} | ${cell(entry?.totalKcal ?? null)} | ${cell(entry?.totalProtein ?? null)} | ${cell(entry?.totalCarbs ?? null)} | ${cell(entry?.totalFat ?? null)} | ${cell(entry?.weight ?? null, formatKg)} |`;
+    return `| ${label} | ${cell(goalOn(runs, day))} | ${cell(entry?.totalKcal ?? null)} | ${cell(entry?.totalProtein ?? null)} | ${cell(entry?.totalCarbs ?? null)} | ${cell(entry?.totalFat ?? null)} | ${cell(entry?.weight ?? null, formatKg)} |`;
   });
   return [
-    `| Jour | ${MACRO_HEADERS} | Poids (kg) |`,
-    '|---|---|---|---|---|---|',
+    `| Jour | Objectif kcal | ${MACRO_HEADERS} | Poids (kg) |`,
+    '|---|---|---|---|---|---|---|',
     ...rows,
   ];
 }
 
+/** "2000" for one goal over the week, "2000 → 1800" when it changed. */
+function weekGoal(week: string[], runs: GoalRun[]) {
+  const goals: number[] = [];
+  for (const day of week) {
+    const goal = goalOn(runs, day);
+    if (goal !== null && goal !== goals.at(-1)) goals.push(goal);
+  }
+  return goals.length === 0 ? NONE : goals.join(' → ');
+}
+
+/** With the workouts given, a column counts the sessions of each week. */
 function weeklyTable(
   calendar: string[],
   byDay: Map<string, DashboardDay>,
+  runs: GoalRun[],
   todayKey: string,
+  workouts?: readonly Workout[],
 ) {
   const rows: string[] = [];
   for (const week of groupDays(calendar[0], calendar.at(-1)!, 'week')) {
@@ -364,13 +467,16 @@ function weeklyTable(
         String(Math.round(n)),
       );
     const weight = average(entries.flatMap((entry) => entry.weight ?? []));
+    const sessions = workouts
+      ? ` ${workouts.filter(({ performedOn }) => performedOn >= week[0] && performedOn <= week.at(-1)!).length} |`
+      : '';
     rows.push(
-      `| ${shortDate(week[0])} → ${shortDate(week.at(-1)!)} | ${eaten.length}/${countable} | ${mean('totalKcal')} | ${mean('totalProtein')} | ${mean('totalCarbs')} | ${mean('totalFat')} | ${cell(weight, formatKg)} |`,
+      `| ${shortDate(week[0])} → ${shortDate(week.at(-1)!)} | ${eaten.length}/${countable} | ${weekGoal(week, runs)} | ${mean('totalKcal')} | ${mean('totalProtein')} | ${mean('totalCarbs')} | ${mean('totalFat')} | ${cell(weight, formatKg)} |${sessions}`,
     );
   }
   return [
-    `| Semaine | Jours loggés | ${MACRO_HEADERS} | Poids moyen (kg) |`,
-    '|---|---|---|---|---|---|---|',
+    `| Semaine | Jours loggés | Objectif kcal | ${MACRO_HEADERS} | Poids moyen (kg) |${workouts ? ' Séances |' : ''}`,
+    `|---|---|---|---|---|---|---|---|${workouts ? '---|' : ''}`,
     ...rows,
   ];
 }
@@ -392,24 +498,53 @@ function describeItem(item: WorkoutItem) {
   return `${item.exerciseName} : ${item.cardioSets.map(describeCardioSet).join(', puis ')}`;
 }
 
+/** The sessions from `first` to `last`, both included, the oldest first. */
+const workoutsBetween = (
+  workouts: readonly Workout[],
+  first: string,
+  last: string,
+) =>
+  workouts
+    .filter(({ performedOn }) => performedOn >= first && performedOn <= last)
+    .sort((a, b) => a.performedOn.localeCompare(b.performedOn));
+
+/** One row per session, with each exercise and its sets. */
+function sessionTable(workouts: Workout[]) {
+  return [
+    '| Jour | Exercices |',
+    '|---|---|',
+    ...workouts.map(
+      (workout) =>
+        `| ${weekdayDate(workout.performedOn)} | ${inCell(workout.items.map(describeItem).join(' ; '))} |`,
+    ),
+  ];
+}
+
 /**
- * The training of the period: how many days of sessions, the volume lifted
- * and the cardio, then one row per session up to 31 days, or beyond, the
- * sessions per week and how the heaviest load of each exercise moved.
- * Their calories are not given: a measured expenditure already holds the
- * training, the AI is told so.
+ * How the training is detailed after its totals: a row per session, the
+ * sessions per week with the heaviest load of each exercise, or that load
+ * alone when another table already counts the sessions.
+ */
+type SportDetail = 'sessions' | 'weeks' | 'progress';
+
+/**
+ * The training of the period: how many sessions, the volume lifted and the
+ * cardio, then its detail. Their calories are not given: a measured
+ * expenditure already holds the training, the AI is told so.
  */
 function sportLines(
   calendar: string[],
   allWorkouts: readonly Workout[],
   measured: MeasuredExpenditure | null,
-  isDaily: boolean,
+  detail: SportDetail,
+  isWholeHistory = false,
 ) {
-  const [first, last] = [calendar[0], calendar.at(-1)!];
-  const workouts = allWorkouts
-    .filter(({ performedOn }) => performedOn >= first && performedOn <= last)
-    .sort((a, b) => a.performedOn.localeCompare(b.performedOn));
-  if (workouts.length === 0) return ['- Aucune séance sur la période'];
+  const workouts = workoutsBetween(allWorkouts, calendar[0], calendar.at(-1)!);
+  if (workouts.length === 0) {
+    return [
+      `- Aucune séance ${isWholeHistory ? 'depuis le début' : 'sur la période'}`,
+    ];
+  }
 
   const totals = summarizeWorkouts(workouts);
   const lines = [`- Séances : ${workouts.length}`];
@@ -432,16 +567,8 @@ function sportLines(
     );
   }
 
-  if (isDaily) {
-    lines.push(
-      '',
-      '| Jour | Exercices |',
-      '|---|---|',
-      ...workouts.map(
-        (workout) =>
-          `| ${weekdayDate(workout.performedOn)} | ${inCell(workout.items.map(describeItem).join(' ; '))} |`,
-      ),
-    );
+  if (detail === 'sessions') {
+    lines.push('', ...sessionTable(workouts));
     return lines;
   }
 
@@ -455,17 +582,15 @@ function sportLines(
   });
   if (progress.length > 0) {
     lines.push(
-      '- Charge max, de la première à la dernière séance de la période :',
+      `- Charge max, de la première à la dernière séance${isWholeHistory ? '' : ' de la période'} :`,
       ...progress,
     );
   }
+  if (detail === 'progress') return lines;
 
   lines.push('', '| Semaine | Séances |', '|---|---|');
   for (const week of groupDays(calendar[0], calendar.at(-1)!, 'week')) {
-    const inWeek = workouts.filter(
-      ({ performedOn }) =>
-        performedOn >= week[0] && performedOn <= week.at(-1)!,
-    );
+    const inWeek = workoutsBetween(workouts, week[0], week.at(-1)!);
     lines.push(
       `| ${shortDate(week[0])} → ${shortDate(week.at(-1)!)} | ${inWeek.length} |`,
     );
@@ -473,26 +598,13 @@ function sportLines(
   return lines;
 }
 
-/**
- * A summary of a period to paste into an AI chat: the profile (age, never the
- * birth date) with the latest weigh-in and body composition, the goal and
- * its alert, the goals set with the protein the app advises, the measured
- * expenditure, the period's averages (a weekday against a weekend day too)
- * and measures, its training sessions, then the detail, day by day up to 31
- * days and by week, Monday to Sunday, beyond. Today's meals are left out of the averages: the day is not over.
- * It ends on "Ma question :" for the question to be typed after it.
- */
-export function buildAiContext({
-  from,
-  to,
-  days,
+/** What the weigh-ins and the profile tell of the body and of the goal. */
+function bodyNowOf({
   profile,
-  measured,
   weighIns: allWeighIns,
   goalStart = null,
-  workouts,
   today = new Date(),
-}: AiContextInput) {
+}: AiContextInput): BodyNow {
   const latestWeighIn = [...allWeighIns].sort((a, b) =>
     b.loggedAt.localeCompare(a.loggedAt),
   )[0];
@@ -506,7 +618,7 @@ export function buildAiContext({
           effectiveTargetWeight(profile, fatFreeMass),
         )
       : 'MAINTAIN');
-  const body: BodyNow = {
+  return {
     latestWeighIn,
     measuredEntry,
     fatFreeMass,
@@ -530,9 +642,18 @@ export function buildAiContext({
       today,
     ),
   };
-  const todayKey = toDateKey(today);
+}
+
+/**
+ * The logged days and their averages from `from` to `to` (today left out:
+ * the day is not over), a weekday against a weekend day, and the measures.
+ */
+function periodLines(
+  { from, to, days, weighIns }: AiContextInput,
+  body: BodyNow,
+  todayKey: string,
+) {
   const calendar = calendarDays(from, to);
-  const byDay = new Map(days.map((day) => [day.day, day]));
   const hasToday = calendar.includes(todayKey);
   const eaten = days.filter(
     (day) => day.totalKcal !== null && day.day !== todayKey,
@@ -541,9 +662,8 @@ export function buildAiContext({
   const mean = (
     key: 'totalKcal' | 'totalProtein' | 'totalCarbs' | 'totalFat',
   ) => Math.round(average(eaten.map((day) => day[key]!)) ?? 0);
-  const weighIns = days.filter((day) => day.weight !== null).length;
 
-  const period = [
+  const lines = [
     `- Jours avec repas loggés : ${eaten.length} sur ${countable}${
       hasToday ? " (aujourd'hui n'est pas compté, la journée est en cours)" : ''
     }`,
@@ -551,46 +671,142 @@ export function buildAiContext({
       ? `- Moyenne par jour loggé : ${mean('totalKcal')} kcal, ${mean('totalProtein')} g de protéines, ${mean('totalCarbs')} g de glucides, ${mean('totalFat')} g de lipides`
       : '- Aucun repas loggé sur la période',
     ...weekSplitLines(eaten),
-    `- Pesées : ${weighIns}`,
+    `- Pesées : ${days.filter((day) => day.weight !== null).length}`,
     ...measureLines(from, days),
   ];
-  const composition = compositionLine(from, to, allWeighIns);
-  if (composition) period.push(composition);
+  const composition = compositionLine(from, to, weighIns);
+  if (composition) lines.push(composition);
   if (
-    measuredEntry ||
+    body.measuredEntry ||
     days.some((day) => MEASURES.slice(1).some(({ key }) => day[key] !== null))
   ) {
-    period.push(
+    lines.push(
       '- La composition corporelle vient de ma balance (impédancemétrie) : approximative, à lire en tendance',
     );
   }
+  return lines;
+}
 
+/** The days of the review shown one by one: the last two weeks. */
+const REVIEW_DAILY_DAYS = 14;
+
+const REVIEW_REQUEST = [
+  '## Le bilan à faire',
+  '1. Verdict en deux phrases : suis-je sur la trajectoire de mon objectif ?',
+  '2. Semaine écoulée face à la précédente : apport moyen, protéines, régularité du journal, écart semaine / week-end.',
+  '3. Bilan énergétique : la dépense mesurée est-elle cohérente avec mes apports et mon poids ? Puis déficit ou surplus réel, et si la tendance du poids correspond au rythme visé.',
+  "4. Progression depuis le début : poids, composition, charges, et l'effet de chaque changement d'objectif.",
+  '5. Entraînement : régularité, progression, stagnations.',
+  "6. Trois actions concrètes et chiffrées au plus pour la semaine qui vient. Si l'objectif calorique doit changer, donne le nouveau chiffre et pourquoi.",
+  '',
+  'Sois direct et chiffré, sans encouragements ni avertissements médicaux génériques. Si une donnée manque pour conclure, dis-le au lieu de deviner.',
+];
+
+/**
+ * A summary of a period to paste into an AI chat: how to read it, the
+ * profile (age, never the birth date) with the latest weigh-in and body
+ * composition, the goal and its alert, the goals set and their changes over
+ * the period with the protein the app advises, the measured expenditure, the
+ * period's averages (a weekday against a weekend day too) and measures, its
+ * training sessions, then the detail with the goal of each day, day by day
+ * up to 31 days and by week, Monday to Sunday, beyond. Today's meals are left
+ * out of the averages: the day is not over. It ends on "Ma question :" for
+ * the question to be typed after it.
+ */
+export function buildAiContext(input: AiContextInput) {
+  const { from, to, days, profile, measured, workouts } = input;
+  const today = input.today ?? new Date();
+  const body = bodyNowOf(input);
+  const todayKey = toDateKey(today);
+  const calendar = calendarDays(from, to);
+  const byDay = new Map(days.map((day) => [day.day, day]));
+  const runs = goalRuns(days, to);
   const isDaily = calendar.length <= DAILY_DETAIL_MAX_DAYS;
+
   return [
     'Voici mes données de suivi nutritionnel, tirées de mon app. Analyse-les et réponds à ma question à la fin.',
+    '',
+    ...READING_RULES,
     '',
     '## Profil',
     ...profileLines(profile, body),
     '',
     '## Objectifs que je me suis fixés (par jour)',
-    ...goalsLines(profile, body),
+    ...goalsLines(profile, body, runs, 'sur la période'),
     '',
     "## Dépense mesurée par l'app",
     ...expenditureLines(measured, profile, body, today),
     '',
     `## Période du ${longDate(from)} au ${longDate(to)} (${calendar.length} jours)`,
-    ...period,
+    ...periodLines(input, body, todayKey),
     '',
     '## Sport sur la période',
-    ...sportLines(calendar, workouts, measured, isDaily),
+    ...sportLines(calendar, workouts, measured, isDaily ? 'sessions' : 'weeks'),
     '',
     isDaily
       ? '## Détail par jour'
       : '## Détail par semaine (moyennes des jours loggés)',
     ...(isDaily
-      ? dailyTable(calendar, byDay, todayKey)
-      : weeklyTable(calendar, byDay, todayKey)),
+      ? dailyTable(calendar, byDay, runs, todayKey)
+      : weeklyTable(calendar, byDay, runs, todayKey)),
     '',
     'Ma question : ',
+  ].join('\n');
+}
+
+/**
+ * The weekly review to paste into a new AI chat, from `from` (the first day
+ * with data) to `to` (today): the coach's role and how to read the data, the
+ * profile, the goals and every change of them, the measured expenditure,
+ * everything since the start (averages, measures, the training and its
+ * loads), a row per week with its goal and sessions, the last two weeks day
+ * by day with their sessions, then the review to make. It ends on an
+ * optional question.
+ */
+export function buildAiReview(input: AiContextInput) {
+  const { from, to, days, profile, measured, workouts } = input;
+  const today = input.today ?? new Date();
+  const body = bodyNowOf(input);
+  const todayKey = toDateKey(today);
+  const calendar = calendarDays(from, to);
+  const byDay = new Map(days.map((day) => [day.day, day]));
+  const runs = goalRuns(days, to);
+  const recent = calendar.slice(-REVIEW_DAILY_DAYS);
+  const recentWorkouts = workoutsBetween(workouts, recent[0], to);
+
+  return [
+    "Tu es mon coach nutrition et entraînement. Voici l'export complet de mon app de suivi, depuis le premier jour, que je te donne chaque semaine après ma pesée. Fais le bilan de la semaine écoulée et suis ma progression sur tout l'historique.",
+    '',
+    ...READING_RULES,
+    '',
+    '## Profil',
+    ...profileLines(profile, body),
+    '',
+    '## Objectifs (par jour)',
+    ...goalsLines(profile, body, runs, 'depuis le début'),
+    '',
+    "## Dépense mesurée par l'app",
+    ...expenditureLines(measured, profile, body, today),
+    '',
+    `## Depuis le début (${longDate(from)} → ${longDate(to)}, ${calendar.length} jours)`,
+    ...periodLines(input, body, todayKey),
+    '',
+    '## Historique par semaine (moyennes des jours loggés)',
+    ...weeklyTable(calendar, byDay, runs, todayKey, workouts),
+    '',
+    '## Entraînement depuis le début',
+    ...sportLines(calendar, workouts, measured, 'progress', true),
+    '',
+    `## Détail des ${recent.length} derniers jours`,
+    ...dailyTable(recent, byDay, runs, todayKey),
+    '',
+    `## Séances des ${recent.length} derniers jours`,
+    ...(recentWorkouts.length === 0
+      ? ['- Aucune séance']
+      : sessionTable(recentWorkouts)),
+    '',
+    ...REVIEW_REQUEST,
+    '',
+    'Question en plus (facultatif) : ',
   ].join('\n');
 }
