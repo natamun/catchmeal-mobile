@@ -5,7 +5,7 @@ import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
 import { createMeal } from './meals';
-import { getDashboard } from './stats';
+import { getDashboard, getFirstDataDay } from './stats';
 
 let db: Database;
 
@@ -178,5 +178,38 @@ describe('getDashboard', () => {
     await expect(getDashboard(db, '01.11.2026', '2026-11-07')).rejects.toThrow(
       DataError,
     );
+  });
+});
+
+describe('getFirstDataDay', () => {
+  const logWorkout = (day: string) =>
+    db.run('INSERT INTO workout (performed_on) VALUES (?)', [day]);
+
+  it('returns null while nothing was logged', async () => {
+    await setGoal('2026-11-01T08:00:00.000Z', 2200);
+    expect(await getFirstDataDay(db)).toBeNull();
+  });
+
+  it('takes the earliest of the meals, weigh-ins and sessions', async () => {
+    await logMeal('2026-11-08', 500);
+    await logMeal('2026-11-12', 500);
+    expect(await getFirstDataDay(db)).toBe('2026-11-08');
+    await logWorkout('2026-11-06');
+    expect(await getFirstDataDay(db)).toBe('2026-11-06');
+    await weighIn('2026-11-04T07:00:00.000Z', 80);
+    expect(await getFirstDataDay(db)).toBe('2026-11-04');
+  });
+
+  it('counts a weigh-in on its local day', async () => {
+    await logMeal('2026-11-08', 500);
+    // 23:30 UTC on the 6th is 00:30 on the 7th in Zurich.
+    await weighIn('2026-11-06T23:30:00.000Z', 80);
+    expect(await getFirstDataDay(db)).toBe('2026-11-07');
+  });
+
+  it('ignores a goal set before anything was logged', async () => {
+    await setGoal('2026-11-01T08:00:00.000Z', 2200);
+    await logMeal('2026-11-08', 500);
+    expect(await getFirstDataDay(db)).toBe('2026-11-08');
   });
 });

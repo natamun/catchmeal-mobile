@@ -14,3 +14,10 @@ export async function getDashboard(
   throwIfAborted(signal);
   return days;
 }
+
+/** The first day with a logged meal, a weigh-in or a session, if any. */
+export async function getFirstDataDay(signal?: AbortSignal) {
+  const day = await stats.getFirstDataDay(await getDatabase());
+  throwIfAborted(signal);
+  return day;
+}

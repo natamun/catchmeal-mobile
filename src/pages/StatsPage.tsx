@@ -15,21 +15,35 @@ import { useProfile } from '../components/profile/profileContext';
 import { Card } from '../components/ui/Card';
 import { LoadError } from '../components/ui/LoadError';
 import { useDashboard } from '../hooks/useDashboard';
+import { useFirstDataDay } from '../hooks/useFirstDataDay';
 import { useTraining } from '../hooks/useTraining';
-import { toDateKey } from '../utils/dateKey';
+import { startOfDay, toDateKey } from '../utils/dateKey';
 
 /** Under three weeks, the sessions chart holds one or two bars: the count says it all. */
 const MIN_SESSIONS_CHART_DAYS = 21;
 
 /**
  * Stats page: a period, the summary of it in one block, then the calorie,
- * measure and sessions charts, and a summary to ask an AI.
+ * measure and sessions charts, and a summary to ask an AI. The period starts
+ * no earlier than the first day with data, so the days before the app was
+ * used neither show as gaps nor lower the averages.
  */
 export default function StatsPage() {
   const [period, setPeriod] = useState(() => lastDays(7));
   const [measure, setMeasure] = useState<MeasureKey>('weight');
-  const from = toDateKey(period.from);
+  const firstDataDay = useFirstDataDay();
   const to = toDateKey(period.to);
+  const chosenFrom = toDateKey(period.from);
+  // A period wholly before the first data stays as chosen: empty, as it was.
+  const from =
+    firstDataDay !== null && chosenFrom < firstDataDay && firstDataDay <= to
+      ? firstDataDay
+      : chosenFrom;
+  const shownPeriod = useMemo(
+    () =>
+      from === chosenFrom ? period : { ...period, from: startOfDay(from) },
+    [from, chosenFrom, period],
+  );
   const { days, isLoading, hasError, retry } = useDashboard(from, to);
   const training = useTraining(from, to);
   const { profile } = useProfile();
@@ -40,7 +54,11 @@ export default function StatsPage() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <PeriodSelector period={period} onChange={setPeriod} />
+      <PeriodSelector
+        period={period}
+        shownFrom={shownPeriod.from}
+        onChange={setPeriod}
+      />
 
       {hasError ? (
         <Card flush>
@@ -63,7 +81,7 @@ export default function StatsPage() {
             measure={measure}
             onMeasureChange={setMeasure}
             days={days}
-            period={period}
+            period={shownPeriod}
             isLoading={isLoading}
           />
           {summary.periodDays >= MIN_SESSIONS_CHART_DAYS && (

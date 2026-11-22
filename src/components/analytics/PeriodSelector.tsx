@@ -36,14 +36,21 @@ function activePreset({ from, to }: DateRange, today: Date) {
 
 interface PeriodSelectorProps {
   period: DateRange;
+  /** Where the stats really start: later than `period` before the first data. */
+  shownFrom?: Date;
   onChange: (period: DateRange) => void;
 }
 
 /**
  * Period of the stats page on one row: a calendar for any range (up to 90
- * days around today) and shortcuts for the last 7, 30 or 90 days.
+ * days around today) and shortcuts for the last 7, 30 or 90 days. The label
+ * gives the days really shown (`shownFrom`), the shortcut stays the one chosen.
  */
-export function PeriodSelector({ period, onChange }: PeriodSelectorProps) {
+export function PeriodSelector({
+  period,
+  shownFrom = period.from,
+  onChange,
+}: PeriodSelectorProps) {
   const today = new Date();
   const preset = activePreset(period, today);
   // The calendar takes the accent only for a range of its own; with a
@@ -69,9 +76,9 @@ export function PeriodSelector({ period, onChange }: PeriodSelectorProps) {
         >
           <CalendarDays className="h-4 w-4 shrink-0" />
           <span className="truncate">
-            {isSameDay(period.from, period.to)
+            {isSameDay(shownFrom, period.to)
               ? formatDay(period.to)
-              : `${formatDay(period.from)} – ${formatDay(period.to)}`}
+              : `${formatDay(shownFrom)} – ${formatDay(period.to)}`}
           </span>
         </span>
       </CalendarButton>

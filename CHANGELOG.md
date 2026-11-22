@@ -8,6 +8,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The weigh-in reminder shows the app's icon in the status bar again after an update, instead of a white and blue rectangle.
 - The goal's starting weight is the weigh-in made just before the goal began, no longer a later one that can be heavier.
+- The stats start at the first day with a meal, a weigh-in or a session: the days before the app was used no longer show as gaps nor lower the averages.
 
 ## [0.13.0] - 2026-11-18
 

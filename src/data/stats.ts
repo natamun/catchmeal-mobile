@@ -116,3 +116,26 @@ export async function getDashboard(
     };
   });
 }
+
+/**
+ * The first day (YYYY-MM-DD, local) with a logged meal, a weigh-in or a
+ * session, or null while the app holds none: the stats start there. Goals do
+ * not count, since one can be set before anything is logged.
+ */
+export async function getFirstDataDay(db: Executor): Promise<string | null> {
+  const [row] = await db.query<{
+    meal: string | null;
+    weighIn: string | null;
+    workout: string | null;
+  }>(
+    `SELECT (SELECT min(logged_at) FROM meal) AS meal,
+            (SELECT min(logged_at) FROM weight_log) AS weighIn,
+            (SELECT min(performed_on) FROM workout) AS workout`,
+  );
+  const days = [
+    row.meal,
+    row.weighIn && toDateKey(new Date(row.weighIn)),
+    row.workout,
+  ].filter((day): day is string => day !== null);
+  return days.length > 0 ? days.sort()[0] : null;
+}
