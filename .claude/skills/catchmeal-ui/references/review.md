@@ -24,7 +24,7 @@ Read the code of the screen first; then, for balance, spacing and the overall fe
 - Tokens only, works in a dark and a light theme.
 - One radius per kind of element, one icon weight, type sizes from the existing scale.
 - Two controls doing the same job look the same.
-- An edit view shows at least what the read view shows; controls sharing a row share its width; no title is cut by its action.
+- An edit view shows at least what the read view shows; controls sharing a row share its width; no title is cut by its action; no button label wraps to a second line at 360 px.
 
 **States**
 - Default, pressed (every tappable, third-party pieces included), disabled, and loading when the action waits.

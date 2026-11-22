@@ -36,7 +36,7 @@ CatCHMeal is a phone app (Capacitor web view, Galaxy S21+, one hand, often at th
 - **Form length decides the container**: a short edit fits a dialog; a long or multi-step form is a flow page (`FlowLayer`), not a tall dialog.
 - **Pickers use a mobile pattern** (`BottomSheet`, or an inline strip), not a small bubble under the field. A sheet closes with its ×, the back button, a tap outside and a swipe down.
 - **Similar things behave the same**: if tapping an exercise opens its stats, tapping a food should too. Same list, same row, same gesture.
-- **An edit view shows at least what the read view shows** (the kcal of each entry). **Controls sharing a row share its width**, with no empty gap between them, and an action never cuts the title beside it.
+- **An edit view shows at least what the read view shows** (the kcal of each entry). **Controls sharing a row share its width**, with no empty gap between them, and an action never cuts the title beside it. **A button's label stays on one line**: buttons go side by side only if each label with its icon fits in its share of a 360 px row; otherwise they stack, one per row, full width.
 - **Every stat earns its place**: say what decision it helps the user make, or what motivates them. A figure nobody acts on goes.
 - **Step buttons are explicit**: "+10" and "+1" beside a typed value, never ambiguous symbols like "++" or "--".
 - **Search fields have a clear (×) button** once they hold text.
