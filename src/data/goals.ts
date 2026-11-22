@@ -164,6 +164,30 @@ export function goalStartOf(changes: readonly GoalChange[]): string | null {
   return start?.startDate ?? null;
 }
 
+/** How old a weigh-in made before a goal can be to still be its start. */
+const START_WEIGH_IN_MAX_DAYS = 7;
+
+/**
+ * The weigh-in a goal starts from: the last one made before the goal began,
+ * when it is at most a week older, else the first one made since. The
+ * weigh-ins come the latest first. Undefined when none fits.
+ */
+export function goalStartWeighIn<T extends { loggedAt: string }>(
+  weighIns: readonly T[],
+  began: Date,
+): T | undefined {
+  const start = began.getTime();
+  const before = weighIns.find((entry) => Date.parse(entry.loggedAt) <= start);
+  if (
+    before &&
+    start - Date.parse(before.loggedAt) <=
+      START_WEIGH_IN_MAX_DAYS * 24 * 60 * 60 * 1000
+  ) {
+    return before;
+  }
+  return weighIns.filter((entry) => Date.parse(entry.loggedAt) > start).at(-1);
+}
+
 /**
  * When the target weight should be reached at this weekly change, or null
  * when the change does not lead to it.

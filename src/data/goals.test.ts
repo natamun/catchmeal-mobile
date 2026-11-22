@@ -5,6 +5,7 @@ import {
   estimateReachDate,
   goalPaceOf,
   goalStartOf,
+  goalStartWeighIn,
   recommendGoals,
   suggestGoalType,
   type GoalInput,
@@ -132,6 +133,45 @@ describe('goalStartOf', () => {
 
   it('gives nothing before any goal', () => {
     expect(goalStartOf([])).toBeNull();
+  });
+});
+
+describe('goalStartWeighIn', () => {
+  const began = new Date('2026-11-10T09:00:00Z');
+  const weighIn = (weight: number, loggedAt: string) => ({ weight, loggedAt });
+
+  it('starts from the weigh-in made just before the goal, not a heavier later one', () => {
+    const history = [
+      weighIn(96, '2026-11-14T07:00:00Z'),
+      weighIn(98, '2026-11-12T07:00:00Z'),
+      weighIn(96, '2026-11-10T08:50:00Z'),
+      weighIn(97, '2026-11-08T07:00:00Z'),
+    ];
+    expect(goalStartWeighIn(history, began)?.weight).toBe(96);
+    expect(goalStartWeighIn(history, began)?.loggedAt).toBe(
+      '2026-11-10T08:50:00Z',
+    );
+  });
+
+  it('skips a weigh-in more than a week older than the goal', () => {
+    const history = [
+      weighIn(98, '2026-11-14T07:00:00Z'),
+      weighIn(95, '2026-11-12T07:00:00Z'),
+      weighIn(90, '2026-11-03T08:59:00Z'),
+    ];
+    expect(goalStartWeighIn(history, began)?.weight).toBe(95);
+  });
+
+  it('keeps a weigh-in exactly a week older than the goal', () => {
+    const history = [
+      weighIn(95, '2026-11-12T07:00:00Z'),
+      weighIn(90, '2026-11-03T09:00:00Z'),
+    ];
+    expect(goalStartWeighIn(history, began)?.weight).toBe(90);
+  });
+
+  it('gives nothing without a weigh-in', () => {
+    expect(goalStartWeighIn([], began)).toBeUndefined();
   });
 });
 

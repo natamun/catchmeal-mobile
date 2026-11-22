@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
 
+import { goalStartWeighIn } from '../../data/goals';
 import { formatKg, formatShortDate } from '../../utils/format';
 import { Card } from '../ui/Card';
 import { ChevronRow } from '../ui/ChevronRow';
@@ -174,12 +175,7 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
   const [openCount, setOpenCount] = useState(0);
   const latest = history?.[0];
   const began = goals.goalBegan;
-  const start =
-    history && began
-      ? history
-          .filter((entry) => Date.parse(entry.loggedAt) >= began.getTime())
-          .at(-1)
-      : undefined;
+  const start = history && began ? goalStartWeighIn(history, began) : undefined;
   const target = goals.targetWeight;
   const hasBar =
     start !== undefined &&
