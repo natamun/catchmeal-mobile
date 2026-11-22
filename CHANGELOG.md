@@ -4,6 +4,8 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-22
+
 ### Added
 
 - The AI card in Stats offers a full review beside the period shown: the whole history week by week, the last 14 days day by day, and the weekly review to make, ready for a new chat.
