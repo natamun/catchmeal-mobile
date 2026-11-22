@@ -24,6 +24,26 @@ export async function enableReminder() {
   }
   if (display !== 'granted') return false;
 
+  await scheduleReminder();
+  return true;
+}
+
+/**
+ * Schedules the reminder again when it is on. The plugin stores the status bar
+ * icon by its resource number, which an app update can give to another image,
+ * so this runs at each start to rebuild the notification with the current one.
+ */
+export async function refreshReminder() {
+  if (await isReminderOn()) await scheduleReminder();
+}
+
+/** Stops the weekly weigh-in reminder. */
+export async function disableReminder() {
+  await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
+}
+
+/** Replaces the reminder, if any, with one every Sunday at 8:00. */
+async function scheduleReminder() {
   await LocalNotifications.schedule({
     notifications: [
       {
@@ -38,10 +58,4 @@ export async function enableReminder() {
       },
     ],
   });
-  return true;
-}
-
-/** Stops the weekly weigh-in reminder. */
-export async function disableReminder() {
-  await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
 }

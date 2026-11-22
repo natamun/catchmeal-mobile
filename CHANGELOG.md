@@ -4,6 +4,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+### Fixed
+
+- The weigh-in reminder shows the app's icon in the status bar again after an update, instead of a white and blue rectangle.
+
 ## [0.13.0] - 2026-11-18
 
 The servings of a recipe not eaten at once kept in a "Préparé" tab, recipes adapted for one meal, and recipes cooked ahead.

@@ -8,9 +8,13 @@ import { App } from './App';
 import { applySavedTheme } from './components/theme/themes';
 import { getDatabase } from './db/appDatabase';
 import { handleAndroidBackButton } from './native/androidBackButton';
+import { refreshReminder } from './native/weighInReminder';
 
 applySavedTheme();
 handleAndroidBackButton();
+refreshReminder().catch((error: unknown) => {
+  console.error('Reminder not refreshed', error);
+});
 
 // Opens and updates the database right away, so the first screen does not
 // wait for it.

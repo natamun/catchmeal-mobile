@@ -5,6 +5,7 @@ import {
   disableReminder,
   enableReminder,
   isReminderOn,
+  refreshReminder,
 } from './weighInReminder';
 
 const { plugin, isNativePlatform } = vi.hoisted(() => ({
@@ -72,6 +73,22 @@ describe('disableReminder', () => {
     expect(plugin.cancel).toHaveBeenCalledWith({
       notifications: [{ id: scheduled().id }],
     });
+  });
+});
+
+describe('refreshReminder', () => {
+  it('schedules the reminder again when it is on', async () => {
+    plugin.getPending.mockResolvedValue({ notifications: [{ id: 1 }] });
+    await refreshReminder();
+    expect(plugin.schedule).toHaveBeenCalledOnce();
+    expect(scheduled().id).toBe(1);
+    expect(plugin.requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it('schedules nothing when the reminder is off', async () => {
+    plugin.getPending.mockResolvedValue({ notifications: [] });
+    await refreshReminder();
+    expect(plugin.schedule).not.toHaveBeenCalled();
   });
 });
 
