@@ -10,10 +10,19 @@ interface Props {
 }
 
 /**
- * Copies or shares the recipe with the goal and the daily targets
+ * Shares the recipe with the goal and the daily targets
  * (buildRecipePrompt), to paste into an AI chat, like the stats summary.
  */
 export function RecipeAiCard({ recipe, foodItems }: Props) {
   const { profile } = useProfile();
-  return <AiCard text={() => buildRecipePrompt(recipe, foodItems, profile)} />;
+  return (
+    <AiCard
+      shares={[
+        {
+          label: 'Partager la recette',
+          text: () => buildRecipePrompt(recipe, foodItems, profile),
+        },
+      ]}
+    />
+  );
 }

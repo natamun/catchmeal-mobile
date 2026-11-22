@@ -4,8 +4,13 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+### Added
+
+- The AI card in Stats offers a full review beside the period shown: the whole history week by week, the last 14 days day by day, and the weekly review to make, ready for a new chat.
+
 ### Changed
 
+- The AI cards have one share button per text instead of Copy and Share: Android's share menu sends it to an AI app or copies it.
 - The text for the AI gives the goal in force each day and every change of goal, and asks to check the measured expenditure rather than take it as given.
 - Scanning or looking up a barcode already in the library offers that food (its sheet, or adding it to the recipe) instead of filling the form from Open Food Facts.
 

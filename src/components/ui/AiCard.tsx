@@ -1,73 +1,63 @@
 import { useState, type ReactNode } from 'react';
-import { Copy, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 
-import { copyText, shareText } from '../../native/shareText';
+import { shareText } from '../../native/shareText';
 import { SECONDARY_BUTTON_CLASS } from './buttonStyle';
 import { Card } from './Card';
 import { useToast } from './toastContext';
 
 const TITLE = 'Demander à une IA';
 
-interface AiCardProps {
-  /** The text to send, built when a button is tapped. */
+/** One text to send, behind its own button. */
+export interface AiShare {
+  label: string;
+  /** Built when the button is tapped. */
   text: () => string | Promise<string>;
   disabled?: boolean;
+}
+
+interface AiCardProps {
+  shares: AiShare[];
   /** Below the buttons, such as the import of the AI's answer. */
   children?: ReactNode;
 }
 
 /**
- * The card that copies or shares a text to paste into an AI chat, the same
- * wherever the app talks to an AI (stats, recipe, recipe editor).
+ * The card that hands a text to Android's share menu, for an AI app or to
+ * copy it, the same wherever the app talks to an AI (stats, recipe, recipe
+ * editor): one button per text.
  */
-export function AiCard({ text, disabled = false, children }: AiCardProps) {
+export function AiCard({ shares, children }: AiCardProps) {
   const showToast = useToast();
   const [isBusy, setIsBusy] = useState(false);
 
-  const run = async (
-    send: (value: string) => Promise<void>,
-    failure: string,
-  ) => {
+  const share = async ({ text }: AiShare) => {
     setIsBusy(true);
     try {
-      await send(await text());
+      await shareText(TITLE, await text());
     } catch {
-      showToast(failure);
+      showToast('Partage impossible');
     } finally {
       setIsBusy(false);
     }
   };
 
-  const copy = () =>
-    run(async (value) => {
-      await copyText(value);
-      showToast('Copié, à coller dans une IA', Copy);
-    }, 'Copie impossible');
-
-  const share = () =>
-    run((value) => shareText(TITLE, value), 'Partage impossible');
-
   return (
     <Card title={TITLE}>
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => void copy()}
-          disabled={disabled || isBusy}
-          className={SECONDARY_BUTTON_CLASS}
-        >
-          <Copy className="h-4 w-4" />
-          Copier
-        </button>
-        <button
-          type="button"
-          onClick={() => void share()}
-          disabled={disabled || isBusy}
-          className={SECONDARY_BUTTON_CLASS}
-        >
-          <Share2 className="h-4 w-4" />
-          Partager
-        </button>
+      {/* Stacked: two labels side by side would wrap on a phone. */}
+      <div className="flex flex-col gap-3">
+        {shares.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => void share(item)}
+            disabled={item.disabled || isBusy}
+            className={SECONDARY_BUTTON_CLASS}
+          >
+            <Share2 className="h-4 w-4" />
+            {item.label}
+          </button>
+        ))}
       </div>
       {children}
     </Card>

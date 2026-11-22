@@ -1,3 +1,4 @@
+import { toDateKey } from '../../utils/dateKey';
 import { listWorkouts } from '../fitness/api';
 import {
   getGoalStart,
@@ -6,41 +7,64 @@ import {
 } from '../profile/api';
 import { useProfile } from '../profile/profileContext';
 import { AiCard } from '../ui/AiCard';
-import { buildAiContext } from './aiContext';
+import { buildAiContext, buildAiReview } from './aiContext';
+import { getDashboard } from './api';
 import type { DashboardDay } from './types';
 
 interface Props {
   from: string;
   to: string;
   days: DashboardDay[];
+  /** The first day with data, where the review starts; null before any. */
+  firstDataDay: string | null;
   isLoading?: boolean;
 }
 
 /**
- * Copies or shares a summary of the period (buildAiContext) to paste into an
- * AI chat, followed by the question to ask.
+ * Shares a text to paste into an AI chat: the weekly review of the whole
+ * history (buildAiReview), or the period shown followed by the question to
+ * ask (buildAiContext).
  */
-export function AiContextCard({ from, to, days, isLoading = false }: Props) {
+export function AiContextCard({
+  from,
+  to,
+  days,
+  firstDataDay,
+  isLoading = false,
+}: Props) {
   const { profile } = useProfile();
-
-  const text = async () => {
-    const [measured, weighIns, workouts, goalStart] = await Promise.all([
-      getMeasuredExpenditure().catch(() => null),
-      getWeightHistory().catch(() => []),
-      listWorkouts().catch(() => []),
-      getGoalStart().catch(() => null),
-    ]);
-    return buildAiContext({
-      from,
-      to,
-      days,
-      profile,
-      measured,
-      weighIns,
-      goalStart,
-      workouts,
-    });
+  const text = async (kind: 'review' | 'period') => {
+    const today = toDateKey(new Date());
+    const reviewFrom = firstDataDay ?? today;
+    const [measured, weighIns, workouts, goalStart, reviewDays] =
+      await Promise.all([
+        getMeasuredExpenditure().catch(() => null),
+        getWeightHistory().catch(() => []),
+        listWorkouts().catch(() => []),
+        getGoalStart().catch(() => null),
+        kind === 'review' ? getDashboard(reviewFrom, today) : days,
+      ]);
+    const shared = { profile, measured, weighIns, goalStart, workouts };
+    return kind === 'review'
+      ? buildAiReview({
+          ...shared,
+          from: reviewFrom,
+          to: today,
+          days: reviewDays,
+        })
+      : buildAiContext({ ...shared, from, to, days });
   };
 
-  return <AiCard text={text} disabled={isLoading} />;
+  return (
+    <AiCard
+      shares={[
+        { label: 'Bilan complet', text: () => text('review') },
+        {
+          label: 'Période affichée',
+          text: () => text('period'),
+          disabled: isLoading,
+        },
+      ]}
+    />
+  );
 }

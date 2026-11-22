@@ -47,7 +47,14 @@ export function RecipeImportCard({ editor }: { editor: RecipeEditor }) {
   };
 
   return (
-    <AiCard text={() => buildExportText(editor.form, editor.foodItems)}>
+    <AiCard
+      shares={[
+        {
+          label: 'Partager la recette',
+          text: () => buildExportText(editor.form, editor.foodItems),
+        },
+      ]}
+    >
       <button
         type="button"
         onClick={() => {

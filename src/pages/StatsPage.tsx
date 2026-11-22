@@ -96,6 +96,7 @@ export default function StatsPage() {
             from={from}
             to={to}
             days={days}
+            firstDataDay={firstDataDay}
             isLoading={isLoading}
           />
         </div>
