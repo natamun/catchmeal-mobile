@@ -34,7 +34,7 @@ It started from CatCHMeal, a web app built as a team for the ft_transcendence pr
 ### Nutrition
 
 - **Journal**: four sections a day (breakfast, lunch, dinner, snack), with the calorie and macro progress. The day's session sits under them: a tap on an exercise shows your note, the last time and, for strength, your best set.
-- **Barcode scanning**: Google's scanner reads the code, and [Open Food Facts](https://world.openfoodfacts.org) fills the food form.
+- **Barcode scanning**: Google's scanner reads the code, and [Open Food Facts](https://world.openfoodfacts.org) fills the food form. If the code is already in your library, the app offers the saved food instead.
 - **Food library**: values per 100 g, 100 ml or per piece, with an optional portion to log by the piece ("4 biscuits"), sorted by how often you log them.
 - **Meal library and quick add**: meals saved once and logged again in one go, or calories and macros typed by hand.
 - **Recipes**: ingredients from the food library, steps and notes, with the calories and macros per serving and the quantities for any number of servings. A recipe is logged by the serving, and an AI can improve it, write it or change it. You can adapt a recipe for one meal without changing it. The servings you do not eat wait in the "Préparé" tab of the journal picker, to log on the next days. "Cuisiner" on a recipe cooks it ahead into "Préparé".
@@ -59,7 +59,7 @@ It started from CatCHMeal, a web app built as a team for the ft_transcendence pr
 - **Summary** of the chosen period at the top: average calories against the goal, weekday against weekend, protein, weight change with its pace per week, sessions per week.
 - **Charts** over a chosen period: calories, macros and body measures, with their trend.
 - **Training**: sessions per week, strength and cardio.
-- **AI summary**: the period as text to paste into an AI chat and ask about it.
+- **AI summary**: two texts to share to an AI chat: the shown period, or a weekly review of the whole history, week by week, with each goal change and the review to make.
 
 ### And also
 
