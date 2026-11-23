@@ -63,7 +63,7 @@ It started from CatCHMeal, a web app built as a team for the ft_transcendence pr
 
 ### And also
 
-- **Weigh-in reminder** every Sunday morning, if you want it.
+- **Weigh-in reminder** every Wednesday and Sunday morning, if you want it.
 - **Backup and restore** in one file, saved on the phone or shared to a Drive.
 - **Twelve color themes** from known palettes, such as Nord, Dracula, Gruvbox or Catppuccin.
 

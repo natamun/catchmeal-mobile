@@ -90,7 +90,7 @@ export function SettingsCard() {
           <p className="text-base font-medium text-theme-800">
             Rappel de pesée
           </p>
-          <p className="text-sm text-theme-600">Chaque dimanche à 8 h</p>
+          <p className="text-sm text-theme-600">Mercredi et dimanche à 8 h</p>
         </div>
         <Switch
           isOn={isOn ?? false}

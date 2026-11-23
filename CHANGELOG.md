@@ -8,6 +8,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The recommended calories follow the chosen pace even under the basal metabolic rate, with a warning, instead of stopping at it.
 - The measured expenditure needs 6 weigh-ins over the four weeks instead of 3, for a steadier measure.
+- The weigh-in reminder comes on Wednesday and Sunday at 8:00, for enough weigh-ins to measure the expenditure.
 
 ### Fixed
 
