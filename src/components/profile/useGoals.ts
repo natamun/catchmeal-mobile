@@ -270,9 +270,10 @@ export function useGoals(
     ? `Protéines : ${formatKg(protein.perKg)} g par kg de masse maigre`
     : null;
 
-  const limitNote = recommendation?.limitedByBmr
-    ? 'Rythme limité : les calories ne descendent pas sous le métabolisme de base.'
-    : null;
+  const limitNote =
+    recommendation?.belowBmr && bmr
+      ? `Calories sous le métabolisme de base (${formatMeasure(bmr, 'kcal')}) : surveiller la masse maigre et la fatigue.`
+      : null;
 
   return {
     isLoading,

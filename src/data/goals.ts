@@ -81,15 +81,16 @@ export interface Recommendation {
   carbs: number;
   /** Expected change of weight per week, in kg (negative when losing). */
   weeklyChangeKg: number;
-  /** True when the pace asked would go under the BMR, so it was capped. */
-  limitedByBmr: boolean;
+  /** True when the calories go under the BMR: allowed, but worth a warning. */
+  belowBmr: boolean;
 }
 
 const roundTo10 = (kcal: number) => Math.round(kcal / 10) * 10;
 
 /**
  * Daily calories and macros for a goal. The calories follow the pace (a
- * deficit to lose, a surplus to gain) but never go under the BMR; protein
+ * deficit to lose, a surplus to gain), even under the BMR: what matters is
+ * the deficit against the expenditure, and the paces stay at 1 % at most. Protein
  * depends on the goal and the fat-free mass, fat has a floor, and carbs take
  * what is left.
  */
@@ -104,9 +105,8 @@ export function recommendGoals(input: GoalInput): Recommendation {
     : gaining
       ? (weeklyKg * KCAL_PER_KG_GAINED) / 7
       : 0;
-  const wanted = expenditure + dailyDelta;
-  const limitedByBmr = wanted < bmr;
-  const kcal = roundTo10(limitedByBmr ? bmr : wanted);
+  const kcal = roundTo10(expenditure + dailyDelta);
+  const belowBmr = kcal < bmr;
 
   const protein = Math.round(
     (fatFreeMass ?? weight) * proteinRule(goalType, fatFreeMass).perKg,
@@ -116,15 +116,13 @@ export function recommendGoals(input: GoalInput): Recommendation {
   );
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
 
-  // When capped, the weight changes only by the deficit actually kept.
-  const keptDelta = kcal - expenditure;
   const weeklyChangeKg = losing
-    ? (keptDelta * 7) / KCAL_PER_KG_LOST
+    ? ((kcal - expenditure) * 7) / KCAL_PER_KG_LOST
     : gaining
       ? weeklyKg
       : 0;
 
-  return { kcal, protein, fat, carbs, weeklyChangeKg, limitedByBmr };
+  return { kcal, protein, fat, carbs, weeklyChangeKg, belowBmr };
 }
 
 /**

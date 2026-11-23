@@ -27,7 +27,7 @@ describe('recommendGoals', () => {
 
     expect(goals.kcal).toBe(2160);
     expect(goals.weeklyChangeKg).toBeCloseTo(-0.4, 1);
-    expect(goals.limitedByBmr).toBe(false);
+    expect(goals.belowBmr).toBe(false);
   });
 
   it('gives more protein to lose fat than to lose weight', () => {
@@ -60,13 +60,18 @@ describe('recommendGoals', () => {
     expect(gain.weeklyChangeKg).toBeCloseTo(0.2, 2);
   });
 
-  it('never goes under the BMR, and says so', () => {
-    const goals = recommendGoals({ ...BASE, goalType: 'LOSE_WEIGHT', pace: 3 });
+  it('follows the pace under the BMR, and says so', () => {
+    // 1 % of 80 kg = 0.8 kg a week = 880 kcal a day under 2600.
+    const goals = recommendGoals({
+      ...BASE,
+      goalType: 'LOSE_WEIGHT',
+      pace: 1,
+      bmr: 1800,
+    });
 
-    expect(goals.kcal).toBe(1700);
-    expect(goals.limitedByBmr).toBe(true);
-    // Only the deficit kept counts: 900 kcal a day is about 0.82 kg a week.
-    expect(goals.weeklyChangeKg).toBeCloseTo(-0.82, 2);
+    expect(goals.kcal).toBe(1720);
+    expect(goals.belowBmr).toBe(true);
+    expect(goals.weeklyChangeKg).toBeCloseTo(-0.8, 2);
   });
 
   it('keeps at least 0.8 g of fat per kg and puts the rest in carbs', () => {

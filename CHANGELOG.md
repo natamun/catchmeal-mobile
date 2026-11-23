@@ -4,6 +4,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+### Changed
+
+- The recommended calories follow the chosen pace even under the basal metabolic rate, with a warning, instead of stopping at it.
+
 ### Fixed
 
 - The expenditure is measured once the weigh-ins span two weeks of calendar days, even when the last one is typed earlier in the day than the first.
