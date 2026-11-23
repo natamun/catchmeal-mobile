@@ -4,13 +4,15 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-23
+
 ### Changed
 
 - The recommended calories follow the chosen pace even under the basal metabolic rate, with a warning, instead of stopping at it.
 - The measured expenditure needs 6 weigh-ins over the four weeks instead of 3, for a steadier measure.
 - The weigh-in reminder comes on Wednesday and Sunday at 8:00, for enough weigh-ins to measure the expenditure.
-- « Comment c'est calculé » shows each step from the expenditure to the goals, its figure beside how it is found; the fat and fat-free mass moved since the start sit under the progress bar.
-- The goal card opens on the progress: the start, current and target weights side by side with their body fat, the bar, then what is left and the date it should be reached; the fat and fat-free mass moved are no longer shown, the alert still reads them.
+- « Comment c'est calculé » shows each step from the expenditure to the goals, its figure beside how it is found.
+- The goal card opens on the progress: the start, current and target weights side by side with their body fat, the bar, then what is left and the date it should be reached; the fat and fat-free mass moved since the start are no longer shown, the lean mass alert still reads them.
 - The target body fat field of the goals shows only the percentage once chosen; its level stays in the list.
 - The goal and its pace are chosen in « Modifier les objectifs », now in three sections (Objectif, Cible, Par jour), with what they give per week and per day and a button to take the recommended goals; the card shows the goal in force beside its title.
 
