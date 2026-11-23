@@ -45,6 +45,10 @@ export function calculateBMR(
  * the level is unknown).
  */
 export function calculateTDEE(bmr: number, activityLevel: string): number {
-  const multiplier = ACTIVITY_MULTIPLIERS[activityLevel] ?? 1.2;
-  return Math.round(bmr * multiplier);
+  return Math.round(bmr * activityFactor(activityLevel));
+}
+
+/** The factor of an activity level, 1.2 when the level is unknown. */
+export function activityFactor(activityLevel: string): number {
+  return ACTIVITY_MULTIPLIERS[activityLevel] ?? 1.2;
 }

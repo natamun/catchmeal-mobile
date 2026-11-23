@@ -14,6 +14,7 @@ import {
   type MeasuredExpenditure,
 } from '../../data/energy';
 import {
+  aimedWeeklyKg,
   estimateReachDate,
   goalPaceOf,
   PACES,
@@ -32,15 +33,18 @@ import {
   type Profile,
   type WeightEntry,
 } from './api';
-import { calculateBMR, calculateTDEE } from './bmr';
+import { activityFactor, calculateBMR, calculateTDEE } from './bmr';
 import { bodyFatLevel } from './bodyFatLevels';
 import { formatMeasure } from './measures';
 import { useProfile } from './profileContext';
 
 const formatPace = (pace: number) => `${pace.toLocaleString('fr-FR')} %/sem.`;
 
-const signedKg = (kg: number) =>
-  `${kg > 0 ? '+' : kg < 0 ? '−' : ''}${formatKg(Math.abs(kg))} kg`;
+/** A change of mass with its sign, "0 kg" when it rounds to nothing. */
+const signedKg = (kg: number) => {
+  const rounded = Math.round(kg * 10) / 10;
+  return `${rounded > 0 ? '+' : rounded < 0 ? '−' : ''}${formatKg(Math.abs(rounded))} kg`;
+};
 
 /** What to do about an alert, with the slower pace when there is one. */
 function alertAdvice(
@@ -235,10 +239,8 @@ export function useGoals(
       })
     : null;
   const changeText = change
-    ? `Depuis le ${formatShortDate(new Date(change.since))} : gras ${signedKg(change.fatKg)}, masse maigre ${signedKg(change.leanKg)}`
-    : measuredEntry
-      ? 'Évolution du gras et de la masse maigre : il faut 3 pesées avec la composition sur 2 semaines.'
-      : null;
+    ? `Gras ${signedKg(change.fatKg)} · maigre ${signedKg(change.leanKg)} depuis le ${formatShortDate(new Date(change.since))}`
+    : null;
   const alert = history
     ? compositionAlert(history, {
         goalType,
@@ -247,12 +249,6 @@ export function useGoals(
       })
     : null;
   const alertText = alert ? alertAdvice(alert, goalType, pace) : null;
-
-  const expenditureText = measured
-    ? `Dépense mesurée sur ${measured.loggedDays} jours : ${formatMeasure(measured.kcal, 'kcal')}`
-    : expenditure
-      ? `Dépense estimée : ${formatMeasure(expenditure, 'kcal')}, mesurée après 2 semaines de journal et 6 pesées`
-      : null;
 
   const goalBegan =
     since ?? (history?.length ? new Date(history.at(-1)!.loggedAt) : null);
@@ -269,9 +265,30 @@ export function useGoals(
       : null;
 
   const protein = proteinRule(goalType, fatFreeMass);
-  const proteinText = protein.onLeanMass
-    ? `Protéines : ${formatKg(protein.perKg)} g par kg de masse maigre`
-    : null;
+
+  /** Each step from the expenditure to the recommended goals. */
+  const calculation =
+    recommendation && bmr && expenditure && latestWeight
+      ? {
+          bmr,
+          bmrOnLeanMass: fatFreeMass !== null,
+          measured,
+          activityFactor: activityFactor(profile.activityLevel ?? ''),
+          activityLevel: profile.activityLevel,
+          expenditure,
+          goalType,
+          pace,
+          weeklyKg: aimedWeeklyKg(goalType, pace, latestWeight),
+          delta: recommendation.kcal - expenditure,
+          kcal: recommendation.kcal,
+          protein: recommendation.protein,
+          proteinPerKg: protein.perKg,
+          proteinOnLeanMass: protein.onLeanMass,
+          proteinBaseKg: fatFreeMass ?? latestWeight,
+          fat: recommendation.fat,
+          carbs: recommendation.carbs,
+        }
+      : null;
 
   const limitNote =
     recommendation?.belowBmr && bmr
@@ -297,9 +314,8 @@ export function useGoals(
     change,
     changeText,
     alertText,
-    expenditureText,
+    calculation,
     waterNote,
-    proteinText,
     limitNote,
   };
 }

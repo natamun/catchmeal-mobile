@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 
 import { goalStartWeighIn } from '../../data/goals';
 import { formatKg, formatShortDate } from '../../utils/format';
@@ -9,6 +9,7 @@ import { PillTabs } from '../ui/PillTabs';
 import { SelectDropdown } from '../ui/SelectDropdown';
 import { Skeleton } from '../ui/Skeleton';
 import type { Profile, WeightEntry } from './api';
+import { GoalCalculation } from './GoalCalculation';
 import { GoalDialog } from './GoalDialog';
 import { GOAL_TYPE_OPTIONS } from './goalTypes';
 import { formatMeasure } from './measures';
@@ -68,17 +69,22 @@ function GoalPicker({
   );
 }
 
-/** Where the current weight stands from the goal's start to its target. */
+/**
+ * Where the current weight stands from the goal's start to its target, with
+ * the fat and fat-free mass moved since under the legend.
+ */
 function GoalProgress({
   start,
   current,
   target,
   reachDate,
+  note,
 }: {
   start: number;
   current: number;
   target: number;
   reachDate: Date | null;
+  note: string | null;
 }) {
   const progress = Math.min(
     1,
@@ -108,26 +114,8 @@ function GoalProgress({
           )}
         </span>
       </div>
+      {note && <p className="text-xs text-theme-600">{note}</p>}
     </div>
-  );
-}
-
-/** The notes on how the goals are computed, folded. */
-function HowItWorks({ notes }: { notes: (string | null)[] }) {
-  const shown = notes.filter((note): note is string => note !== null);
-  if (shown.length === 0) return null;
-  return (
-    <details className="group -mx-2">
-      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-2 text-sm font-medium text-theme-500 transition-colors hover:bg-theme-100 [&::-webkit-details-marker]:hidden">
-        <span className="flex-1">Comment c'est calculé</span>
-        <ChevronDown className="h-4 w-4 text-theme-600 transition-transform group-open:rotate-180" />
-      </summary>
-      <ul className="flex flex-col gap-2 px-2 pt-1 pb-2 text-sm leading-relaxed text-pretty text-theme-600">
-        {shown.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ul>
-    </details>
   );
 }
 
@@ -222,9 +210,13 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
                     current={latest.weight}
                     target={target}
                     reachDate={goals.reachDate}
+                    note={goals.changeText}
                   />
                 )}
                 {aim && <p className="text-sm text-theme-600">{aim}</p>}
+                {!hasBar && goals.changeText && (
+                  <p className="text-xs text-theme-600">{goals.changeText}</p>
+                )}
               </div>
             )}
             {goals.bodyFatHint && (
@@ -239,15 +231,10 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
             <GoalsTable goals={goals} />
             <div className="flex flex-col">
               <ChevronRow label="Modifier les objectifs" onClick={openDialog} />
-              {goals.recommendation && (
-                <HowItWorks
-                  notes={[
-                    goals.changeText,
-                    goals.expenditureText,
-                    goals.waterNote,
-                    goals.proteinText,
-                    goals.limitNote,
-                  ]}
+              {goals.calculation && (
+                <GoalCalculation
+                  calculation={goals.calculation}
+                  notes={[goals.waterNote, goals.limitNote]}
                 />
               )}
             </div>
