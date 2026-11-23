@@ -248,7 +248,7 @@ export function useGoals(
   const expenditureText = measured
     ? `Dépense mesurée sur ${measured.loggedDays} jours : ${formatMeasure(measured.kcal, 'kcal')}`
     : expenditure
-      ? `Dépense estimée : ${formatMeasure(expenditure, 'kcal')}, mesurée après 2 semaines de journal`
+      ? `Dépense estimée : ${formatMeasure(expenditure, 'kcal')}, mesurée après 2 semaines de journal et 6 pesées`
       : null;
 
   const goalBegan =

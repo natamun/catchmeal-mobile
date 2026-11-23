@@ -6,7 +6,7 @@ import { slopePerDay } from '../utils/trend';
 const WINDOW_DAYS = 28;
 /** Below this, the average and the trend move too much to be trusted. */
 const MIN_LOGGED_DAYS = 14;
-const MIN_WEIGH_INS = 3;
+const MIN_WEIGH_INS = 6;
 const MIN_WEIGH_SPAN_DAYS = 14;
 const KCAL_PER_KG = 7700;
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -342,7 +342,7 @@ function expenditureLines(
         )
       : null;
   return [
-    '- Pas encore mesurable : il faut au moins 14 jours de journal et 3 pesées étalées sur 2 semaines, dans les 4 dernières semaines',
+    '- Pas encore mesurable : il faut au moins 14 jours de journal et 6 pesées étalées sur 2 semaines, dans les 4 dernières semaines',
     EXPENDITURE_METHOD,
     ...(estimate === null
       ? []

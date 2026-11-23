@@ -46,7 +46,10 @@ describe('estimateExpenditure', () => {
     // The last weigh-in is typed earlier in the day than the first.
     const weighIns = [
       { day: 0.55, weight: 80 },
+      { day: 3, weight: 80 },
+      { day: 5, weight: 80 },
       { day: 7.45, weight: 80 },
+      { day: 10, weight: 80 },
       { day: 14.5, weight: 80 },
     ];
 
@@ -60,13 +63,16 @@ describe('estimateExpenditure', () => {
 
   it.each<[string, number, WeighIn[]]>([
     ['fewer than 14 logged days', 13, losingHalfAKiloAWeek(10)],
-    ['fewer than 3 weigh-ins', 28, losingHalfAKiloAWeek(2)],
+    ['fewer than 6 weigh-ins', 28, losingHalfAKiloAWeek(5)],
     [
       'weigh-ins over less than 2 weeks',
       28,
       [
         { day: 0, weight: 80 },
-        { day: 5, weight: 79.8 },
+        { day: 2, weight: 79.9 },
+        { day: 4, weight: 79.8 },
+        { day: 6, weight: 79.7 },
+        { day: 8, weight: 79.6 },
         { day: 10, weight: 79.5 },
       ],
     ],
@@ -75,7 +81,10 @@ describe('estimateExpenditure', () => {
       28,
       [
         { day: 0.05, weight: 80 },
+        { day: 3, weight: 80 },
+        { day: 5, weight: 80 },
         { day: 7, weight: 80 },
+        { day: 10, weight: 80 },
         { day: 13.95, weight: 80 },
       ],
     ],
