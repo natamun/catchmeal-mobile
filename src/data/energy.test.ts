@@ -42,6 +42,22 @@ describe('estimateExpenditure', () => {
     ).toBe(2450);
   });
 
+  it('counts the two weeks of weigh-ins in calendar days, not hours', () => {
+    // The last weigh-in is typed earlier in the day than the first.
+    const weighIns = [
+      { day: 0.55, weight: 80 },
+      { day: 7.45, weight: 80 },
+      { day: 14.5, weight: 80 },
+    ];
+
+    expect(
+      estimateExpenditure(
+        Array.from({ length: 15 }, () => 2000),
+        weighIns,
+      ),
+    ).toBe(2000);
+  });
+
   it.each<[string, number, WeighIn[]]>([
     ['fewer than 14 logged days', 13, losingHalfAKiloAWeek(10)],
     ['fewer than 3 weigh-ins', 28, losingHalfAKiloAWeek(2)],
@@ -52,6 +68,15 @@ describe('estimateExpenditure', () => {
         { day: 0, weight: 80 },
         { day: 5, weight: 79.8 },
         { day: 10, weight: 79.5 },
+      ],
+    ],
+    [
+      'weigh-ins 13 calendar days apart, whatever the hour',
+      28,
+      [
+        { day: 0.05, weight: 80 },
+        { day: 7, weight: 80 },
+        { day: 13.95, weight: 80 },
       ],
     ],
   ])('gives nothing with %s', (_, loggedDays, weighIns) => {

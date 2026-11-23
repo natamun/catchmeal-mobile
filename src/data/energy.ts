@@ -12,7 +12,7 @@ const KCAL_PER_KG = 7700;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface WeighIn {
-  /** Days since the start of the period. */
+  /** Days since the start of the period, the hour as a fraction. */
   day: number;
   weight: number;
 }
@@ -60,7 +60,9 @@ export function estimateExpenditure(
   if (intakes.length < MIN_LOGGED_DAYS || weighIns.length < MIN_WEIGH_INS) {
     return null;
   }
-  const days = weighIns.map((w) => w.day);
+  // Calendar days: two weigh-ins a fortnight apart count as two weeks even
+  // when the last one is typed a few minutes earlier in the day.
+  const days = weighIns.map((w) => Math.floor(w.day));
   if (Math.max(...days) - Math.min(...days) < MIN_WEIGH_SPAN_DAYS) {
     return null;
   }
