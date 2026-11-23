@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 
+import { fatFreeMassOf } from '../../data/composition';
 import { goalStartWeighIn } from '../../data/goals';
 import { formatKg, formatShortDate } from '../../utils/format';
 import { Card } from '../ui/Card';
@@ -11,6 +12,7 @@ import { Skeleton } from '../ui/Skeleton';
 import type { Profile, WeightEntry } from './api';
 import { GoalCalculation } from './GoalCalculation';
 import { GoalDialog } from './GoalDialog';
+import { GoalHero } from './GoalHero';
 import { GOAL_TYPE_OPTIONS } from './goalTypes';
 import { formatMeasure } from './measures';
 import type { Goals } from './useGoals';
@@ -69,56 +71,6 @@ function GoalPicker({
   );
 }
 
-/**
- * Where the current weight stands from the goal's start to its target, with
- * the fat and fat-free mass moved since under the legend.
- */
-function GoalProgress({
-  start,
-  current,
-  target,
-  reachDate,
-  note,
-}: {
-  start: number;
-  current: number;
-  target: number;
-  reachDate: Date | null;
-  note: string | null;
-}) {
-  const progress = Math.min(
-    1,
-    Math.max(0, (start - current) / (start - target)),
-  );
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="relative h-2 rounded-full bg-theme-100">
-        <div
-          className="h-full rounded-full bg-theme-500"
-          style={{ width: `${progress * 100}%` }}
-        />
-        <div
-          className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-theme-500"
-          style={{ left: `${progress * 100}%` }}
-        />
-      </div>
-      <div className="flex justify-between gap-3 text-xs text-theme-600 tabular-nums">
-        <span>Départ {formatMeasure(start, 'kg')}</span>
-        <span className="text-right">
-          Cible {formatMeasure(target, 'kg')}
-          {reachDate && (
-            <span className="font-semibold text-theme-800">
-              {' · '}
-              {formatShortDate(reachDate)}
-            </span>
-          )}
-        </span>
-      </div>
-      {note && <p className="text-xs text-theme-600">{note}</p>}
-    </div>
-  );
-}
-
 /** Current goals against recommended ones, when there are some. */
 function GoalsTable({ goals }: { goals: Goals }) {
   const hasRecommendation = goals.recommendation !== null;
@@ -158,6 +110,14 @@ function GoalsTable({ goals }: { goals: Goals }) {
  * how they are computed, folded. The goal type and pace change in place; the
  * target and the daily goals in a dialog.
  */
+/** Body fat of a weigh-in in %, told or deduced from the fat-free mass. */
+function bodyFatOf(entry: WeightEntry): number | null {
+  const lean = fatFreeMassOf(entry);
+  return lean === null
+    ? null
+    : Math.round(((entry.weight - lean) / entry.weight) * 1000) / 10;
+}
+
 export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [openCount, setOpenCount] = useState(0);
@@ -170,15 +130,13 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
     latest !== undefined &&
     target !== null &&
     start.weight !== target;
-  // Without the bar, the date joins the aim.
-  const aim = hasBar
-    ? goals.aimText
-    : [
-        goals.aimText,
-        goals.reachDate ? `vers le ${formatShortDate(goals.reachDate)}` : null,
-      ]
-        .filter(Boolean)
-        .join(', ') || null;
+  const aim =
+    [
+      goals.aimText,
+      goals.reachDate ? `vers le ${formatShortDate(goals.reachDate)}` : null,
+    ]
+      .filter(Boolean)
+      .join(', ') || null;
 
   const openDialog = () => {
     setOpenCount((count) => count + 1);
@@ -192,6 +150,17 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
           <Skeleton className="h-24 w-full" />
         ) : (
           <div className="-mb-3 flex flex-col gap-4">
+            {goals.recommendation && hasBar && !goals.isReached && (
+              <GoalHero
+                start={start.weight}
+                current={latest.weight}
+                target={target}
+                reachDate={goals.reachDate}
+                startFat={bodyFatOf(start)}
+                currentFat={bodyFatOf(latest)}
+                targetFatText={goals.targetFatText}
+              />
+            )}
             <GoalPicker goals={goals} weight={latest?.weight} />
             {!goals.recommendation && (
               <p className="text-sm text-theme-600">
@@ -199,26 +168,16 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
                 recommandations.
               </p>
             )}
-            {goals.recommendation && goals.remainingHead && (
-              <div className="flex flex-col gap-3">
-                <p className="text-2xl font-bold text-theme-800">
-                  {goals.remainingHead}
-                </p>
-                {hasBar && (
-                  <GoalProgress
-                    start={start.weight}
-                    current={latest.weight}
-                    target={target}
-                    reachDate={goals.reachDate}
-                    note={goals.changeText}
-                  />
-                )}
-                {aim && <p className="text-sm text-theme-600">{aim}</p>}
-                {!hasBar && goals.changeText && (
-                  <p className="text-xs text-theme-600">{goals.changeText}</p>
-                )}
-              </div>
-            )}
+            {goals.recommendation &&
+              goals.remainingHead &&
+              !(hasBar && !goals.isReached) && (
+                <div className="flex flex-col gap-3">
+                  <p className="text-2xl font-bold text-theme-800">
+                    {goals.remainingHead}
+                  </p>
+                  {aim && <p className="text-sm text-theme-600">{aim}</p>}
+                </div>
+              )}
             {goals.bodyFatHint && (
               <p className="text-sm text-theme-600">{goals.bodyFatHint}</p>
             )}

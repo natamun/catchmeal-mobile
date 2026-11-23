@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 
 import {
   compositionAlert,
-  compositionChange,
   effectiveTargetWeight,
   fatFreeMassOf,
-  goalWeighInsFrom,
   latestComposition,
   type CompositionAlert,
 } from '../../data/composition';
@@ -24,7 +22,6 @@ import {
   type GoalType,
 } from '../../data/goals';
 import { useDataVersion } from '../../hooks/useDataVersion';
-import { formatKg, formatShortDate } from '../../utils/format';
 import { useToast } from '../ui/toastContext';
 import {
   getGoalStart,
@@ -39,12 +36,6 @@ import { formatMeasure } from './measures';
 import { useProfile } from './profileContext';
 
 const formatPace = (pace: number) => `${pace.toLocaleString('fr-FR')} %/sem.`;
-
-/** A change of mass with its sign, "0 kg" when it rounds to nothing. */
-const signedKg = (kg: number) => {
-  const rounded = Math.round(kg * 10) / 10;
-  return `${rounded > 0 ? '+' : rounded < 0 ? '−' : ''}${formatKg(Math.abs(rounded))} kg`;
-};
 
 /** What to do about an alert, with the slower pace when there is one. */
 function alertAdvice(
@@ -217,6 +208,8 @@ export function useGoals(
     targetBodyFat === null
       ? null
       : `pour ${targetBodyFat} % de gras${level ? ` (${level})` : ''}`;
+  /** The target body fat beside the target weight, such as "15 %". */
+  const targetFatText = targetBodyFat === null ? null : `${targetBodyFat} %`;
   const isReached = gap !== null && Math.abs(gap) < 0.05;
   /** "4,4 kg à perdre", or the target reached. */
   const remainingHead =
@@ -233,14 +226,6 @@ export function useGoals(
       : null;
 
   const since = goalStart ? new Date(goalStart) : null;
-  const change = history
-    ? compositionChange(history, {
-        from: since ? goalWeighInsFrom(history, since) : undefined,
-      })
-    : null;
-  const changeText = change
-    ? `Gras ${signedKg(change.fatKg)} · maigre ${signedKg(change.leanKg)} depuis le ${formatShortDate(new Date(change.since))}`
-    : null;
   const alert = history
     ? compositionAlert(history, {
         goalType,
@@ -306,13 +291,13 @@ export function useGoals(
     targetWeight,
     goalBegan,
     remainingHead,
+    isReached,
     aimText: isReached ? null : aimText,
     reachDate: isReached ? null : reachDate,
     goalType,
     saveGoalType,
     bodyFatHint,
-    change,
-    changeText,
+    targetFatText,
     alertText,
     calculation,
     waterNote,
