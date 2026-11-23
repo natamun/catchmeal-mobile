@@ -1,5 +1,6 @@
+import { startOfDay, toDateKey } from '../utils/dateKey';
 import { slopePerDay } from '../utils/trend';
-import type { GoalType } from './goals';
+import { goalStartWeighIn, type GoalType } from './goals';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -102,7 +103,7 @@ export function compositionChange(
 
   const first = measured[0].time;
   const days = (measured.at(-1)!.time - first) / DAY_MS;
-  if (days < minDays) return null;
+  if (calendarDays(first, measured.at(-1)!.time) < minDays) return null;
   const along = (key: 'fat' | 'lean') =>
     slopePerDay(
       measured.map((m) => ({ day: (m.time - first) / DAY_MS, value: m[key] })),
@@ -115,6 +116,32 @@ export function compositionChange(
     days: Math.round(days),
     weighIns: measured.length,
   };
+}
+
+/**
+ * Calendar days from one moment to another: two weigh-ins a fortnight apart
+ * make 14 even when the last one is made earlier in the day.
+ */
+function calendarDays(from: number, to: number) {
+  const day = (time: number) => startOfDay(toDateKey(new Date(time))).getTime();
+  return Math.round((day(to) - day(from)) / DAY_MS);
+}
+
+/**
+ * Where the weigh-ins of a goal start: at its start weigh-in, the one the
+ * progress bar starts from, which is often made just before the goal is set.
+ */
+export function goalWeighInsFrom(
+  entries: readonly CompositionEntry[],
+  goalStart: Date,
+): Date {
+  const latestFirst = [...entries].sort((a, b) =>
+    b.loggedAt.localeCompare(a.loggedAt),
+  );
+  const start = goalStartWeighIn(latestFirst, goalStart);
+  return start && Date.parse(start.loggedAt) < goalStart.getTime()
+    ? new Date(start.loggedAt)
+    : goalStart;
 }
 
 export type CompositionAlert = 'FAT_GAIN' | 'LEAN_LOSS';
@@ -147,8 +174,9 @@ export function compositionAlert(
   today = new Date(),
 ): CompositionAlert | null {
   const windowStart = new Date(today.getTime() - ALERT_WINDOW_DAYS * DAY_MS);
+  const start = goalStart && goalWeighInsFrom(entries, goalStart);
   const change = compositionChange(entries, {
-    from: goalStart && goalStart > windowStart ? goalStart : windowStart,
+    from: start && start > windowStart ? start : windowStart,
     minWeighIns: ALERT_MIN_WEIGH_INS,
     minDays: ALERT_MIN_DAYS,
   });

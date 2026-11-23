@@ -5,6 +5,7 @@ import {
   compositionChange,
   effectiveTargetWeight,
   fatFreeMassOf,
+  goalWeighInsFrom,
   latestComposition,
   targetWeightFor,
   type CompositionEntry,
@@ -103,6 +104,17 @@ describe('compositionChange', () => {
     expect(change.fatKg).toBeCloseTo(-1.5);
   });
 
+  it('counts the 14 days in calendar days, not hours', () => {
+    // The last weigh-in is made an hour earlier in the day than the first.
+    const entries = [
+      entry(14, 80, 60),
+      entry(7, 79.5, 60),
+      entry(1 / 24, 79, 60),
+    ];
+
+    expect(compositionChange(entries)).toMatchObject({ weighIns: 3 });
+  });
+
   it.each<[string, CompositionEntry[]]>([
     ['two weigh-ins', [entry(20, 80, 60), entry(0, 79, 60)]],
     [
@@ -115,6 +127,26 @@ describe('compositionChange', () => {
     ],
   ])('gives nothing from %s', (_, entries) => {
     expect(compositionChange(entries)).toBeNull();
+  });
+});
+
+describe('goalWeighInsFrom', () => {
+  const goalStart = new Date(TODAY.getTime() - 14 * 24 * 60 * 60 * 1000);
+
+  it('starts at the weigh-in made just before the goal', () => {
+    const before = entry(14 + 1 / 24, 80, 60);
+
+    expect(
+      goalWeighInsFrom([entry(0, 79, 60), before], goalStart).toISOString(),
+    ).toBe(before.loggedAt);
+  });
+
+  it('starts at the goal when the weigh-in before is over a week older', () => {
+    expect(goalWeighInsFrom([entry(22, 80, 60)], goalStart)).toBe(goalStart);
+  });
+
+  it('starts at the goal when the first weigh-in comes after it', () => {
+    expect(goalWeighInsFrom([entry(10, 80, 60)], goalStart)).toBe(goalStart);
   });
 });
 

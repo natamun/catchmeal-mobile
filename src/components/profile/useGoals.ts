@@ -5,6 +5,7 @@ import {
   compositionChange,
   effectiveTargetWeight,
   fatFreeMassOf,
+  goalWeighInsFrom,
   latestComposition,
   type CompositionAlert,
 } from '../../data/composition';
@@ -229,7 +230,9 @@ export function useGoals(
 
   const since = goalStart ? new Date(goalStart) : null;
   const change = history
-    ? compositionChange(history, { from: since ?? undefined })
+    ? compositionChange(history, {
+        from: since ? goalWeighInsFrom(history, since) : undefined,
+      })
     : null;
   const changeText = change
     ? `Depuis le ${formatShortDate(new Date(change.since))} : gras ${signedKg(change.fatKg)}, masse maigre ${signedKg(change.leanKg)}`

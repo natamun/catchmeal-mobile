@@ -13,6 +13,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 ### Fixed
 
 - The expenditure is measured once the weigh-ins span two weeks of calendar days, even when the last one is typed earlier in the day than the first.
+- The change of fat and fat-free mass counts the weigh-in made just before the goal was set, and its two weeks in calendar days.
 
 ## [0.14.0] - 2026-11-22
 
