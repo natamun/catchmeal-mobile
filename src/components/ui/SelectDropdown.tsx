@@ -6,6 +6,8 @@ import { BottomSheet } from './BottomSheet';
 interface Option {
   value: string;
   label: string;
+  /** Shown in the field once chosen, when the sheet's label is too long. */
+  shortLabel?: string;
 }
 
 const SIZE = {
@@ -71,7 +73,7 @@ export function SelectDropdown({
         <span
           className={`min-w-0 truncate ${selected ? '' : 'text-theme-800/50'}`}
         >
-          {selected?.label ?? placeholder}
+          {selected?.shortLabel ?? selected?.label ?? placeholder}
         </span>
         <ChevronDown className={`shrink-0 text-theme-400 ${SIZE[size].icon}`} />
       </button>

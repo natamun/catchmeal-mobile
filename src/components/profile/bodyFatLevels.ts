@@ -54,12 +54,13 @@ export function bodyFatOptions(gender: string | null, current: number | null) {
     percents.sort((a, b) => a - b);
   }
   return [
-    { value: '', label: 'Aucune, je vise un poids' },
+    { value: '', label: 'Aucune, je vise un poids', shortLabel: 'Aucune' },
     ...percents.map((percent) => {
       const level = bodyFatLevel(gender, percent);
       return {
         value: String(percent),
         label: level ? `${percent} % · ${level}` : `${percent} %`,
+        shortLabel: `${percent} %`,
       };
     }),
   ];
