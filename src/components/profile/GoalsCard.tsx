@@ -3,11 +3,9 @@ import { TriangleAlert } from 'lucide-react';
 
 import { fatFreeMassOf } from '../../data/composition';
 import { goalStartWeighIn } from '../../data/goals';
-import { formatKg, formatShortDate } from '../../utils/format';
+import { formatShortDate } from '../../utils/format';
 import { Card } from '../ui/Card';
 import { ChevronRow } from '../ui/ChevronRow';
-import { PillTabs } from '../ui/PillTabs';
-import { SelectDropdown } from '../ui/SelectDropdown';
 import { Skeleton } from '../ui/Skeleton';
 import type { Profile, WeightEntry } from './api';
 import { GoalCalculation } from './GoalCalculation';
@@ -23,52 +21,6 @@ interface Props {
   /** Every weigh-in, the latest first, or null while they are read. */
   history: WeightEntry[] | null;
   onUpdate: (partial: Partial<Profile>) => void;
-}
-
-/**
- * The goal type and its weekly pace, both changed in place: the type in a
- * full-width select, the pace as pills from slowest to fastest, with what it
- * means in kg for the latest weight.
- */
-function GoalPicker({
-  goals,
-  weight,
-}: {
-  goals: Goals;
-  weight: number | undefined;
-}) {
-  const paces = [...goals.paces].sort((a, b) => a - b);
-  const weeklyKg =
-    weight === undefined || goals.pace === 0
-      ? null
-      : Math.round(weight * goals.pace) / 100;
-  return (
-    <div className="flex flex-col gap-2">
-      <SelectDropdown
-        title="Objectif"
-        value={goals.goalType}
-        options={GOAL_TYPE_OPTIONS}
-        onChange={(value) => void goals.saveGoalType(value)}
-      />
-      {paces.length > 1 && (
-        <PillTabs
-          name="goal-pace"
-          options={paces.map((pace) => ({
-            value: String(pace),
-            label: `${pace.toLocaleString('fr-FR')} %`,
-          }))}
-          value={String(goals.pace)}
-          onChange={(value) => void goals.savePace(value)}
-          fill
-        />
-      )}
-      {weeklyKg !== null && (
-        <p className="text-xs text-theme-600">
-          ≈ {formatKg(weeklyKg)} kg par semaine
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** Current goals against recommended ones, when there are some. */
@@ -138,6 +90,17 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
       .filter(Boolean)
       .join(', ') || null;
 
+  const goalLabel = GOAL_TYPE_OPTIONS.find(
+    (option) => option.value === goals.goalType,
+  )?.label;
+  /** The goal in force, such as "Perdre du gras · 0,5 %/sem.". */
+  const activeGoal = [
+    goalLabel,
+    goals.pace ? `${goals.pace.toLocaleString('fr-FR')} %/sem.` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   const openDialog = () => {
     setOpenCount((count) => count + 1);
     dialogRef.current?.showModal();
@@ -145,7 +108,14 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
 
   return (
     <>
-      <Card title="Mon objectif">
+      <Card
+        title="Mon objectif"
+        action={
+          !goals.isLoading && (
+            <span className="text-xs text-theme-600">{activeGoal}</span>
+          )
+        }
+      >
         {goals.isLoading ? (
           <Skeleton className="h-24 w-full" />
         ) : (
@@ -161,7 +131,6 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
                 targetFatText={goals.targetFatText}
               />
             )}
-            <GoalPicker goals={goals} weight={latest?.weight} />
             {!goals.recommendation && (
               <p className="text-sm text-theme-600">
                 Complétez votre profil et ajoutez une pesée pour obtenir des
@@ -205,6 +174,9 @@ export function GoalsCard({ goals, profile, history, onUpdate }: Props) {
         dialogRef={dialogRef}
         openCount={openCount}
         profile={profile}
+        goalType={goals.goalType}
+        pace={goals.pace}
+        previewGoal={goals.previewGoal}
         onUpdate={onUpdate}
       />
     </>

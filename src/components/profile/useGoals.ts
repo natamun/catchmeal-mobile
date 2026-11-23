@@ -22,18 +22,15 @@ import {
   type GoalType,
 } from '../../data/goals';
 import { useDataVersion } from '../../hooks/useDataVersion';
-import { useToast } from '../ui/toastContext';
 import {
   getGoalStart,
   getMeasuredExpenditure,
-  updateProfile,
   type Profile,
   type WeightEntry,
 } from './api';
 import { activityFactor, calculateBMR, calculateTDEE } from './bmr';
 import { bodyFatLevel } from './bodyFatLevels';
 import { formatMeasure } from './measures';
-import { useProfile } from './profileContext';
 
 const formatPace = (pace: number) => `${pace.toLocaleString('fr-FR')} %/sem.`;
 
@@ -70,8 +67,6 @@ export function useGoals(
   profile: Profile,
   history: WeightEntry[] | null | undefined,
 ) {
-  const { updateProfile: keepProfile } = useProfile();
-  const showToast = useToast();
   // undefined while they are read; null when there is not enough journal,
   // or no goal yet.
   const [measured, setMeasured] = useState<MeasuredExpenditure | null>();
@@ -121,32 +116,7 @@ export function useGoals(
   const goalType =
     (profile.goalType as GoalType | null) ??
     (latestWeight ? suggestGoalType(latestWeight, targetWeight) : 'MAINTAIN');
-  const paces = PACES[goalType];
   const pace = goalPaceOf(goalType, profile.goalPace);
-
-  // Shown at once, then saved: the profile goes back if the save fails.
-  const savePace = async (value: string) => {
-    const before = profile.goalPace;
-    keepProfile({ goalPace: Number(value) });
-    try {
-      await updateProfile({ goalPace: Number(value) });
-    } catch {
-      keepProfile({ goalPace: before });
-      showToast("Impossible d'enregistrer le rythme");
-    }
-  };
-
-  // Shown at once, then saved, like the pace.
-  const saveGoalType = async (value: string) => {
-    const before = profile.goalType;
-    keepProfile({ goalType: value });
-    try {
-      await updateProfile({ goalType: value });
-    } catch {
-      keepProfile({ goalType: before });
-      showToast("Impossible d'enregistrer l'objectif");
-    }
-  };
 
   const recommendation =
     latestWeight && bmr && expenditure
@@ -275,6 +245,22 @@ export function useGoals(
         }
       : null;
 
+  /** What a goal and a pace would give, shown in the dialog before saving. */
+  const previewGoal = (type: GoalType, previewPace: number) =>
+    latestWeight && bmr && expenditure
+      ? {
+          ...recommendGoals({
+            weight: latestWeight,
+            fatFreeMass,
+            bmr,
+            expenditure,
+            goalType: type,
+            pace: previewPace,
+          }),
+          weeklyKg: Math.abs(aimedWeeklyKg(type, previewPace, latestWeight)),
+        }
+      : null;
+
   const limitNote =
     recommendation?.belowBmr && bmr
       ? `Calories sous le métabolisme de base (${formatMeasure(bmr, 'kcal')}) : surveiller la masse maigre et la fatigue.`
@@ -285,9 +271,7 @@ export function useGoals(
     isMeasureRead,
     recommendation,
     rows,
-    paces,
     pace,
-    savePace,
     targetWeight,
     goalBegan,
     remainingHead,
@@ -295,11 +279,11 @@ export function useGoals(
     aimText: isReached ? null : aimText,
     reachDate: isReached ? null : reachDate,
     goalType,
-    saveGoalType,
     bodyFatHint,
     targetFatText,
     alertText,
     calculation,
+    previewGoal,
     waterNote,
     limitNote,
   };
