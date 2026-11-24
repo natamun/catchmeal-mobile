@@ -11,6 +11,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 ### Fixed
 
 - A day, a recipe or a session read while a change was being saved could show a meal without its foods, or lines without their sets; a backup made at that moment could not be restored.
+- The journal could keep showing a day as it was before a change saved while that day was being read, until the next change.
 
 ## [0.15.0] - 2026-11-23
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { listFoodItems } from '../components/food/api';
 import { listMealsOnDate } from '../components/meal/api';
@@ -7,10 +7,21 @@ import type { FoodItem } from '../data/types/food';
 import type { Meal } from '../data/types/meal';
 import type { Batch, Recipe } from '../data/types/recipe';
 import { toDateKey } from '../utils/dateKey';
+import { createDayLoader } from './dayLoader';
 import { useDataVersion } from './useDataVersion';
 
 const PREFETCH_DELAY_MS = 200;
 const NO_MEALS: Meal[] = [];
+
+type DayLoader = ReturnType<typeof createDayLoader<Meal[]>>;
+
+/** The errors without the one of a day, the same object when it had none. */
+function withoutDay(errors: Record<string, string>, dayKey: string) {
+  if (!(dayKey in errors)) return errors;
+  const next = { ...errors };
+  delete next[dayKey];
+  return next;
+}
 
 /**
  * Date key of the day before (-1) or after (+1). Noon avoids any shift around
@@ -37,11 +48,9 @@ export function useDailyMeals(date: Date) {
   const [foodsAttempt, setFoodsAttempt] = useState(0);
   const [days, setDays] = useState<Record<string, Meal[]>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const loaded = useRef(new Set<string>());
-  const pending = useRef(new Set<string>());
-  // One controller for the whole life of the hook: a day still loading when the
-  // user moves on is kept, it is only cancelled when the page closes.
-  const lifetime = useRef<AbortController | null>(null);
+  // One loader for the whole life of the hook: a day still loading when the
+  // user moves on is kept, it is only dropped when the page closes.
+  const loader = useRef<DayLoader | null>(null);
   const version = useDataVersion();
 
   useEffect(() => {
@@ -64,41 +73,19 @@ export function useDailyMeals(date: Date) {
   }, [foodsAttempt, version]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const inFlight = pending.current;
-    lifetime.current = controller;
-    return () => {
-      controller.abort();
-      inFlight.clear();
-    };
-  }, []);
-
-  const loadDay = useCallback((dayKey: string) => {
-    if (pending.current.has(dayKey)) return;
-    pending.current.add(dayKey);
-    const signal = lifetime.current?.signal;
-
-    listMealsOnDate(dayKey, signal)
-      .then((meals) => {
-        loaded.current.add(dayKey);
+    const dayLoader = createDayLoader((dayKey) => listMealsOnDate(dayKey), {
+      loaded: (dayKey, meals) => {
         setDays((prev) => ({ ...prev, [dayKey]: meals }));
-        setErrors((prev) => {
-          if (!(dayKey in prev)) return prev;
-          const next = { ...prev };
-          delete next[dayKey];
-          return next;
-        });
-      })
-      .catch(() => {
-        if (signal?.aborted) return;
+        setErrors((prev) => withoutDay(prev, dayKey));
+      },
+      failed: (dayKey) =>
         setErrors((prev) => ({
           ...prev,
           [dayKey]: 'Impossible de charger le journal.',
-        }));
-      })
-      .finally(() => {
-        if (!signal?.aborted) pending.current.delete(dayKey);
-      });
+        })),
+    });
+    loader.current = dayLoader;
+    return () => dayLoader.stop();
   }, []);
 
   // After a change elsewhere, the cached days are out of date: read the shown
@@ -107,22 +94,20 @@ export function useDailyMeals(date: Date) {
   useEffect(() => {
     if (seenVersion.current === version) return;
     seenVersion.current = version;
-    loaded.current.clear();
-    loadDay(dateKey);
-  }, [version, dateKey, loadDay]);
+    loader.current?.changed(dateKey);
+  }, [version, dateKey]);
 
   useEffect(() => {
-    if (!loaded.current.has(dateKey)) loadDay(dateKey);
+    loader.current?.show(dateKey);
 
     const timer = setTimeout(() => {
-      [-1, 1].forEach((offset) => {
-        const neighbour = neighbourKey(dateKey, offset);
-        if (!loaded.current.has(neighbour)) loadDay(neighbour);
-      });
+      [-1, 1].forEach((offset) =>
+        loader.current?.show(neighbourKey(dateKey, offset)),
+      );
     }, PREFETCH_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [dateKey, loadDay]);
+  }, [dateKey]);
 
   const meals = days[dateKey];
   const dayError = errors[dateKey];
@@ -140,13 +125,8 @@ export function useDailyMeals(date: Date) {
         setFoodsError(null);
         setFoodsAttempt((attempt) => attempt + 1);
       }
-      setErrors((prev) => {
-        if (!(dateKey in prev)) return prev;
-        const next = { ...prev };
-        delete next[dateKey];
-        return next;
-      });
-      loadDay(dateKey);
+      setErrors((prev) => withoutDay(prev, dateKey));
+      loader.current?.load(dateKey);
     },
   };
 }
