@@ -8,6 +8,7 @@ import type {
 } from '../components/fitness/types';
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import { checkDateOnly, checkNumber, checkOptionalNumber } from './validation';
 
 const MISSING_EXERCISE = "Un des exercices n'existe plus.";
@@ -198,17 +199,13 @@ function toItem(
     exerciseId: row.exercise_id,
     exerciseName: row.name,
     kind: row.kind,
-    sets: sets
-      .filter((set) => set.workout_exercise_id === row.id)
-      .map((set) => ({ reps: set.reps, weightKg: set.weight_kg })),
-    cardioSets: cardioSets
-      .filter((set) => set.workout_exercise_id === row.id)
-      .map((set) => ({
-        durationMinutes: set.duration_minutes,
-        speedKmh: set.speed_kmh,
-        inclinePercent: set.incline_percent,
-        resistance: set.resistance,
-      })),
+    sets: sets.map((set) => ({ reps: set.reps, weightKg: set.weight_kg })),
+    cardioSets: cardioSets.map((set) => ({
+      durationMinutes: set.duration_minutes,
+      speedKmh: set.speed_kmh,
+      inclinePercent: set.incline_percent,
+      resistance: set.resistance,
+    })),
   };
 }
 
@@ -242,12 +239,15 @@ async function readWorkouts(db: Executor, where: string, params: SqlValue[]) {
     params,
   );
 
+  const itemsOf = groupBy(items, (item) => item.workout_id);
+  const setsOf = groupBy(sets, (set) => set.workout_exercise_id);
+  const cardioSetsOf = groupBy(cardioSets, (set) => set.workout_exercise_id);
   return workouts.map((workout): Workout => ({
     id: workout.id,
     performedOn: workout.performed_on,
-    items: items
-      .filter((item) => item.workout_id === workout.id)
-      .map((item) => toItem(item, sets, cardioSets)),
+    items: (itemsOf.get(workout.id) ?? []).map((item) =>
+      toItem(item, setsOf.get(item.id) ?? [], cardioSetsOf.get(item.id) ?? []),
+    ),
   }));
 }
 

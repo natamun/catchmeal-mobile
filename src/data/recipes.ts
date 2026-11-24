@@ -7,6 +7,7 @@ import {
 } from '../components/recipe/types';
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import {
   checkChoice,
   checkNumber,
@@ -195,9 +196,11 @@ async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
     params,
   );
 
+  const ingredientsOf = groupBy(ingredients, (item) => item.recipe_id);
+  const stepsOf = groupBy(steps, (step) => step.recipe_id);
   return recipes
     .map((recipe): Recipe => {
-      const own = ingredients.filter((item) => item.recipe_id === recipe.id);
+      const own = ingredientsOf.get(recipe.id) ?? [];
       return {
         id: recipe.id,
         name: recipe.name,
@@ -212,9 +215,7 @@ async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
           quantity: item.quantity,
           section: item.section,
         })),
-        steps: steps
-          .filter((step) => step.recipe_id === recipe.id)
-          .map((step) => step.instruction),
+        steps: (stepsOf.get(recipe.id) ?? []).map((step) => step.instruction),
         totals: totalsOf(own),
         archived: recipe.archived === 1,
       };

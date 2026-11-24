@@ -6,6 +6,7 @@ import type {
 } from '../components/fitness/types';
 import type { Database, Executor } from '../db/database';
 import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import { checkNumber, checkText } from './validation';
 
 const GONE = "Cette séance favorite n'existe plus.";
@@ -89,18 +90,17 @@ async function readTemplates(
      ORDER BY t.position, t.id`,
     params,
   );
+  const itemsOf = groupBy(items, (item) => item.template_id);
   return templates
     .map((template): WorkoutTemplate => ({
       id: template.id,
       name: template.name,
-      items: items
-        .filter((item) => item.template_id === template.id)
-        .map((item) => ({
-          id: item.id,
-          exerciseId: item.exercise_id,
-          exerciseName: item.name,
-          kind: item.kind,
-        })),
+      items: (itemsOf.get(template.id) ?? []).map((item) => ({
+        id: item.id,
+        exerciseId: item.exercise_id,
+        exerciseName: item.name,
+        kind: item.kind,
+      })),
     }))
     .sort((a, b) =>
       a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),

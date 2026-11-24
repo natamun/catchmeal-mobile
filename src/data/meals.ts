@@ -15,6 +15,7 @@ import {
   readBatchesById,
 } from './batches';
 import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import { loggableRecipes } from './recipes';
 import {
   checkChoice,
@@ -341,24 +342,23 @@ async function readMeals(db: Executor, where: string, params: SqlValue[]) {
     params,
   );
 
+  const itemsOf = groupBy(items, (item) => item.meal_id);
   return meals.map((meal): Meal => ({
     id: meal.id,
     name: meal.name,
     typeMeal: meal.type_meal,
     loggedAt: meal.logged_at,
-    items: items
-      .filter((item) => item.meal_id === meal.id)
-      .map((item) => ({
-        id: item.id,
-        foodItemId: item.food_item_id,
-        recipeId: item.recipe_id,
-        batchId: item.batch_id,
-        quantity: item.quantity,
-        kcal: item.kcal,
-        protein: item.protein,
-        carbs: item.carbs,
-        fat: item.fat,
-      })),
+    items: (itemsOf.get(meal.id) ?? []).map((item) => ({
+      id: item.id,
+      foodItemId: item.food_item_id,
+      recipeId: item.recipe_id,
+      batchId: item.batch_id,
+      quantity: item.quantity,
+      kcal: item.kcal,
+      protein: item.protein,
+      carbs: item.carbs,
+      fat: item.fat,
+    })),
   }));
 }
 

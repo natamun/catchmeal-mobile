@@ -1,6 +1,7 @@
 import type { Batch, CookInput } from '../components/recipe/types';
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import {
   checkIngredients,
   loggableRecipes,
@@ -48,6 +49,7 @@ async function readBatches(db: Executor, where: string, params: SqlValue[]) {
     params,
   );
 
+  const ingredientsOf = groupBy(ingredients, (item) => item.batch_id);
   return batches.map((batch): Batch => ({
     id: batch.id,
     recipeId: batch.recipe_id,
@@ -57,7 +59,7 @@ async function readBatches(db: Executor, where: string, params: SqlValue[]) {
     remaining: Math.max(0, batch.servings - batch.logged),
     adapted: batch.adapted === 1,
     discarded: batch.discarded === 1,
-    totals: totalsOf(ingredients.filter((item) => item.batch_id === batch.id)),
+    totals: totalsOf(ingredientsOf.get(batch.id) ?? []),
   }));
 }
 
