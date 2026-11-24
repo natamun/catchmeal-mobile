@@ -4,6 +4,8 @@ import {
 } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
 
+import { isCancelled } from './cancelled';
+
 /** Product barcodes only (EAN and UPC), the ones printed on food packaging. */
 const FORMATS = [
   BarcodeFormat.Ean13,
@@ -62,7 +64,7 @@ export async function scanBarcode() {
     const { barcodes } = await BarcodeScanner.scan({ formats: FORMATS });
     return barcodes[0]?.rawValue ?? null;
   } catch (error) {
-    if (error instanceof Error && /cancel/i.test(error.message)) {
+    if (isCancelled(error)) {
       return null;
     }
     throw error;

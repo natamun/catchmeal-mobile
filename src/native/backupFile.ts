@@ -2,6 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+import { isCancelled } from './cancelled';
+
 /** The folder of Documents where the backups are saved. */
 const BACKUP_FOLDER = 'CatCHMeal';
 
@@ -57,7 +59,7 @@ export async function shareBackupFile(fileName: string, content: string) {
   try {
     await Share.share({ title: 'Sauvegarde CatCHMeal', files: [uri] });
   } catch (error) {
-    if (!(error instanceof Error && /cancel/i.test(error.message))) {
+    if (!isCancelled(error)) {
       throw error;
     }
   }
