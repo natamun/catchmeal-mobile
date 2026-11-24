@@ -4,6 +4,7 @@ import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
+import type { GoalType } from './goals';
 import { getGoalStart, getProfile, updateProfile } from './profile';
 import type { UpdateProfileInput } from './types/profile';
 import { logWeight } from './weights';
@@ -121,7 +122,7 @@ describe('updateProfile', () => {
     ['a fat goal over 1000 g', { dailyFatGoal: 1001 }],
     ['an unknown gender', { gender: 'X' }],
     ['an unknown activity level', { activityLevel: 'LAZY' }],
-    ['an unknown goal type', { goalType: 'BULK' }],
+    ['an unknown goal type', { goalType: 'BULK' as unknown as GoalType }],
     ['an unknown theme', { theme: 'rose' }],
     ['a birth date in another format', { birthDate: '12.04.1990' }],
     ['a birth date that does not exist', { birthDate: '1990-02-30' }],

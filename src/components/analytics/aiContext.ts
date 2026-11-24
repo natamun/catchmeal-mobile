@@ -610,7 +610,7 @@ function bodyNowOf({
   const measuredEntry = latestComposition(allWeighIns);
   const fatFreeMass = measuredEntry ? fatFreeMassOf(measuredEntry) : null;
   const goalType =
-    (profile.goalType as GoalType | null) ??
+    profile.goalType ??
     (latestWeighIn
       ? suggestGoalType(
           latestWeighIn.weight,

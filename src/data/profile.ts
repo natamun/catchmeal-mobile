@@ -1,6 +1,6 @@
 import type { Database, Executor, SqlValue } from '../db/database';
 import { effectiveTargetWeight, fatFreeMassOf } from './composition';
-import { goalStartOf } from './goals';
+import { GOAL_TYPES, goalStartOf, type GoalType } from './goals';
 import type { Profile, UpdateProfileInput } from './types/profile';
 import { THEME_IDS } from './types/theme';
 import {
@@ -11,13 +11,6 @@ import {
 } from './validation';
 
 const GENDERS = ['MALE', 'FEMALE', 'OTHER'] as const;
-
-const GOAL_TYPES = [
-  'LOSE_FAT',
-  'LOSE_WEIGHT',
-  'MAINTAIN',
-  'GAIN_MUSCLE',
-] as const;
 
 const ACTIVITY_LEVELS = [
   'SEDENTARY',
@@ -38,7 +31,7 @@ interface ProfileRow {
   gender: string | null;
   birth_date: string | null;
   activity_level: string | null;
-  goal_type: string | null;
+  goal_type: GoalType | null;
   goal_pace: number | null;
   theme: string | null;
   lean_loss_alert: number;

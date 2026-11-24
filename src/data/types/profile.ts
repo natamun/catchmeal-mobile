@@ -1,3 +1,5 @@
+import type { GoalType } from '../goals';
+
 /** The body measures and daily goals of the person using the app. */
 export interface Profile {
   height: number | null;
@@ -11,7 +13,7 @@ export interface Profile {
   gender: string | null;
   birthDate: string | null;
   activityLevel: string | null;
-  goalType: string | null;
+  goalType: GoalType | null;
   /** Weekly pace picked for the goal, in % of the body weight. */
   goalPace: number | null;
   theme: string | null;
@@ -34,7 +36,7 @@ export interface UpdateProfileInput {
   gender?: string | null;
   birthDate?: string | null;
   activityLevel?: string | null;
-  goalType?: string | null;
+  goalType?: GoalType | null;
   goalPace?: number | null;
   theme?: string | null;
   leanLossAlert?: boolean;

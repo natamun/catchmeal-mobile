@@ -1,7 +1,14 @@
 import { DAY_MS } from '../utils/dateKey';
 
-/** What the person aims at, as stored in the profile. */
-export type GoalType = 'LOSE_FAT' | 'LOSE_WEIGHT' | 'MAINTAIN' | 'GAIN_MUSCLE';
+/** What the person aims at, as stored in the profile, in the order offered. */
+export const GOAL_TYPES = [
+  'LOSE_FAT',
+  'LOSE_WEIGHT',
+  'MAINTAIN',
+  'GAIN_MUSCLE',
+] as const;
+
+export type GoalType = (typeof GOAL_TYPES)[number];
 
 /**
  * Paces offered for each goal, in % of the body weight per week, the default

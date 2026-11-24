@@ -110,7 +110,7 @@ export function useGoals(
   const expenditure = measured?.kcal ?? estimated;
 
   const goalType =
-    (profile.goalType as GoalType | null) ??
+    profile.goalType ??
     (latestWeight ? suggestGoalType(latestWeight, targetWeight) : 'MAINTAIN');
   const pace = goalPaceOf(goalType, profile.goalPace);
 
