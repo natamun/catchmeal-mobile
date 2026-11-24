@@ -1,6 +1,6 @@
+import type { WeightEntry } from '../../data/types/profile';
 import { formatShortDate } from '../../utils/format';
 import { INSET_ROW_CLASS } from '../ui/buttonStyle';
-import type { WeightEntry } from './api';
 import { formatMeasure } from './measures';
 
 interface ListProps {

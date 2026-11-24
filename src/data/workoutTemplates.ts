@@ -1,12 +1,12 @@
+import type { Database, Executor } from '../db/database';
+import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import type {
   ExerciseKind,
   TemplateItemInput,
   WorkoutTemplate,
   WorkoutTemplateInput,
-} from '../components/fitness/types';
-import type { Database, Executor } from '../db/database';
-import { DataError } from './errors';
-import { groupBy } from './groupBy';
+} from './types/fitness';
 import { checkNumber, checkText } from './validation';
 
 const GONE = "Cette séance favorite n'existe plus.";

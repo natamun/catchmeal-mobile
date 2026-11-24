@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { Profile } from './api';
+import type { Profile } from '../../data/types/profile';
 
 /**
  * What useProfile() gives: the profile, a way to change it in place, and a way

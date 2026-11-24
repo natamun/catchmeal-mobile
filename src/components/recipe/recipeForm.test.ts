@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
 import { newFoodDraft } from '../meal/draft';
 import {
   copyToForm,
@@ -13,7 +14,6 @@ import {
   validateRecipeForm,
   type RecipeForm,
 } from './recipeForm';
-import type { Recipe } from './types';
 
 const BISCUIT: FoodItem = {
   id: 1,

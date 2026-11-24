@@ -3,7 +3,7 @@ import type {
   ExerciseKind,
   WorkoutTemplate,
   WorkoutTemplateInput,
-} from './types';
+} from '../../data/types/fitness';
 import { DraftError } from './workoutDraft';
 
 /** An exercise of the favorite being typed. */

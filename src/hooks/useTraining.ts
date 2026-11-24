@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { listWorkoutsBetween } from '../components/fitness/api';
-import type { Workout } from '../components/fitness/types';
+import type { Workout } from '../data/types/fitness';
 import { useDataVersion } from './useDataVersion';
 
 interface Training {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import type { Exercise, Workout } from '../../data/types/fitness';
 import { useDataVersion } from '../../hooks/useDataVersion';
 import { trainingAddPath } from '../../routing/journal';
 import { startOfDay, toDateKey } from '../../utils/dateKey';
@@ -8,7 +9,6 @@ import { formatSince } from '../../utils/format';
 import { listExercises, listWorkouts } from '../fitness/api';
 import { ExerciseGymSheet } from '../fitness/ExerciseGymSheet';
 import { describeValues } from '../fitness/format';
-import type { Exercise, Workout } from '../fitness/types';
 import { INSET_ROW_CLASS } from '../ui/buttonStyle';
 import { Card } from '../ui/Card';
 import { DaySection } from './DaySection';

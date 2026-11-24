@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 
+import type { DashboardDay } from '../../data/types/stats';
 import { Card } from '../ui/Card';
 import { buildDataGraph, grainForWidth } from './buildDataGraph';
 import { ChartSkeleton } from './ChartSkeleton';
 import { MACRO_SERIES, UNSPLIT_SERIES } from './macroSeries';
 import { MacroTooltip } from './MacroTooltip';
 import { INITIAL_PLOT_WIDTH, StackedBarChart } from './StackedBarChart';
-import type { DashboardDay, DataGraph, Grain, KcalPoint } from './types';
+import type { DataGraph, Grain, KcalPoint } from './types';
 
 const TITLE = 'Calories et macronutriments';
 const GRAIN_CAPTION: Record<Grain, string> = {

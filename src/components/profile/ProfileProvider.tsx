@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
+import type { Profile } from '../../data/types/profile';
 import { applyTheme } from '../theme/themes';
 import { LoadError } from '../ui/LoadError';
-import { getProfile, type Profile } from './api';
+import { getProfile } from './api';
 import { ProfileContext } from './profileContext';
 
 /**

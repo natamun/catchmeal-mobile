@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 
 import { MACROS } from '../../constants/macros';
 import type { FoodUsage } from '../../data/foodItems';
+import { UNIT_LABELS, type FoodItem } from '../../data/types/food';
 import { startOfDay } from '../../utils/dateKey';
 import { roundDecimals } from '../../utils/decimals';
 import { formatShortDate } from '../../utils/format';
@@ -12,7 +13,6 @@ import { SECONDARY_BUTTON_CLASS } from '../ui/buttonStyle';
 import { InfoBubble } from '../ui/InfoBubble';
 import { SHEET_BODY_CLASS, SheetSection } from '../ui/SheetSection';
 import { StatTile } from '../ui/StatTile';
-import { UNIT_LABELS, type FoodItem } from './types';
 
 /** A value of the line of calories and macros: one line, like a tile. */
 const VALUE_CLASS =

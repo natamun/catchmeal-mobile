@@ -1,9 +1,6 @@
-import type {
-  ShoppingFoodInput,
-  ShoppingItem,
-} from '../components/shopping/types';
 import type { Database, Executor } from '../db/database';
 import { DataError } from './errors';
+import type { ShoppingFoodInput, ShoppingItem } from './types/shopping';
 import { checkNumber, checkText } from './validation';
 
 const GONE = "Un des articles n'existe plus.";

@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react';
 
+import { MEAL_TYPE_LABELS, type MealType } from '../../data/types/meal';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import { toDateKey } from '../../utils/dateKey';
 import { parseDecimal } from '../../utils/decimals';
@@ -10,7 +11,6 @@ import {
   NUTRITION_FIELDS,
   validateQuickAddForm,
 } from '../meal/quickMealAdd';
-import { MEAL_TYPE_LABELS, type MealType } from '../meal/types';
 import { BaseDialog } from '../ui/BaseDialog';
 import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
 import { FieldError } from '../ui/FieldError';

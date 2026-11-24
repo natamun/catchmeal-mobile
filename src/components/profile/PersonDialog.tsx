@@ -1,6 +1,7 @@
 import { useState, type RefObject } from 'react';
 import { Check } from 'lucide-react';
 
+import type { Profile, UpdateProfileInput } from '../../data/types/profile';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import {
   hasTooManyDecimals,
@@ -14,7 +15,7 @@ import { FieldError } from '../ui/FieldError';
 import { LABEL_CLASS } from '../ui/fieldStyle';
 import { Input } from '../ui/Input';
 import { PillTabs } from '../ui/PillTabs';
-import { updateProfile, type Profile, type UpdateProfileInput } from './api';
+import { updateProfile } from './api';
 import { BirthDatePicker } from './BirthDatePicker';
 import { ACTIVITY_OPTIONS, GENDER_OPTIONS } from './profileOptions';
 

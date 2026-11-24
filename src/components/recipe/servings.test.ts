@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
 import {
   amountParts,
   amountText,

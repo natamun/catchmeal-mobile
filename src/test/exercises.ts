@@ -1,5 +1,5 @@
-import type { ExerciseKind } from '../components/fitness/types';
 import { createExercise } from '../data/exercises';
+import type { ExerciseKind } from '../data/types/fitness';
 import type { Executor } from '../db/database';
 
 const TEST_EXERCISES = {

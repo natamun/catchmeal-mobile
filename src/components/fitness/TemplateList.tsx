@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 
+import type {
+  TemplateItem,
+  WorkoutItem,
+  WorkoutTemplate,
+} from '../../data/types/fitness';
 import { useToggleSet } from '../../hooks/useToggleSet';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
 import { ListStatus } from '../ui/ListStatus';
 import { describeValues } from './format';
-import type { TemplateItem, WorkoutItem, WorkoutTemplate } from './types';
 
 interface Props {
   templates: WorkoutTemplate[];

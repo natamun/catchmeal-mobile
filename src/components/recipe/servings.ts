@@ -1,8 +1,12 @@
+import type { FoodItem } from '../../data/types/food';
+import {
+  RECIPE_CATEGORY_LABELS,
+  type Nutrition,
+  type Recipe,
+} from '../../data/types/recipe';
 import { roundDecimals } from '../../utils/decimals';
 import { formatMinutes } from '../../utils/format';
 import { portionLabel, wholePortions } from '../food/portion';
-import type { FoodItem } from '../food/types';
-import { RECIPE_CATEGORY_LABELS, type Nutrition, type Recipe } from './types';
 
 /** The most servings a recipe can be made for. */
 export const MAX_SERVINGS = 50;

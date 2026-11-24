@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../components/food/types';
-import type { MealInput, MealItemInput } from '../components/meal/types';
-import type { CookInput, Recipe } from '../components/recipe/types';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
@@ -10,6 +7,9 @@ import { cookRecipe, discardBatch, listLeftovers } from './batches';
 import { createFoodItem } from './foodItems';
 import { createMeal, listMeals, replaceLoggedLines } from './meals';
 import { createRecipe, updateRecipe } from './recipes';
+import type { FoodItem } from './types/food';
+import type { MealInput, MealItemInput } from './types/meal';
+import type { CookInput, Recipe } from './types/recipe';
 
 let db: Database;
 let dough: FoodItem;

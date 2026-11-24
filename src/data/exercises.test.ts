@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { ExerciseInput } from '../components/fitness/types';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
@@ -12,6 +11,7 @@ import {
   setExerciseNotes,
   updateExercise,
 } from './exercises';
+import type { ExerciseInput } from './types/fitness';
 
 let db: Database;
 

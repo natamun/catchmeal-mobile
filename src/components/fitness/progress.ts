@@ -1,5 +1,9 @@
+import type {
+  Workout,
+  WorkoutItem,
+  WorkoutSet,
+} from '../../data/types/fitness';
 import { startOfDay, toDateKey } from '../../utils/dateKey';
-import type { Workout, WorkoutItem, WorkoutSet } from './types';
 
 export interface TrainingSummary {
   sessions: number;

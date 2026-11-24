@@ -1,12 +1,3 @@
-import {
-  MEAL_TYPES,
-  type Meal,
-  type MealFoodItem,
-  type MealInput,
-  type MealItemInput,
-  type MealType,
-} from '../components/meal/types';
-import type { Batch } from '../components/recipe/types';
 import type { Database, Executor, SqlValue } from '../db/database';
 import {
   checkBatchServings,
@@ -17,6 +8,15 @@ import {
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
 import { loggableRecipes } from './recipes';
+import {
+  MEAL_TYPES,
+  type Meal,
+  type MealFoodItem,
+  type MealInput,
+  type MealItemInput,
+  type MealType,
+} from './types/meal';
+import type { Batch } from './types/recipe';
 import {
   checkChoice,
   checkDateOnly,

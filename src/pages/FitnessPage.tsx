@@ -11,9 +11,9 @@ import { ExerciseList } from '../components/fitness/ExerciseList';
 import { ExerciseSheet } from '../components/fitness/ExerciseSheet';
 import { latestItems } from '../components/fitness/records';
 import { TemplateList } from '../components/fitness/TemplateList';
-import type { Exercise } from '../components/fitness/types';
 import { AddCircleButton } from '../components/ui/AddCircleButton';
 import { PillTabs } from '../components/ui/PillTabs';
+import type { Exercise } from '../data/types/fitness';
 import { useList } from '../hooks/useList';
 import { templatePath } from '../routing/recipes';
 

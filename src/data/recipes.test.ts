@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../components/food/types';
-import type { RecipeInput } from '../components/recipe/types';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
@@ -13,6 +11,8 @@ import {
   listRecipes,
   updateRecipe,
 } from './recipes';
+import type { FoodItem } from './types/food';
+import type { RecipeInput } from './types/recipe';
 
 let db: Database;
 let chicken: FoodItem;

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-import type { FoodItem } from '../food/types';
-import { buildDrafts } from '../meal/draft';
+import type { FoodItem } from '../../data/types/food';
 import {
   MEAL_TYPE_LABELS,
   MEAL_TYPES,
@@ -9,8 +8,9 @@ import {
   type Meal,
   type MealFoodItem,
   type MealType,
-} from '../meal/types';
-import type { Batch, Recipe } from '../recipe/types';
+} from '../../data/types/meal';
+import type { Batch, Recipe } from '../../data/types/recipe';
+import { buildDrafts } from '../meal/draft';
 import { INSET_ROW_CLASS } from '../ui/buttonStyle';
 import { Card } from '../ui/Card';
 import { LoadError } from '../ui/LoadError';

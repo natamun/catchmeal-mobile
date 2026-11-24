@@ -1,3 +1,6 @@
+import type { Database, Executor, SqlValue } from '../db/database';
+import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import type {
   CardioSet,
   ExerciseKind,
@@ -5,10 +8,7 @@ import type {
   WorkoutItem,
   WorkoutItemInput,
   WorkoutSet,
-} from '../components/fitness/types';
-import type { Database, Executor, SqlValue } from '../db/database';
-import { DataError } from './errors';
-import { groupBy } from './groupBy';
+} from './types/fitness';
 import { checkDateOnly, checkNumber, checkOptionalNumber } from './validation';
 
 const MISSING_EXERCISE = "Un des exercices n'existe plus.";

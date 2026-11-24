@@ -6,8 +6,7 @@ import { DailyMealList } from '../components/home/DailyMealList';
 import { DaySummary } from '../components/home/DaySummary';
 import { QuickAddDialog } from '../components/home/QuickAddDialog';
 import { TrainingDayCard } from '../components/home/TrainingDayCard';
-import { mealTotals } from '../components/meal/types';
-import { getWeightHistory, type WeightEntry } from '../components/profile/api';
+import { getWeightHistory } from '../components/profile/api';
 import { useProfile } from '../components/profile/profileContext';
 import { DateNavigator } from '../components/ui/DateNavigator';
 import { useToast } from '../components/ui/toastContext';
@@ -16,6 +15,8 @@ import {
   fatFreeMassOf,
   latestComposition,
 } from '../data/composition';
+import { mealTotals } from '../data/types/meal';
+import type { WeightEntry } from '../data/types/profile';
 import { useDailyMeals } from '../hooks/useDailyMeals';
 import { useDataVersion } from '../hooks/useDataVersion';
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
 import { emptyRecipeForm, type RecipeForm } from './recipeForm';
 import { buildExportText, formToJson, parseRecipeImport } from './recipeImport';
 

@@ -1,6 +1,6 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
-import { DEFAULT_THEME, THEMES } from './themeList';
+import { DEFAULT_THEME, THEMES } from '../../data/types/theme';
 
 /**
  * A copy of the choice kept by the WebView, read before the first screen so

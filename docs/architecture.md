@@ -11,7 +11,7 @@ pages / components  ->  components/<feature>/api.ts  ->  src/data/<feature>.ts  
 ```
 
 - **`src/db`**: knows nothing about features. `database.ts` defines the `Database` interface and a single queue: every statement runs one after the other, and `transaction()` wraps a function in BEGIN / COMMIT / ROLLBACK. `read()` runs a function's queries in one turn, without a transaction: a read made of several queries (a meal and its lines, the dashboard, the backup export) never sees a change saved between two of them. `capacitorDatabase.ts` is the phone driver, `appDatabase.ts` the singleton `getDatabase()` that opens `catchmeal`, keeps the plugin's own transactions off and runs the migrations at startup (`main.tsx`).
-- **`src/data`**: one module per feature (meals, foodItems, recipes, workouts, goals, weights, shopping, backup, stats, openFoodFacts...). Pure functions that take a `Database` and return plain objects; they hold the validation, the business rules and the SQL. No React here.
+- **`src/data`**: one module per feature (meals, foodItems, recipes, workouts, goals, weights, shopping, backup, stats, openFoodFacts...). Pure functions that take a `Database` and return plain objects; they hold the validation, the business rules and the SQL. No React here. `src/data/types/` holds the shapes of the stored data (meals, recipes, foods, sessions, shopping, stats, profile, themes), shared by `src/data` and the screens, so `src/data` imports nothing from `components`; `data/barcode.ts` checks a barcode.
 - **`components/<feature>/api.ts`**: the UI's door to `src/data`. Each function gets the database and wraps writes in `changing(...)`, which calls `notifyDataChanged()` once the write succeeds.
 - **Hooks and screens**: read through `api.ts` inside a `useEffect` keyed on the data version, so every mounted screen re-reads after any write.
 
@@ -107,7 +107,7 @@ The launcher icon is an adaptive icon (`mipmap-anydpi-v26/ic_launcher*.xml`): a 
 
 ## Known debt
 
-- **Inverted imports**: `src/data` imports types and helpers from `components/*` (types, `profile/api`, `food/barcode`, `theme/themeList`), and some hooks import from components. Shared types should move down to `src/data` (or a `src/types`).
+- **Inverted imports**: some hooks of `src/hooks` import from `components/*` (their `api.ts`).
 - **`api.ts` bypassed**: `useGoals` (profile), `MeasureChart`, `aiContext`, `BarcodeField`, `BackupCard` and `HomePage` call `src/data` directly, so a write made there must notify the change bus by itself.
 - **Decimals handled in four places** (`data/validation.ts`, `utils/decimals.ts`, `meal/draft.ts`, `recipe/recipeForm.ts`) and two `validation` modules (`data/` and `utils/`).
 - **Hooks split** between `src/hooks` and feature folders (`recipe/useRecipeEditor.ts`, `analytics/useChartTooltip.ts`).

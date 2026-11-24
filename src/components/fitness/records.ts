@@ -1,10 +1,10 @@
-import { oneRepMax } from './progress';
 import type {
   Workout,
   WorkoutItem,
   WorkoutItemInput,
   WorkoutSet,
-} from './types';
+} from '../../data/types/fitness';
+import { oneRepMax } from './progress';
 
 export interface StrengthRecord {
   /** The heaviest load ever lifted, and the day. */

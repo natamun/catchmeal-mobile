@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
+import { mealTotals, type Meal } from '../../data/types/meal';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
 import { ListStatus } from '../ui/ListStatus';
@@ -13,7 +14,6 @@ import {
 import { MacroSearchBar } from '../ui/MacroSearchBar';
 import { MacroTrail } from '../ui/MacroTrail';
 import { matchesSearch } from '../ui/search';
-import { mealTotals, type Meal } from './types';
 
 interface MealListProps {
   meals: Meal[];

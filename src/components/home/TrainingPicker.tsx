@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import type {
+  Exercise,
+  ExerciseKind,
+  Workout,
+  WorkoutTemplate,
+} from '../../data/types/fitness';
 import { useDataVersion } from '../../hooks/useDataVersion';
 import { useToggleSet } from '../../hooks/useToggleSet';
 import { startOfDay } from '../../utils/dateKey';
@@ -16,12 +22,6 @@ import { ExerciseList } from '../fitness/ExerciseList';
 import { latestItems } from '../fitness/records';
 import { TemplateList } from '../fitness/TemplateList';
 import { TrainingDayReview } from '../fitness/TrainingDayReview';
-import type {
-  Exercise,
-  ExerciseKind,
-  Workout,
-  WorkoutTemplate,
-} from '../fitness/types';
 import { draftFor, type ItemDraft } from '../fitness/workoutDraft';
 import { FlowHeader } from '../layout/FlowHeader';
 import { PillTabs } from '../ui/PillTabs';

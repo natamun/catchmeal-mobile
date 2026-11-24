@@ -1,7 +1,7 @@
 import { isToday } from 'date-fns';
 import { generatePath } from 'react-router';
 
-import type { MealType } from '../components/meal/types';
+import type { MealType } from '../data/types/meal';
 import { toDateKey } from '../utils/dateKey';
 import { PATHS } from './paths';
 

@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { Workout } from '../fitness/types';
+import type { Workout } from '../../data/types/fitness';
+import type { DashboardDay } from '../../data/types/stats';
 import { summarizePeriod, type SummaryProfile } from './periodSummary';
-import type { DashboardDay } from './types';
 
 beforeAll(() => {
   process.env.TZ = 'Europe/Zurich';

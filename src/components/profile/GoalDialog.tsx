@@ -6,6 +6,7 @@ import {
   type GoalType,
   type Recommendation,
 } from '../../data/goals';
+import type { Profile, UpdateProfileInput } from '../../data/types/profile';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import {
   hasTooManyDecimals,
@@ -22,7 +23,7 @@ import { LABEL_CLASS } from '../ui/fieldStyle';
 import { Input } from '../ui/Input';
 import { PillTabs } from '../ui/PillTabs';
 import { SelectDropdown } from '../ui/SelectDropdown';
-import { updateProfile, type Profile, type UpdateProfileInput } from './api';
+import { updateProfile } from './api';
 import { bodyFatOptions } from './bodyFatLevels';
 import { GOAL_TYPE_OPTIONS } from './goalTypes';
 import { formatMeasure } from './measures';

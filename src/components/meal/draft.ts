@@ -1,8 +1,13 @@
+import type { FoodItem } from '../../data/types/food';
+import type { Meal, MealItemInput } from '../../data/types/meal';
+import type {
+  Batch,
+  CookInput,
+  Nutrition,
+  Recipe,
+} from '../../data/types/recipe';
 import { MAX_DECIMALS, roundDecimals } from '../../utils/decimals';
 import { wholePortions } from '../food/portion';
-import type { FoodItem } from '../food/types';
-import type { Batch, CookInput, Nutrition, Recipe } from '../recipe/types';
-import type { Meal, MealItemInput } from './types';
 
 /**
  * An item of a meal being edited: a food of the library with a quantity,

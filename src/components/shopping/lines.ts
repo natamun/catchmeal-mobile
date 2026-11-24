@@ -1,10 +1,13 @@
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
+import type {
+  ShoppingFoodInput,
+  ShoppingItem,
+} from '../../data/types/shopping';
 import { roundDecimals } from '../../utils/decimals';
 import { portionLabel } from '../food/portion';
-import type { FoodItem } from '../food/types';
 import type { MealItemDraft } from '../meal/draft';
 import { scaledQuantity } from '../recipe/servings';
-import type { Recipe } from '../recipe/types';
-import type { ShoppingFoodInput, ShoppingItem } from './types';
 
 /** A line as shown: a food with how much to buy, or a free text. */
 export interface ShoppingLine {

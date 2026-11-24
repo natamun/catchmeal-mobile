@@ -1,10 +1,6 @@
-import type {
-  FoodItem,
-  FoodItemInput,
-  QuantityUnit,
-} from '../components/food/types';
 import type { Executor } from '../db/database';
 import { DataError } from './errors';
+import type { FoodItem, FoodItemInput, QuantityUnit } from './types/food';
 import {
   checkChoice,
   checkDateOnly,

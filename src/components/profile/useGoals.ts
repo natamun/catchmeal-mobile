@@ -21,13 +21,9 @@ import {
   suggestGoalType,
   type GoalType,
 } from '../../data/goals';
+import type { Profile, WeightEntry } from '../../data/types/profile';
 import { useDataVersion } from '../../hooks/useDataVersion';
-import {
-  getGoalStart,
-  getMeasuredExpenditure,
-  type Profile,
-  type WeightEntry,
-} from './api';
+import { getGoalStart, getMeasuredExpenditure } from './api';
 import { activityFactor, calculateBMR, calculateTDEE } from './bmr';
 import { bodyFatLevel } from './bodyFatLevels';
 import { formatMeasure } from './measures';

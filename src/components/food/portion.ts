@@ -1,5 +1,5 @@
+import type { FoodItem } from '../../data/types/food';
 import { roundDecimals } from '../../utils/decimals';
-import type { FoodItem } from './types';
 
 /** The name of a portion left unnamed. */
 export const DEFAULT_PORTION_NAME = 'portion';

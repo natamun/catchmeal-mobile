@@ -1,5 +1,5 @@
+import { MEAL_TYPE_LABELS, type MealType } from '../../data/types/meal';
 import { formatWeekday } from '../../utils/format';
-import { MEAL_TYPE_LABELS, type MealType } from '../meal/types';
 import { DailyMealReview } from './DailyMealReview';
 import { LibraryPicker } from './LibraryPicker';
 

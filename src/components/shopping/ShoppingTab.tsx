@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import { CheckCheck, Plus, Share2, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
+import type { FoodItem } from '../../data/types/food';
 import { useList } from '../../hooks/useList';
 import { shareText } from '../../native/shareText';
 import { PATHS } from '../../routing/paths';
 import { failureMessage } from '../../utils/failureMessage';
-import type { FoodItem } from '../food/types';
 import { AddCircleButton } from '../ui/AddCircleButton';
 import {
   COMPACT_BUTTON_CLASS,

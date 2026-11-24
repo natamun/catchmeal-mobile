@@ -1,6 +1,12 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Copy } from 'lucide-react';
 
+import {
+  UNIT_LABELS,
+  type FoodItem,
+  type OffProduct,
+  type QuantityUnit,
+} from '../../data/types/food';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import {
   hasTooManyDecimals,
@@ -21,12 +27,6 @@ import { PillTabs } from '../ui/PillTabs';
 import { useToast } from '../ui/toastContext';
 import { createFoodItem, deleteFoodItem, updateFoodItem } from './api';
 import { BarcodeField } from './BarcodeField';
-import {
-  UNIT_LABELS,
-  type FoodItem,
-  type OffProduct,
-  type QuantityUnit,
-} from './types';
 
 interface FoodItemFormState {
   barcode: string;

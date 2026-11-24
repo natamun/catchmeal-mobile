@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Copy } from 'lucide-react';
 
+import type {
+  Exercise,
+  WorkoutItem,
+  WorkoutTemplate,
+} from '../../data/types/fitness';
 import { failureMessage } from '../../utils/failureMessage';
 import { copyName } from '../../utils/format';
 import { MAX_LENGTH } from '../../utils/validation';
@@ -25,7 +30,6 @@ import {
   templateToInput,
   type TemplateItemDraft,
 } from './templateDraft';
-import type { Exercise, WorkoutItem, WorkoutTemplate } from './types';
 
 /** The number of sets of the last time, short, for the row. */
 function lastCount(last: WorkoutItem | undefined) {

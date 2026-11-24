@@ -1,9 +1,9 @@
 import { SlidersHorizontal } from 'lucide-react';
 
 import { MACROS } from '../../constants/macros';
+import { UNIT_LABELS } from '../../data/types/food';
 import { roundDecimals } from '../../utils/decimals';
 import { DEFAULT_PORTION_NAME, pluralOf, portionLabel } from '../food/portion';
-import { UNIT_LABELS } from '../food/types';
 import { servingsLabel } from '../recipe/servings';
 import { SECONDARY_BUTTON_CLASS } from '../ui/buttonStyle';
 import type { EditableRow } from '../ui/EditableList';

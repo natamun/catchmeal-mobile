@@ -3,11 +3,11 @@ import { TriangleAlert } from 'lucide-react';
 
 import { fatFreeMassOf } from '../../data/composition';
 import { goalStartWeighIn } from '../../data/goals';
+import type { Profile, WeightEntry } from '../../data/types/profile';
 import { formatShortDate } from '../../utils/format';
 import { Card } from '../ui/Card';
 import { ChevronRow } from '../ui/ChevronRow';
 import { Skeleton } from '../ui/Skeleton';
-import type { Profile, WeightEntry } from './api';
 import { GoalCalculation } from './GoalCalculation';
 import { GoalDialog } from './GoalDialog';
 import { GoalHero } from './GoalHero';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Workout, WorkoutItem } from '../../data/types/fitness';
 import {
   cardioMinutes,
   oneRepMax,
@@ -10,7 +11,6 @@ import {
   treadmillKm,
   weeklySessions,
 } from './progress';
-import type { Workout, WorkoutItem } from './types';
 
 const press = (...sets: [number, number][]): WorkoutItem => ({
   id: 1,

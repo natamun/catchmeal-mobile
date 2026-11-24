@@ -1,12 +1,12 @@
-import type { WorkoutItemInput, WorkoutSet } from '../components/fitness/types';
-import type { FoodItemInput } from '../components/food/types';
-import type { MealItemInput, MealType } from '../components/meal/types';
 import { createExercise } from '../data/exercises';
 import { createFoodItem } from '../data/foodItems';
 import { createMeal } from '../data/meals';
 import { updateProfile } from '../data/profile';
 import { createRecipe } from '../data/recipes';
 import { addFoodsToShopping, addLabelToShopping } from '../data/shopping';
+import type { WorkoutItemInput, WorkoutSet } from '../data/types/fitness';
+import type { FoodItemInput } from '../data/types/food';
+import type { MealItemInput, MealType } from '../data/types/meal';
 import { logWeight } from '../data/weights';
 import { saveDay } from '../data/workouts';
 import { createTemplate } from '../data/workoutTemplates';

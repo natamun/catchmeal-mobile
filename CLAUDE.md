@@ -26,10 +26,11 @@ src/App.tsx             routes (react-router); tab routes render null
 src/db/                 database queue, transactions, one-turn reads, Capacitor driver, migrations.ts (PRAGMA user_version)
 src/data/<feature>.ts   business rules + SQL, pure, each with a .test.ts on real SQLite
 src/data/changes.ts     change bus: changing() / notifyDataChanged()
+src/data/types/         shapes of the stored data, shared by src/data and the screens
 src/components/<feat>/  screens' pieces; api.ts = UI entry to src/data (wraps changing())
 src/components/layout/  AppLayout (swipeable tabs, always mounted), Nav, FlowLayer, FlowHeader, FlowFooter
 src/components/ui/      shared UI pieces (BaseDialog, Input, FieldError, Toast, PillTabs...)
-src/components/theme/   the 12 colour themes; tokens live in src/index.css
+src/components/theme/   theme picker and apply; the 12 themes are listed in src/data/types/theme.ts, tokens in src/index.css
 src/pages/              one file per tab or flow page (Home, Food, Fitness, Stats, Profile, *Add, Meal, Template, Recipe)
 src/hooks/              useDataVersion, useList, useDailyMeals, useDashboard, useTraining, useSwipeTabs
 src/routing/            PATHS constants, useGoBack, journal and recipe routes

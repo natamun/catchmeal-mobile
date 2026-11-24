@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { listFoodItems } from '../components/food/api';
-import type { FoodItem } from '../components/food/types';
 import { listMealsOnDate } from '../components/meal/api';
-import type { Meal } from '../components/meal/types';
 import { listBatches, listRecipes } from '../components/recipe/api';
-import type { Batch, Recipe } from '../components/recipe/types';
+import type { FoodItem } from '../data/types/food';
+import type { Meal } from '../data/types/meal';
+import type { Batch, Recipe } from '../data/types/recipe';
 import { toDateKey } from '../utils/dateKey';
 import { useDataVersion } from './useDataVersion';
 

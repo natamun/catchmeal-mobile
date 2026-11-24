@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import type { DashboardDay } from '../../data/types/stats';
 import { middayOf } from '../../utils/dateKey';
 import { formatSignedKg as signed } from '../../utils/format';
 import type { DateRange } from '../ui/CalendarButton';
@@ -8,7 +9,6 @@ import { SelectDropdown } from '../ui/SelectDropdown';
 import { ChartSkeleton } from './ChartSkeleton';
 import { trendOf } from './periodSummary';
 import { TimeLineChart } from './TimeLineChart';
-import type { DashboardDay } from './types';
 
 const TITLE = 'Évolution';
 

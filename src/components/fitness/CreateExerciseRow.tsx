@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
 import { Plus } from 'lucide-react';
 
-import type { ExerciseKind } from './types';
+import type { ExerciseKind } from '../../data/types/fitness';
 
 const NEW_KINDS: { kind: ExerciseKind; label: string }[] = [
   { kind: 'STRENGTH', label: 'Muscu' },

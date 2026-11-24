@@ -1,5 +1,5 @@
-import { isValidBarcode } from '../components/food/barcode';
-import type { OffProduct } from '../components/food/types';
+import { isValidBarcode } from './barcode';
+import type { OffProduct } from './types/food';
 
 const API_URL = 'https://world.openfoodfacts.org';
 // `quantity` must stay: API v3.4 only returns product_quantity_unit with it.

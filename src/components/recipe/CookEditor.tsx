@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
+import type { CookInput, Nutrition, Recipe } from '../../data/types/recipe';
 import { FlowFooter } from '../layout/FlowFooter';
 import { draftTotals } from '../meal/draft';
 import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
@@ -17,7 +18,6 @@ import {
   type RecipeForm,
 } from './recipeForm';
 import { ServingsStepper } from './RecipeView';
-import type { CookInput, Nutrition, Recipe } from './types';
 
 interface Props {
   recipe: Recipe;

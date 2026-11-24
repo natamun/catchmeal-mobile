@@ -1,9 +1,9 @@
+import type { FoodItem } from '../../data/types/food';
+import type { Profile } from '../../data/types/profile';
+import { RECIPE_CATEGORY_LABELS, type Recipe } from '../../data/types/recipe';
 import { formatKg, formatMinutes } from '../../utils/format';
-import type { FoodItem } from '../food/types';
-import type { Profile } from '../profile/api';
 import { GOAL_TYPE_OPTIONS } from '../profile/goalTypes';
 import { amountText, perServing, servingsLabel } from './servings';
-import { RECIPE_CATEGORY_LABELS, type Recipe } from './types';
 
 /** Grams of a macro, to one decimal: "52,3 g". */
 const grams = (value: number) => `${formatKg(Math.round(value * 10) / 10)} g`;

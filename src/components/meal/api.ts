@@ -1,8 +1,8 @@
 import { changing } from '../../data/changes';
 import { throwIfAborted } from '../../data/errors';
 import * as meals from '../../data/meals';
+import type { MealInput, MealItemInput } from '../../data/types/meal';
 import { getDatabase } from '../../db/appDatabase';
-import type { MealInput, MealItemInput } from './types';
 
 /**
  * Every meal, or with `logged` only the journal meals (true) or only the

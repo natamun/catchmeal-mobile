@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CompositionEntry } from '../../data/composition';
-import type { Workout } from '../fitness/types';
-import type { Profile } from '../profile/api';
+import type { Workout } from '../../data/types/fitness';
+import type { Profile } from '../../data/types/profile';
+import type { DashboardDay } from '../../data/types/stats';
 import { getAge } from '../profile/bmr';
 import {
   buildAiContext,
   buildAiReview,
   type AiContextInput,
 } from './aiContext';
-import type { DashboardDay } from './types';
 
 const PROFILE: Profile = {
   height: 180,

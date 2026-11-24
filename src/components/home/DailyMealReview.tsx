@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { MealType } from '../../data/types/meal';
 import { useList } from '../../hooks/useList';
 import { toDateKey } from '../../utils/dateKey';
 import { failureMessage } from '../../utils/failureMessage';
@@ -13,7 +14,6 @@ import {
   type MealItemDraft,
 } from '../meal/draft';
 import { DraftItemList } from '../meal/DraftItemList';
-import type { MealType } from '../meal/types';
 import { CookEditor } from '../recipe/CookEditor';
 import {
   PRIMARY_BUTTON_CLASS,

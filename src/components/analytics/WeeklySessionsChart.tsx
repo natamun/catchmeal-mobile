@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
+import type { Workout } from '../../data/types/fitness';
 import { startOfDay } from '../../utils/dateKey';
 import { weeklySessions, type WeekSessions } from '../fitness/progress';
-import type { Workout } from '../fitness/types';
 import { Card } from '../ui/Card';
 import { grainForWidth } from './buildDataGraph';
 import { ChartSkeleton } from './ChartSkeleton';

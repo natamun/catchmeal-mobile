@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
-import type { Profile } from '../profile/api';
+import type { FoodItem } from '../../data/types/food';
+import type { Profile } from '../../data/types/profile';
+import type { Recipe } from '../../data/types/recipe';
 import { buildRecipePrompt } from './recipePrompt';
-import type { Recipe } from './types';
 
 const CHICKEN: FoodItem = {
   id: 1,

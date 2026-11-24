@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
 import { STEP_BUTTON_CLASS } from '../ui/buttonStyle';
 import { Card } from '../ui/Card';
 import { KcalPill, MacroBadges } from '../ui/MacroSummary';
@@ -11,7 +12,6 @@ import {
   scaledQuantity,
   servingsLabel,
 } from './servings';
-import type { Recipe } from './types';
 
 interface ServingsStepperProps {
   value: number;

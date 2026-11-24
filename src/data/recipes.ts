@@ -1,13 +1,13 @@
+import type { Database, Executor, SqlValue } from '../db/database';
+import { DataError } from './errors';
+import { groupBy } from './groupBy';
 import {
   RECIPE_CATEGORIES,
   type Nutrition,
   type Recipe,
   type RecipeCategory,
   type RecipeInput,
-} from '../components/recipe/types';
-import type { Database, Executor, SqlValue } from '../db/database';
-import { DataError } from './errors';
-import { groupBy } from './groupBy';
+} from './types/recipe';
 import {
   checkChoice,
   checkNumber,

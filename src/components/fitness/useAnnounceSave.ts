@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import { Trophy } from 'lucide-react';
 
+import type { Workout, WorkoutItemInput } from '../../data/types/fitness';
 import { formatKg } from '../../utils/format';
 import { useToast } from '../ui/toastContext';
 import { newRecords } from './records';
-import type { Workout, WorkoutItemInput } from './types';
 
 /**
  * Returns announce(), which tells a saved session: its new records with a

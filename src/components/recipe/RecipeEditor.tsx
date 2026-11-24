@@ -2,9 +2,14 @@ import { useRef, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Check, Plus } from 'lucide-react';
 
+import type { FoodItem } from '../../data/types/food';
+import {
+  RECIPE_CATEGORIES,
+  RECIPE_CATEGORY_LABELS,
+  type RecipeCategory,
+} from '../../data/types/recipe';
 import { FoodItemForm } from '../food/FoodItemForm';
 import { matchesFood } from '../food/search';
-import type { FoodItem } from '../food/types';
 import { FlowFooter } from '../layout/FlowFooter';
 import { newFoodDraft } from '../meal/draft';
 import { draftRow } from '../meal/draftRow';
@@ -34,11 +39,6 @@ import {
   type SectionDraft,
 } from './recipeForm';
 import { ServingsStepper } from './RecipeView';
-import {
-  RECIPE_CATEGORIES,
-  RECIPE_CATEGORY_LABELS,
-  type RecipeCategory,
-} from './types';
 import type { RecipeEditor } from './useRecipeEditor';
 
 const ICON_BUTTON_CLASS =

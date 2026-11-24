@@ -1,6 +1,6 @@
-import type { DashboardDay } from '../components/analytics/types';
 import type { Executor } from '../db/database';
 import { endOfDay, startOfDay, toDateKey } from '../utils/dateKey';
+import type { DashboardDay } from './types/stats';
 import { checkDateOnly } from './validation';
 
 interface TotalsRow {

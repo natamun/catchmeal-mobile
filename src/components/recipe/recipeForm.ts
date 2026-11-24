@@ -1,11 +1,15 @@
+import type { FoodItem } from '../../data/types/food';
+import type {
+  Recipe,
+  RecipeCategory,
+  RecipeInput,
+} from '../../data/types/recipe';
 import { MAX_DECIMALS, roundDecimals } from '../../utils/decimals';
 import { copyName } from '../../utils/format';
 import { maxLengthMessage } from '../../utils/validation';
 import { wholePortions } from '../food/portion';
-import type { FoodItem } from '../food/types';
 import { draftTotals, type MealItemDraft } from '../meal/draft';
 import { perServing } from './servings';
-import type { Recipe, RecipeCategory, RecipeInput } from './types';
 
 /** The limits the database keeps for a recipe. */
 export const RECIPE_LIMITS = {

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Copy, Zap } from 'lucide-react';
 
+import type { FoodItem } from '../../data/types/food';
+import type { Meal } from '../../data/types/meal';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import { useTimeout } from '../../hooks/useTimeout';
 import { parseDecimal } from '../../utils/decimals';
@@ -8,7 +10,6 @@ import { failureMessage } from '../../utils/failureMessage';
 import { copyName } from '../../utils/format';
 import { MAX_LENGTH, maxLengthMessage } from '../../utils/validation';
 import { matchesFood } from '../food/search';
-import type { FoodItem } from '../food/types';
 import { FlowFooter } from '../layout/FlowFooter';
 import { FlowHeader } from '../layout/FlowHeader';
 import { ActionMenu } from '../ui/ActionMenu';
@@ -37,7 +38,6 @@ import {
   NUTRITION_FIELDS,
   validateQuickAddForm,
 } from './quickMealAdd';
-import type { Meal } from './types';
 
 const LINK_CLASS =
   'cursor-pointer text-xs font-medium text-theme-500 underline-offset-2 hover:underline';

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
 import { failureMessage } from '../../utils/failureMessage';
-import type { FoodItem } from '../food/types';
 import { useToast } from '../ui/toastContext';
 import { createRecipe, updateRecipe } from './api';
 import {
@@ -12,7 +13,6 @@ import {
   validateRecipeForm,
   type RecipeForm,
 } from './recipeForm';
-import type { Recipe } from './types';
 
 interface EditorOptions {
   /** The recipe edited, null for a new one. */

@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 
+import type { Profile, WeightEntry } from '../../data/types/profile';
 import { formatKg, formatSince } from '../../utils/format';
 import { AddCircleButton } from '../ui/AddCircleButton';
 import { Card } from '../ui/Card';
 import { ChevronRow } from '../ui/ChevronRow';
 import { LoadError } from '../ui/LoadError';
 import { Skeleton } from '../ui/Skeleton';
-import type { Profile, WeightEntry } from './api';
 import { getAge } from './bmr';
 import { COMPOSITION, formatMeasure } from './measures';
 import { PersonDialog } from './PersonDialog';

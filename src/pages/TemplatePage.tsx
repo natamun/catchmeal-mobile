@@ -8,10 +8,10 @@ import {
 } from '../components/fitness/api';
 import { latestItems } from '../components/fitness/records';
 import { TemplateForm } from '../components/fitness/TemplateForm';
-import type { WorkoutTemplate } from '../components/fitness/types';
 import { useFlow } from '../components/layout/flowContext';
 import { FlowHeader } from '../components/layout/FlowHeader';
 import { PageLoading } from '../components/ui/Card';
+import type { WorkoutTemplate } from '../data/types/fitness';
 import { useList } from '../hooks/useList';
 import { useGoBack } from '../routing/navigation';
 import { PATHS } from '../routing/paths';

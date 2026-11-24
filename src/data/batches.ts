@@ -1,4 +1,3 @@
-import type { Batch, CookInput } from '../components/recipe/types';
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
@@ -9,6 +8,7 @@ import {
   type Ingredient,
   type ScaledFood,
 } from './recipes';
+import type { Batch, CookInput } from './types/recipe';
 import { checkDateOnly, checkNumber } from './validation';
 
 const GONE = "Ces portions préparées n'existent plus.";

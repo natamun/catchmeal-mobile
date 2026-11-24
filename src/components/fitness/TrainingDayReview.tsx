@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 
+import type { Exercise, Workout } from '../../data/types/fitness';
 import { failureMessage } from '../../utils/failureMessage';
 import { FlowFooter } from '../layout/FlowFooter';
 import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
@@ -10,7 +11,6 @@ import { addToDay } from './api';
 import { ExerciseNotes } from './ExerciseNotes';
 import { draftSummary } from './format';
 import { ItemSets } from './ItemEditor';
-import type { Exercise, Workout } from './types';
 import { useAnnounceSave } from './useAnnounceSave';
 import { draftsToItems, type ItemDraft } from './workoutDraft';
 

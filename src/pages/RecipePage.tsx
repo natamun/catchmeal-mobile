@@ -3,7 +3,6 @@ import { ChefHat, Copy, ShoppingCart } from 'lucide-react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 
 import { listFoodItems } from '../components/food/api';
-import type { FoodItem } from '../components/food/types';
 import { useFlow } from '../components/layout/flowContext';
 import { FlowHeader } from '../components/layout/FlowHeader';
 import {
@@ -35,7 +34,6 @@ import {
   scaledQuantity,
   servingsLabel,
 } from '../components/recipe/servings';
-import type { CookInput, Recipe } from '../components/recipe/types';
 import { useRecipeEditor } from '../components/recipe/useRecipeEditor';
 import { addFoodsToShopping } from '../components/shopping/api';
 import { recipeToShopping } from '../components/shopping/lines';
@@ -44,6 +42,8 @@ import { SECONDARY_BUTTON_CLASS } from '../components/ui/buttonStyle';
 import { Card, PageLoading } from '../components/ui/Card';
 import { EditIconButton } from '../components/ui/EditIconButton';
 import { useToast } from '../components/ui/toastContext';
+import type { FoodItem } from '../data/types/food';
+import type { CookInput, Recipe } from '../data/types/recipe';
 import { useKeepAwake } from '../hooks/useKeepAwake';
 import { useList } from '../hooks/useList';
 import { useGoBack } from '../routing/navigation';

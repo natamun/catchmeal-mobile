@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import type { DashboardDay } from '../../data/types/stats';
 import { buildDataGraph, grainForWidth, groupDays } from './buildDataGraph';
-import type { DashboardDay } from './types';
 
 beforeAll(() => {
   process.env.TZ = 'Europe/Zurich';

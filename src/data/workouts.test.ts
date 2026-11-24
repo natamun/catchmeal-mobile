@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { CardioSet, WorkoutItemInput } from '../components/fitness/types';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { addTestExercises } from '../test/exercises';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
 import { archiveExercise, createExercise } from './exercises';
+import type { CardioSet, WorkoutItemInput } from './types/fitness';
 import {
   addToDay,
   getDay,

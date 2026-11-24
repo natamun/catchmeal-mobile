@@ -1,5 +1,5 @@
+import type { CardioSet, WorkoutItem } from '../../data/types/fitness';
 import { formatKg } from '../../utils/format';
-import type { CardioSet, WorkoutItem } from './types';
 import type { ItemDraft } from './workoutDraft';
 
 /**

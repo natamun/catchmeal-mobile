@@ -2,8 +2,8 @@ import * as batches from '../../data/batches';
 import { changing } from '../../data/changes';
 import { throwIfAborted } from '../../data/errors';
 import * as recipes from '../../data/recipes';
+import type { CookInput, RecipeInput } from '../../data/types/recipe';
 import { getDatabase } from '../../db/appDatabase';
-import type { CookInput, RecipeInput } from './types';
 
 /**
  * Every recipe sorted by name, archived ones included (the screens hide

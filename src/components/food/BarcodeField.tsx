@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LoaderCircle, ScanBarcode, Search } from 'lucide-react';
 
+import { isValidBarcode } from '../../data/barcode';
 import { OffLookupError, type OffErrorKind } from '../../data/openFoodFacts';
+import type { OffProduct } from '../../data/types/food';
 import { useHasCamera } from '../../hooks/useHasCamera';
 import { useTimeout } from '../../hooks/useTimeout';
 import { scanBarcode, ScannerNotReadyError } from '../../native/barcodeScanner';
@@ -10,8 +12,6 @@ import { FieldIconButton } from '../ui/FieldIconButton';
 import { LABEL_CLASS } from '../ui/fieldStyle';
 import { Input } from '../ui/Input';
 import { lookupOffProduct } from './api';
-import { isValidBarcode } from './barcode';
-import type { OffProduct } from './types';
 
 const OFF_URL = 'https://world.openfoodfacts.org';
 

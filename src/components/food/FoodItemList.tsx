@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 
 import type { FoodUsage } from '../../data/foodItems';
+import { UNIT_LABELS, type FoodItem } from '../../data/types/food';
 import { roundDecimals } from '../../utils/decimals';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
@@ -16,7 +17,6 @@ import {
 import { MacroSearchBar } from '../ui/MacroSearchBar';
 import { MacroTrail } from '../ui/MacroTrail';
 import { matchesFood } from './search';
-import { UNIT_LABELS, type FoodItem } from './types';
 
 interface FoodItemListProps {
   items: FoodItem[];

@@ -1,5 +1,10 @@
 import { useState, type ReactNode } from 'react';
 
+import {
+  RECIPE_CATEGORIES,
+  RECIPE_CATEGORY_LABELS,
+  type Recipe,
+} from '../../data/types/recipe';
 import { formatMinutes } from '../../utils/format';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
@@ -15,11 +20,6 @@ import { MacroSearchBar } from '../ui/MacroSearchBar';
 import { MacroTrail } from '../ui/MacroTrail';
 import { matchesSearch } from '../ui/search';
 import { perServing, servingsLabel } from './servings';
-import {
-  RECIPE_CATEGORIES,
-  RECIPE_CATEGORY_LABELS,
-  type Recipe,
-} from './types';
 
 interface RecipeListProps {
   recipes: Recipe[];

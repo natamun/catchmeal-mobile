@@ -1,4 +1,4 @@
-import type { CookInput } from '../recipe/types';
+import type { CookInput } from './recipe';
 
 export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
 

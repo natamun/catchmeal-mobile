@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react';
 
+import type { ExerciseKind } from '../../data/types/fitness';
 import { Input } from '../ui/Input';
 import { RemoveIconButton } from '../ui/RemoveIconButton';
-import type { ExerciseKind } from './types';
 import { EMPTY_CARDIO_SET, type CardioSetDraft } from './workoutDraft';
 
 /** The button that adds a set, under the sets of any exercise. */

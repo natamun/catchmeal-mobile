@@ -1,5 +1,6 @@
 import { useId, useState, type RefObject } from 'react';
 
+import type { WeightEntry } from '../../data/types/profile';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import {
   hasTooManyDecimals,
@@ -12,7 +13,7 @@ import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
 import { FieldError } from '../ui/FieldError';
 import { LABEL_CLASS } from '../ui/fieldStyle';
 import { Input } from '../ui/Input';
-import { deleteWeight, logWeight, updateWeight, type WeightEntry } from './api';
+import { deleteWeight, logWeight, updateWeight } from './api';
 import { COMPOSITION, MEASURES, type MeasureKey } from './measures';
 
 const [WEIGHT] = MEASURES;

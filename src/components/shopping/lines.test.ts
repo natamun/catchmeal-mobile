@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
+import type { ShoppingItem } from '../../data/types/shopping';
 import { newFoodDraft, newRecipeDraft } from '../meal/draft';
-import type { Recipe } from '../recipe/types';
 import {
   draftsToShopping,
   recipeToShopping,
@@ -10,7 +11,6 @@ import {
   shoppingText,
   toLines,
 } from './lines';
-import type { ShoppingItem } from './types';
 
 const food = (id: number, name: string, override: Partial<FoodItem> = {}) =>
   ({

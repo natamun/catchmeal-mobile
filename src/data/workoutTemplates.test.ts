@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { WorkoutTemplateInput } from '../components/fitness/types';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { addTestExercises } from '../test/exercises';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
 import { archiveExercise } from './exercises';
+import type { WorkoutTemplateInput } from './types/fitness';
 import {
   createTemplate,
   deleteTemplate,

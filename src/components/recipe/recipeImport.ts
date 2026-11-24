@@ -1,6 +1,11 @@
+import type { FoodItem } from '../../data/types/food';
+import {
+  RECIPE_CATEGORIES,
+  RECIPE_CATEGORY_LABELS,
+  type RecipeCategory,
+} from '../../data/types/recipe';
 import { roundDecimals } from '../../utils/decimals';
 import { wholePortions } from '../food/portion';
-import type { FoodItem } from '../food/types';
 import type { MealItemDraft } from '../meal/draft';
 import {
   emptyRecipeForm,
@@ -11,11 +16,6 @@ import {
   type RecipeForm,
 } from './recipeForm';
 import { MAX_SERVINGS } from './servings';
-import {
-  RECIPE_CATEGORIES,
-  RECIPE_CATEGORY_LABELS,
-  type RecipeCategory,
-} from './types';
 
 /** The largest quantity of one ingredient the database keeps. */
 const MAX_QUANTITY = 10000;

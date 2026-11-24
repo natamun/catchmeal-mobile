@@ -1,6 +1,7 @@
 import { useState, type RefObject } from 'react';
 import { Pencil } from 'lucide-react';
 
+import type { Exercise, Workout } from '../../data/types/fitness';
 import { middayOf, startOfDay } from '../../utils/dateKey';
 import { formatKg, formatMinutes, formatShortDate } from '../../utils/format';
 import { TimeLineChart } from '../analytics/TimeLineChart';
@@ -19,7 +20,6 @@ import {
   type ProgressMetric,
 } from './progress';
 import { exerciseHistory, strengthRecord } from './records';
-import type { Exercise, Workout } from './types';
 
 /** How many past sessions the sheet lists. */
 const RECENT = 5;

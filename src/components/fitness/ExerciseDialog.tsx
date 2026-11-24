@@ -1,5 +1,6 @@
 import { useId, useState, type RefObject } from 'react';
 
+import type { Exercise, ExerciseKind } from '../../data/types/fitness';
 import { failureMessage } from '../../utils/failureMessage';
 import { BaseDialog } from '../ui/BaseDialog';
 import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
@@ -8,7 +9,6 @@ import { Input } from '../ui/Input';
 import { PillTabs } from '../ui/PillTabs';
 import { useToast } from '../ui/toastContext';
 import { createExercise, deleteExercise, updateExercise } from './api';
-import type { Exercise, ExerciseKind } from './types';
 
 const NAME_MAX = 80;
 

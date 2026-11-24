@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import { DEFAULT_THEME, THEMES } from '../../data/types/theme';
 import { updateProfile } from '../profile/api';
 import { useProfile } from '../profile/profileContext';
 import { Card } from '../ui/Card';
 import { useToast } from '../ui/toastContext';
-import { DEFAULT_THEME, THEMES } from './themeList';
 
 /**
  * Appearance card of the profile: one button per theme showing three of its

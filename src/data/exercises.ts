@@ -1,10 +1,6 @@
-import type {
-  Exercise,
-  ExerciseInput,
-  ExerciseKind,
-} from '../components/fitness/types';
 import type { Database, Executor } from '../db/database';
 import { DataError } from './errors';
+import type { Exercise, ExerciseInput, ExerciseKind } from './types/fitness';
 import { checkChoice, checkOptionalText, checkText } from './validation';
 
 const EXERCISE_KINDS: readonly ExerciseKind[] = [

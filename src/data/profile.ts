@@ -1,8 +1,8 @@
-import type { Profile, UpdateProfileInput } from '../components/profile/api';
-import { THEME_IDS } from '../components/theme/themeList';
 import type { Database, Executor, SqlValue } from '../db/database';
 import { effectiveTargetWeight, fatFreeMassOf } from './composition';
 import { goalStartOf } from './goals';
+import type { Profile, UpdateProfileInput } from './types/profile';
+import { THEME_IDS } from './types/theme';
 import {
   checkBoolean,
   checkChoice,

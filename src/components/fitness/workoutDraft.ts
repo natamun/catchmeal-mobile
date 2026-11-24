@@ -1,4 +1,3 @@
-import { hasTooManyDecimals, parseDecimal } from '../../utils/decimals';
 import type {
   CardioSet,
   Exercise,
@@ -6,7 +5,8 @@ import type {
   Workout,
   WorkoutItem,
   WorkoutItemInput,
-} from './types';
+} from '../../data/types/fitness';
+import { hasTooManyDecimals, parseDecimal } from '../../utils/decimals';
 
 /** A set as typed: the fields are text until the session is saved. */
 export interface SetDraft {

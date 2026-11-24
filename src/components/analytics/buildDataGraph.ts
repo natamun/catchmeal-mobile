@@ -1,5 +1,6 @@
+import type { DashboardDay } from '../../data/types/stats';
 import { startOfDay, toDateKey } from '../../utils/dateKey';
-import type { DashboardDay, DataGraph, Grain, NumericKey } from './types';
+import type { DataGraph, Grain, NumericKey } from './types';
 
 /** Narrowest a bar may get, in px, before the bars are grouped. */
 const PX_PER_POINT = 24;

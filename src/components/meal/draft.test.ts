@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FoodItem } from '../food/types';
-import type { Batch, Recipe } from '../recipe/types';
+import type { FoodItem } from '../../data/types/food';
+import type { Meal } from '../../data/types/meal';
+import type { Batch, Recipe } from '../../data/types/recipe';
 import {
   adaptDraft,
   adjustDraft,
@@ -15,7 +16,6 @@ import {
   setDraftQuantity,
   showInPortions,
 } from './draft';
-import type { Meal } from './types';
 
 const BISCUITS: FoodItem = {
   id: 1,

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import type { WeightEntry } from '../../data/types/profile';
 import { useDataVersion } from '../../hooks/useDataVersion';
 import { BaseDialog } from '../ui/BaseDialog';
-import { getWeightHistory, type WeightEntry } from './api';
+import { getWeightHistory } from './api';
 import { WeighInList } from './WeighInList';
 import { WeightDialog } from './WeightDialog';
 

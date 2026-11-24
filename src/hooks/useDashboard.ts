@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { getDashboard } from '../components/analytics/api';
-import type { DashboardDay } from '../components/analytics/types';
+import type { DashboardDay } from '../data/types/stats';
 import { useDataVersion } from './useDataVersion';
 
 const NO_DAYS: DashboardDay[] = [];

@@ -1,14 +1,14 @@
 import { changing } from '../../data/changes';
 import { throwIfAborted } from '../../data/errors';
 import * as exercises from '../../data/exercises';
-import * as workouts from '../../data/workouts';
-import * as templates from '../../data/workoutTemplates';
-import { getDatabase } from '../../db/appDatabase';
 import type {
   ExerciseInput,
   WorkoutItemInput,
   WorkoutTemplateInput,
-} from './types';
+} from '../../data/types/fitness';
+import * as workouts from '../../data/workouts';
+import * as templates from '../../data/workoutTemplates';
+import { getDatabase } from '../../db/appDatabase';
 
 /**
  * The whole exercise library, sorted by name, archived exercises included

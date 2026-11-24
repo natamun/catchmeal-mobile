@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Workout, WorkoutItem } from '../../data/types/fitness';
 import {
   exerciseHistory,
   latestItems,
   newRecords,
   strengthRecord,
 } from './records';
-import type { Workout, WorkoutItem } from './types';
 
 const press = (...sets: [number, number][]): WorkoutItem => ({
   id: 1,

@@ -1,6 +1,6 @@
-import type { LogWeightInput, WeightEntry } from '../components/profile/api';
 import type { Executor } from '../db/database';
 import { DataError } from './errors';
+import type { LogWeightInput, WeightEntry } from './types/profile';
 import { checkNumber, checkOptionalNumber } from './validation';
 
 const GONE = "Cette pesée n'existe plus.";

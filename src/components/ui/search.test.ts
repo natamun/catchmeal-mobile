@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { FoodItem } from '../../data/types/food';
 import { matchesFood } from '../food/search';
-import type { FoodItem } from '../food/types';
 import { isSameName, matchesSearch } from './search';
 
 describe('matchesSearch', () => {

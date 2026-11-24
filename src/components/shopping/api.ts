@@ -1,8 +1,8 @@
 import { changing } from '../../data/changes';
 import { throwIfAborted } from '../../data/errors';
 import * as shopping from '../../data/shopping';
+import type { ShoppingFoodInput } from '../../data/types/shopping';
 import { getDatabase } from '../../db/appDatabase';
-import type { ShoppingFoodInput } from './types';
 
 /** Every line of the shopping list, in the order they were added. */
 export async function listShopping(signal?: AbortSignal) {

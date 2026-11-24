@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { LogWeightInput } from '../components/profile/api';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
+import type { LogWeightInput } from './types/profile';
 import { deleteWeight, listWeights, logWeight, updateWeight } from './weights';
 
 let db: Database;

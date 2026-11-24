@@ -1,7 +1,7 @@
+import type { Workout } from '../../data/types/fitness';
+import type { DashboardDay } from '../../data/types/stats';
 import { middayOf, startOfDay, toDateKey } from '../../utils/dateKey';
 import { linearTrend } from '../../utils/trend';
-import type { Workout } from '../fitness/types';
-import type { DashboardDay } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A trend needs a few measures spread over two weeks at least. */

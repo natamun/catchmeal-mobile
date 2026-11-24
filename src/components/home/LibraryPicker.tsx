@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 import type { FoodUsage } from '../../data/foodItems';
+import type { FoodItem } from '../../data/types/food';
+import type { Meal } from '../../data/types/meal';
+import type { Batch, Recipe } from '../../data/types/recipe';
 import { useList } from '../../hooks/useList';
 import { useToggleSet } from '../../hooks/useToggleSet';
 import { listFoodItems, listFoodUsage } from '../food/api';
 import { FoodItemList } from '../food/FoodItemList';
-import type { FoodItem } from '../food/types';
 import { FlowHeader } from '../layout/FlowHeader';
 import { listMeals } from '../meal/api';
 import {
@@ -14,10 +16,8 @@ import {
   type MealItemDraft,
 } from '../meal/draft';
 import { MealList } from '../meal/MealList';
-import type { Meal } from '../meal/types';
 import { listLeftovers, listRecipes } from '../recipe/api';
 import { RecipeList } from '../recipe/RecipeList';
-import type { Batch, Recipe } from '../recipe/types';
 import { PillTabs } from '../ui/PillTabs';
 import { SelectToggle } from '../ui/SelectToggle';
 import { LeftoverList } from './LeftoverList';

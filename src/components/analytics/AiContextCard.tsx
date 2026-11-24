@@ -1,3 +1,4 @@
+import type { DashboardDay } from '../../data/types/stats';
 import { toDateKey } from '../../utils/dateKey';
 import { listWorkouts } from '../fitness/api';
 import {
@@ -9,7 +10,6 @@ import { useProfile } from '../profile/profileContext';
 import { AiCard } from '../ui/AiCard';
 import { buildAiContext, buildAiReview } from './aiContext';
 import { getDashboard } from './api';
-import type { DashboardDay } from './types';
 
 interface Props {
   from: string;

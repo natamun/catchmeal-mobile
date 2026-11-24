@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { UpdateProfileInput } from '../components/profile/api';
 import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
 import { getGoalStart, getProfile, updateProfile } from './profile';
+import type { UpdateProfileInput } from './types/profile';
 import { logWeight } from './weights';
 
 let db: Database;

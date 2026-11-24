@@ -2,10 +2,10 @@ import { changing } from '../../data/changes';
 import { throwIfAborted } from '../../data/errors';
 import * as foodItems from '../../data/foodItems';
 import { createOffLookup } from '../../data/openFoodFacts';
+import type { FoodItemInput } from '../../data/types/food';
 import { getDatabase } from '../../db/appDatabase';
 import { nativeGet } from '../../native/nativeHttp';
 import { toDateKey } from '../../utils/dateKey';
-import type { FoodItemInput } from './types';
 
 /**
  * The whole food library, sorted by name, archived foods included (the screens

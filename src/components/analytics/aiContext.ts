@@ -18,6 +18,9 @@ import {
   suggestGoalType,
   type GoalType,
 } from '../../data/goals';
+import type { Workout, WorkoutItem } from '../../data/types/fitness';
+import type { Profile } from '../../data/types/profile';
+import type { DashboardDay } from '../../data/types/stats';
 import { endOfDay, startOfDay, toDateKey } from '../../utils/dateKey';
 import { formatKg, formatMinutes } from '../../utils/format';
 import { describeCardioSet } from '../fitness/format';
@@ -26,14 +29,11 @@ import {
   strengthProgress,
   summarizeWorkouts,
 } from '../fitness/progress';
-import type { Workout, WorkoutItem } from '../fitness/types';
-import type { Profile } from '../profile/api';
 import { calculateBMR, calculateTDEE, getAge } from '../profile/bmr';
 import { GOAL_TYPE_OPTIONS } from '../profile/goalTypes';
 import { ACTIVITY_OPTIONS, GENDER_OPTIONS } from '../profile/profileOptions';
 import { groupDays } from './buildDataGraph';
 import { weekSplitOf } from './periodSummary';
-import type { DashboardDay } from './types';
 
 /** Up to this many days the detail is day by day, then week by week. */
 const DAILY_DETAIL_MAX_DAYS = 31;

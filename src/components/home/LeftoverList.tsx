@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
+import type { Batch } from '../../data/types/recipe';
 import { formatSince } from '../../utils/format';
 import { discardLeftover } from '../recipe/api';
 import { perServing, servingsLabel } from '../recipe/servings';
-import type { Batch } from '../recipe/types';
 import { Card, CardEmpty, CardLoading } from '../ui/Card';
 import { ItemSheet } from '../ui/ItemSheet';
 import { ListRow, ListRows } from '../ui/ListRow';

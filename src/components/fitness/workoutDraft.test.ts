@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Exercise, WorkoutItem } from './types';
+import type { Exercise, WorkoutItem } from '../../data/types/fitness';
 import {
   draftFor,
   draftsOf,

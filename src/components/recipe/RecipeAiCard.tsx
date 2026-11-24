@@ -1,8 +1,8 @@
-import type { FoodItem } from '../food/types';
+import type { FoodItem } from '../../data/types/food';
+import type { Recipe } from '../../data/types/recipe';
 import { useProfile } from '../profile/profileContext';
 import { AiCard } from '../ui/AiCard';
 import { buildRecipePrompt } from './recipePrompt';
-import type { Recipe } from './types';
 
 interface Props {
   recipe: Recipe;

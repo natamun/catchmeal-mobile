@@ -1,5 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 
+import type {
+  Exercise,
+  ExerciseKind,
+  WorkoutItem,
+} from '../../data/types/fitness';
 import { useBlurOnKeyboardClose } from '../../hooks/useBlurOnKeyboardClose';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
@@ -8,7 +13,6 @@ import { isSameName, matchesSearch } from '../ui/search';
 import { SearchInput } from '../ui/SearchInput';
 import { CreateExerciseRow } from './CreateExerciseRow';
 import { describeValues } from './format';
-import type { Exercise, ExerciseKind, WorkoutItem } from './types';
 
 const SECTIONS: { label: string; kinds: readonly ExerciseKind[] }[] = [
   { label: 'Musculation', kinds: ['STRENGTH'] },

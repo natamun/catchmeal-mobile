@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { Exercise, Workout } from '../../data/types/fitness';
 import { startOfDay } from '../../utils/dateKey';
 import { failureMessage } from '../../utils/failureMessage';
 import { formatKg, formatShortDate } from '../../utils/format';
@@ -13,7 +14,6 @@ import { ExerciseNotes } from './ExerciseNotes';
 import { describeValues } from './format';
 import { ItemSets } from './ItemEditor';
 import { exerciseHistory, strengthRecord } from './records';
-import type { Exercise, Workout } from './types';
 import { useAnnounceSave } from './useAnnounceSave';
 import {
   draftFor,
