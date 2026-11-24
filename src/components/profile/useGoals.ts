@@ -72,7 +72,8 @@ export function useGoals(
   const version = useDataVersion();
   const latestWeight = history?.[0]?.weight;
 
-  // A new weigh-in can change the measure: read it again with each one.
+  // Read again at each change of the data, a new weigh-in included: reading
+  // it again when the weigh-ins arrive as well would only read it twice.
   useEffect(() => {
     let cancelled = false;
     void Promise.all([
@@ -86,7 +87,7 @@ export function useGoals(
     return () => {
       cancelled = true;
     };
-  }, [history, version]);
+  }, [version]);
 
   const measuredEntry = history ? latestComposition(history) : null;
   const fatFreeMass = measuredEntry ? fatFreeMassOf(measuredEntry) : null;
