@@ -5,6 +5,7 @@ import {
   exerciseHistory,
   latestItems,
   newRecords,
+  recordOf,
   strengthRecord,
 } from './records';
 
@@ -81,6 +82,16 @@ describe('strengthRecord', () => {
 
   it('gives nothing for an exercise never done', () => {
     expect(strengthRecord(HISTORY, 9)).toBeNull();
+  });
+});
+
+describe('recordOf', () => {
+  it('gives the record of a history already read, and leaves it in its order', () => {
+    const history = exerciseHistory(HISTORY, 1);
+    const before = [...history];
+
+    expect(recordOf(history)).toEqual(strengthRecord(HISTORY, 1));
+    expect(history).toEqual(before);
   });
 });
 

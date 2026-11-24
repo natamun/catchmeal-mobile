@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useMemo, useState, type RefObject } from 'react';
 import { Pencil } from 'lucide-react';
 
 import type { Exercise, Workout } from '../../data/types/fitness';
@@ -19,7 +19,7 @@ import {
   treadmillKm,
   type ProgressMetric,
 } from './progress';
-import { exerciseHistory, strengthRecord } from './records';
+import { exerciseHistory, recordOf } from './records';
 
 /** How many past sessions the sheet lists. */
 const RECENT = 5;
@@ -51,23 +51,31 @@ export function ExerciseSheet({
   workouts,
   onEdit,
 }: Props) {
-  const history = exercise ? exerciseHistory(workouts, exercise.id) : [];
-  const record =
-    exercise?.kind === 'STRENGTH'
-      ? strengthRecord(workouts, exercise.id)
-      : null;
+  // Read again only when the sessions, the exercise or the curve change: the
+  // sheet stays mounted with the fitness tab.
+  const history = useMemo(
+    () => (exercise ? exerciseHistory(workouts, exercise.id) : []),
+    [workouts, exercise],
+  );
+  const record = useMemo(
+    () => (exercise?.kind === 'STRENGTH' ? recordOf(history) : null),
+    [exercise, history],
+  );
   const items = history.map(({ item }) => item);
   const minutes = items.reduce((sum, i) => sum + cardioMinutes(i), 0);
   const distance = items.reduce((sum, i) => sum + treadmillKm(i), 0);
   const climb = items.reduce((sum, i) => sum + treadmillClimb(i), 0);
 
   const [metric, setMetric] = useState<ProgressMetric>('max');
-  const points =
-    exercise?.kind === 'STRENGTH'
-      ? strengthProgress(workouts, exercise.id, metric).map(
-          ({ day, value }) => ({ value, time: middayOf(day) }),
-        )
-      : [];
+  const points = useMemo(
+    () =>
+      exercise?.kind === 'STRENGTH'
+        ? strengthProgress(workouts, exercise.id, metric).map(
+            ({ day, value }) => ({ value, time: middayOf(day) }),
+          )
+        : [],
+    [workouts, exercise, metric],
+  );
   const days = history.map(({ day }) => day).sort();
   const period = days.length
     ? { from: startOfDay(days[0]), to: startOfDay(days.at(-1)!) }

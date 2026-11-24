@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { Exercise, Workout } from '../../data/types/fitness';
 import { startOfDay } from '../../utils/dateKey';
@@ -13,7 +13,7 @@ import { saveDay } from './api';
 import { ExerciseNotes } from './ExerciseNotes';
 import { describeValues } from './format';
 import { ItemSets } from './ItemEditor';
-import { exerciseHistory, strengthRecord } from './records';
+import { exerciseHistory, recordOf } from './records';
 import { useAnnounceSave } from './useAnnounceSave';
 import {
   draftFor,
@@ -60,13 +60,12 @@ export function ExerciseGymSheet({
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const before = exercise
-    ? exerciseHistory(workouts, exercise.id).find((entry) => entry.day < day)
-    : undefined;
-  const record =
-    exercise?.kind === 'STRENGTH'
-      ? strengthRecord(workouts, exercise.id)
-      : null;
+  const history = useMemo(
+    () => (exercise ? exerciseHistory(workouts, exercise.id) : []),
+    [workouts, exercise],
+  );
+  const before = history.find((entry) => entry.day < day);
+  const record = exercise?.kind === 'STRENGTH' ? recordOf(history) : null;
 
   /** Saves the session with this exercise changed, or without it (null). */
   const save = async (next: ItemDraft | null) => {

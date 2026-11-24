@@ -158,10 +158,9 @@ export function weeklySessions(
   ) {
     weeks.push({ weekStart: toDateKey(monday), strength: 0, cardio: 0 });
   }
+  const weekOf = new Map(weeks.map((week) => [week.weekStart, week]));
   for (const workout of workouts) {
-    const week = weeks.find(
-      ({ weekStart }) => weekStart === toDateKey(mondayOf(workout.performedOn)),
-    );
+    const week = weekOf.get(toDateKey(mondayOf(workout.performedOn)));
     if (!week) continue;
     if (workout.items.some(({ kind }) => kind === 'STRENGTH')) {
       week.strength += 1;

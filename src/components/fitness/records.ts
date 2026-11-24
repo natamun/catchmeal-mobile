@@ -69,8 +69,18 @@ export function strengthRecord(
   workouts: readonly Workout[],
   exerciseId: number,
 ): StrengthRecord | null {
+  return recordOf(exerciseHistory(workouts, exerciseId));
+}
+
+/**
+ * The same record, from the history of the exercise already read (newest
+ * first, as exerciseHistory gives it), for a screen that shows both.
+ */
+export function recordOf(
+  history: readonly ExerciseEntry[],
+): StrengthRecord | null {
   let record = null as StrengthRecord | null;
-  const entries = exerciseHistory(workouts, exerciseId).reverse();
+  const entries = [...history].reverse();
   for (const { day, item } of entries) {
     const volume = item.sets.reduce(
       (sum, { reps, weightKg }) => sum + reps * weightKg,
