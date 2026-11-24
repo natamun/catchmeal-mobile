@@ -93,16 +93,18 @@ export async function measureExpenditure(
   const from = toDateKey(first);
   const to = toDateKey(last);
 
-  const intakes = await db.query<{ kcal: number }>(
-    `SELECT sum(i.kcal) AS kcal FROM meal m JOIN meal_item i ON i.meal_id = m.id
-     WHERE m.logged_at BETWEEN ? AND ? GROUP BY m.logged_at`,
-    [from, to],
-  );
-  const weights = await db.query<{ weight: number; logged_at: string }>(
-    `SELECT weight, logged_at FROM weight_log
-     WHERE logged_at >= ? AND logged_at < ? ORDER BY logged_at`,
-    [startOfDay(from).toISOString(), endOfDay(to).toISOString()],
-  );
+  const { intakes, weights } = await db.read(async (tx) => ({
+    intakes: await tx.query<{ kcal: number }>(
+      `SELECT sum(i.kcal) AS kcal FROM meal m JOIN meal_item i ON i.meal_id = m.id
+       WHERE m.logged_at BETWEEN ? AND ? GROUP BY m.logged_at`,
+      [from, to],
+    ),
+    weights: await tx.query<{ weight: number; logged_at: string }>(
+      `SELECT weight, logged_at FROM weight_log
+       WHERE logged_at >= ? AND logged_at < ? ORDER BY logged_at`,
+      [startOfDay(from).toISOString(), endOfDay(to).toISOString()],
+    ),
+  }));
 
   const start = startOfDay(from).getTime();
   const weighIns = weights.map((row) => ({

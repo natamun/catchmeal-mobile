@@ -50,30 +50,37 @@ export async function getDashboard(
   const periodStart = startOfDay(from).toISOString();
   const periodEnd = endOfDay(to).toISOString();
 
-  const totals = await db.query<TotalsRow>(
-    `SELECT m.logged_at AS day, sum(i.kcal) AS kcal, sum(i.protein) AS protein,
-            sum(i.carbs) AS carbs, sum(i.fat) AS fat
-     FROM meal m JOIN meal_item i ON i.meal_id = m.id
-     WHERE m.logged_at BETWEEN ? AND ?
-     GROUP BY m.logged_at`,
-    [from, to],
-  );
-  const weights = await db.query<WeightRow>(
-    `SELECT weight, body_fat, fat_free_mass, body_water, muscle_mass, logged_at
-     FROM weight_log WHERE logged_at >= ? AND logged_at < ?
-     ORDER BY logged_at, id`,
-    [periodStart, periodEnd],
-  );
-  const goals = await db.query<GoalRow>(
-    `SELECT ${GOAL_COLUMNS} FROM goal_setting
-     WHERE start_date >= ? AND start_date < ? ORDER BY start_date, id`,
-    [periodStart, periodEnd],
-  );
-  const [previousGoal] = await db.query<GoalRow>(
-    `SELECT ${GOAL_COLUMNS} FROM goal_setting
-     WHERE start_date < ? ORDER BY start_date DESC, id DESC LIMIT 1`,
-    [periodStart],
-  );
+  const {
+    totals,
+    weights,
+    goals,
+    previous: [previousGoal],
+  } = await db.read(async (tx) => ({
+    totals: await tx.query<TotalsRow>(
+      `SELECT m.logged_at AS day, sum(i.kcal) AS kcal, sum(i.protein) AS protein,
+              sum(i.carbs) AS carbs, sum(i.fat) AS fat
+       FROM meal m JOIN meal_item i ON i.meal_id = m.id
+       WHERE m.logged_at BETWEEN ? AND ?
+       GROUP BY m.logged_at`,
+      [from, to],
+    ),
+    weights: await tx.query<WeightRow>(
+      `SELECT weight, body_fat, fat_free_mass, body_water, muscle_mass, logged_at
+       FROM weight_log WHERE logged_at >= ? AND logged_at < ?
+       ORDER BY logged_at, id`,
+      [periodStart, periodEnd],
+    ),
+    goals: await tx.query<GoalRow>(
+      `SELECT ${GOAL_COLUMNS} FROM goal_setting
+       WHERE start_date >= ? AND start_date < ? ORDER BY start_date, id`,
+      [periodStart, periodEnd],
+    ),
+    previous: await tx.query<GoalRow>(
+      `SELECT ${GOAL_COLUMNS} FROM goal_setting
+       WHERE start_date < ? ORDER BY start_date DESC, id DESC LIMIT 1`,
+      [periodStart],
+    ),
+  }));
 
   const totalsByDay = new Map(totals.map((row) => [row.day, row]));
   // Ordered by time: the last weigh-in of a day overwrites the earlier ones.

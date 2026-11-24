@@ -23,7 +23,7 @@ React 19, TypeScript 6, Vite 8, Tailwind 4, react-router 8, Capacitor 8 (Android
 ```
 src/main.tsx            startup: open DB, run migrations, render
 src/App.tsx             routes (react-router); tab routes render null
-src/db/                 database queue, transactions, Capacitor driver, migrations.ts (PRAGMA user_version)
+src/db/                 database queue, transactions, one-turn reads, Capacitor driver, migrations.ts (PRAGMA user_version)
 src/data/<feature>.ts   business rules + SQL, pure, each with a .test.ts on real SQLite
 src/data/changes.ts     change bus: changing() / notifyDataChanged()
 src/components/<feat>/  screens' pieces; api.ts = UI entry to src/data (wraps changing())

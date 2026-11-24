@@ -273,43 +273,51 @@ export interface RestoreSummary {
 
 const NOT_A_BACKUP = "Ce fichier n'est pas une sauvegarde CatCHMeal.";
 
-/** Every row of the app, as stored, ready to be written to a file. */
+/**
+ * Every row of the app, as stored, ready to be written to a file. The tables
+ * are read in one turn, so a change saved meanwhile cannot leave a line
+ * without the row it points to.
+ */
 export async function exportBackup(
   db: Executor,
   now = new Date(),
 ): Promise<Backup> {
-  const read = (table: Table, where = '') =>
-    db.query<Row>(`SELECT ${TABLES[table].join(', ')} FROM ${table} ${where}`);
+  return db.read(async (tx) => {
+    const read = (table: Table, where = '') =>
+      tx.query<Row>(
+        `SELECT ${TABLES[table].join(', ')} FROM ${table} ${where}`,
+      );
 
-  const [profile] = await read('profile', 'WHERE id = 1');
-  const backup: Backup = {
-    app: APP,
-    format: BACKUP_FORMAT,
-    exportedAt: now.toISOString(),
-    profile,
-    food_item: [],
-    recipe: [],
-    recipe_ingredient: [],
-    recipe_step: [],
-    batch: [],
-    batch_ingredient: [],
-    shopping_item: [],
-    meal: [],
-    meal_item: [],
-    weight_log: [],
-    goal_setting: [],
-    exercise: [],
-    workout: [],
-    workout_exercise: [],
-    workout_set: [],
-    cardio_set: [],
-    workout_template: [],
-    workout_template_exercise: [],
-  };
-  for (const table of LIST_TABLES) {
-    backup[table] = await read(table, 'ORDER BY id');
-  }
-  return backup;
+    const [profile] = await read('profile', 'WHERE id = 1');
+    const backup: Backup = {
+      app: APP,
+      format: BACKUP_FORMAT,
+      exportedAt: now.toISOString(),
+      profile,
+      food_item: [],
+      recipe: [],
+      recipe_ingredient: [],
+      recipe_step: [],
+      batch: [],
+      batch_ingredient: [],
+      shopping_item: [],
+      meal: [],
+      meal_item: [],
+      weight_log: [],
+      goal_setting: [],
+      exercise: [],
+      workout: [],
+      workout_exercise: [],
+      workout_set: [],
+      cardio_set: [],
+      workout_template: [],
+      workout_template_exercise: [],
+    };
+    for (const table of LIST_TABLES) {
+      backup[table] = await read(table, 'ORDER BY id');
+    }
+    return backup;
+  });
 }
 
 const isRow = (value: unknown): value is Row =>

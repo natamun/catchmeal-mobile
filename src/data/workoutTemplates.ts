@@ -74,22 +74,25 @@ async function insertItems(
   }
 }
 
+/** Reads favorites with their exercises, sorted by name, in one turn. */
 async function readTemplates(
   db: Executor,
   where = '1 = 1',
   params: number[] = [],
 ) {
-  const templates = await db.query<TemplateRow>(
-    `SELECT id, name FROM workout_template WHERE ${where}`,
-    params,
-  );
-  const items = await db.query<ItemRow>(
-    `SELECT t.id, t.template_id, t.exercise_id, e.name, e.kind
-     FROM workout_template_exercise t JOIN exercise e ON e.id = t.exercise_id
-     WHERE t.template_id IN (SELECT id FROM workout_template WHERE ${where})
-     ORDER BY t.position, t.id`,
-    params,
-  );
+  const { templates, items } = await db.read(async (tx) => ({
+    templates: await tx.query<TemplateRow>(
+      `SELECT id, name FROM workout_template WHERE ${where}`,
+      params,
+    ),
+    items: await tx.query<ItemRow>(
+      `SELECT t.id, t.template_id, t.exercise_id, e.name, e.kind
+       FROM workout_template_exercise t JOIN exercise e ON e.id = t.exercise_id
+       WHERE t.template_id IN (SELECT id FROM workout_template WHERE ${where})
+       ORDER BY t.position, t.id`,
+      params,
+    ),
+  }));
   const itemsOf = groupBy(items, (item) => item.template_id);
   return templates
     .map((template): WorkoutTemplate => ({

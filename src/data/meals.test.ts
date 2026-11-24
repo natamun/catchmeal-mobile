@@ -319,6 +319,17 @@ describe('listMeals', () => {
       DataError,
     );
   });
+
+  it('reads a day whole while a meal of it is deleted, never a meal without its lines', async () => {
+    const [meal] = await listMeals(db, { date: '2026-11-04' });
+
+    const reading = listMeals(db, { date: '2026-11-04' });
+    const deleting = deleteMeal(db, meal.id);
+    const [seen] = await Promise.all([reading, deleting]);
+
+    expect(seen).toEqual([meal]);
+    expect(await listMeals(db, { date: '2026-11-04' })).toEqual([]);
+  });
 });
 
 describe('updateMeal', () => {

@@ -209,35 +209,40 @@ function toItem(
   };
 }
 
-/** Reads sessions with their lines and sets, in four queries in all. */
+/**
+ * Reads sessions with their lines and sets, in four queries in all, run in
+ * one turn.
+ */
 async function readWorkouts(db: Executor, where: string, params: SqlValue[]) {
-  const workouts = await db.query<WorkoutRow>(
-    `SELECT id, performed_on FROM workout WHERE ${where}
-     ORDER BY performed_on DESC`,
-    params,
-  );
-  const items = await db.query<ItemRow>(
-    `SELECT we.id, we.workout_id, we.exercise_id, e.name, e.kind
-     FROM workout_exercise we JOIN exercise e ON e.id = we.exercise_id
-     WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
-     ORDER BY we.position, we.id`,
-    params,
-  );
-  const sets = await db.query<SetRow>(
-    `SELECT ws.workout_exercise_id, ws.reps, ws.weight_kg
-     FROM workout_set ws JOIN workout_exercise we ON we.id = ws.workout_exercise_id
-     WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
-     ORDER BY ws.position, ws.id`,
-    params,
-  );
-  const cardioSets = await db.query<CardioSetRow>(
-    `SELECT cs.workout_exercise_id, cs.duration_minutes, cs.speed_kmh,
-            cs.incline_percent, cs.resistance
-     FROM cardio_set cs JOIN workout_exercise we ON we.id = cs.workout_exercise_id
-     WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
-     ORDER BY cs.position, cs.id`,
-    params,
-  );
+  const { workouts, items, sets, cardioSets } = await db.read(async (tx) => ({
+    workouts: await tx.query<WorkoutRow>(
+      `SELECT id, performed_on FROM workout WHERE ${where}
+       ORDER BY performed_on DESC`,
+      params,
+    ),
+    items: await tx.query<ItemRow>(
+      `SELECT we.id, we.workout_id, we.exercise_id, e.name, e.kind
+       FROM workout_exercise we JOIN exercise e ON e.id = we.exercise_id
+       WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
+       ORDER BY we.position, we.id`,
+      params,
+    ),
+    sets: await tx.query<SetRow>(
+      `SELECT ws.workout_exercise_id, ws.reps, ws.weight_kg
+       FROM workout_set ws JOIN workout_exercise we ON we.id = ws.workout_exercise_id
+       WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
+       ORDER BY ws.position, ws.id`,
+      params,
+    ),
+    cardioSets: await tx.query<CardioSetRow>(
+      `SELECT cs.workout_exercise_id, cs.duration_minutes, cs.speed_kmh,
+              cs.incline_percent, cs.resistance
+       FROM cardio_set cs JOIN workout_exercise we ON we.id = cs.workout_exercise_id
+       WHERE we.workout_id IN (SELECT id FROM workout WHERE ${where})
+       ORDER BY cs.position, cs.id`,
+      params,
+    ),
+  }));
 
   const itemsOf = groupBy(items, (item) => item.workout_id);
   const setsOf = groupBy(sets, (set) => set.workout_exercise_id);
@@ -363,15 +368,17 @@ export async function lastPerformance(
   exerciseId: number,
   exceptDay?: string,
 ): Promise<WorkoutItem | null> {
-  const [last] = await db.query<{ id: number; performed_on: string }>(
-    `SELECT we.id, w.performed_on FROM workout_exercise we
-     JOIN workout w ON w.id = we.workout_id
-     WHERE we.exercise_id = ? AND w.performed_on != ?
-     ORDER BY w.performed_on DESC
-     LIMIT 1`,
-    [exerciseId, exceptDay ?? ''],
-  );
-  if (!last) return null;
-  const workout = await getDay(db, last.performed_on);
-  return workout?.items.find((item) => item.id === last.id) ?? null;
+  return db.read(async (tx) => {
+    const [last] = await tx.query<{ id: number; performed_on: string }>(
+      `SELECT we.id, w.performed_on FROM workout_exercise we
+       JOIN workout w ON w.id = we.workout_id
+       WHERE we.exercise_id = ? AND w.performed_on != ?
+       ORDER BY w.performed_on DESC
+       LIMIT 1`,
+      [exerciseId, exceptDay ?? ''],
+    );
+    if (!last) return null;
+    const workout = await getDay(tx, last.performed_on);
+    return workout?.items.find((item) => item.id === last.id) ?? null;
+  });
 }

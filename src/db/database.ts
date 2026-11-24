@@ -9,14 +9,24 @@ interface RunResult {
   lastId: number;
 }
 
-/** The statements the app can send to SQLite. */
-export interface Executor {
+/** The statements SQLite runs. */
+interface Statements {
   /** Runs one statement that changes data, with `?` parameters. */
   run(sql: string, params?: SqlValue[]): Promise<RunResult>;
   /** Runs one query, with `?` parameters, and returns its rows. */
   query<T>(sql: string, params?: SqlValue[]): Promise<T[]>;
   /** Runs several statements separated by `;`, without parameters. */
   exec(sql: string): Promise<void>;
+}
+
+/** The statements the app can send to SQLite. */
+export interface Executor extends Statements {
+  /**
+   * Runs `work` alone: no statement called from elsewhere comes between its
+   * own, so a read made of several queries sees the data of one moment.
+   * Inside `work`, use only `tx`, as in a transaction.
+   */
+  read<T>(work: (tx: Executor) => Promise<T>): Promise<T>;
 }
 
 /**
@@ -33,7 +43,7 @@ export interface Database extends Executor {
 }
 
 /** The raw operations of a SQLite library, with no ordering of their own. */
-export interface SqliteDriver extends Executor {
+export interface SqliteDriver extends Statements {
   begin(): Promise<void>;
   commit(): Promise<void>;
   rollback(): Promise<void>;
@@ -58,6 +68,8 @@ export function createDatabase(driver: SqliteDriver): Database {
     query: <T>(sql: string, params?: SqlValue[]) =>
       driver.query<T>(sql, params),
     exec: (sql) => driver.exec(sql),
+    // Already alone: the transaction or the read around it holds the turn.
+    read: <T>(work: (tx: Executor) => Promise<T>) => work(tx),
   };
 
   return {
@@ -65,6 +77,7 @@ export function createDatabase(driver: SqliteDriver): Database {
     query: <T>(sql: string, params?: SqlValue[]) =>
       inTurn(() => driver.query<T>(sql, params)),
     exec: (sql) => inTurn(() => driver.exec(sql)),
+    read: <T>(work: (tx: Executor) => Promise<T>) => inTurn(() => work(tx)),
     transaction: <T>(work: (tx: Executor) => Promise<T>) =>
       inTurn(async () => {
         await driver.begin();

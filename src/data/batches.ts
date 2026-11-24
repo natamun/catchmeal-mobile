@@ -33,21 +33,26 @@ interface BatchIngredientRow extends ScaledFood {
 const LOGGED = `(SELECT COALESCE(SUM(quantity), 0) FROM meal_item WHERE batch_id = b.id)`;
 const FROM = 'FROM batch b JOIN recipe r ON r.id = b.recipe_id';
 
-/** Reads batches with their totals, the newest cooked first. */
+/**
+ * Reads batches with their totals, the newest cooked first, both queries in
+ * one turn.
+ */
 async function readBatches(db: Executor, where: string, params: SqlValue[]) {
-  const batches = await db.query<BatchRow>(
-    `SELECT b.id, b.recipe_id, r.name, b.cooked_on, b.servings, b.adapted, b.discarded,
-            ${LOGGED} AS logged
-     ${FROM} WHERE ${where}
-     ORDER BY b.cooked_on DESC, b.id DESC`,
-    params,
-  );
-  const ingredients = await db.query<BatchIngredientRow>(
-    `SELECT i.batch_id, i.quantity, f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
-     FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id
-     WHERE i.batch_id IN (SELECT b.id ${FROM} WHERE ${where})`,
-    params,
-  );
+  const { batches, ingredients } = await db.read(async (tx) => ({
+    batches: await tx.query<BatchRow>(
+      `SELECT b.id, b.recipe_id, r.name, b.cooked_on, b.servings, b.adapted, b.discarded,
+              ${LOGGED} AS logged
+       ${FROM} WHERE ${where}
+       ORDER BY b.cooked_on DESC, b.id DESC`,
+      params,
+    ),
+    ingredients: await tx.query<BatchIngredientRow>(
+      `SELECT i.batch_id, i.quantity, f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
+       FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id
+       WHERE i.batch_id IN (SELECT b.id ${FROM} WHERE ${where})`,
+      params,
+    ),
+  }));
 
   const ingredientsOf = groupBy(ingredients, (item) => item.batch_id);
   return batches.map((batch): Batch => ({

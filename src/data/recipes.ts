@@ -174,27 +174,32 @@ export function totalsOf(ingredients: ScaledFood[]): Nutrition {
   );
 }
 
-/** Reads recipes with their ingredients and steps, sorted by name. */
+/**
+ * Reads recipes with their ingredients and steps, sorted by name, the three
+ * queries in one turn.
+ */
 async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
-  const recipes = await db.query<RecipeRow>(
-    `SELECT id, name, servings, category, prep_minutes, cooking, notes, archived
-     FROM recipe WHERE ${where}`,
-    params,
-  );
-  const ingredients = await db.query<IngredientRow>(
-    `SELECT i.id, i.recipe_id, i.food_item_id, i.quantity, i.section,
-            f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
-     FROM recipe_ingredient i JOIN food_item f ON f.id = i.food_item_id
-     WHERE i.recipe_id IN (SELECT id FROM recipe WHERE ${where})
-     ORDER BY i.position, i.id`,
-    params,
-  );
-  const steps = await db.query<StepRow>(
-    `SELECT recipe_id, instruction FROM recipe_step
-     WHERE recipe_id IN (SELECT id FROM recipe WHERE ${where})
-     ORDER BY position, id`,
-    params,
-  );
+  const { recipes, ingredients, steps } = await db.read(async (tx) => ({
+    recipes: await tx.query<RecipeRow>(
+      `SELECT id, name, servings, category, prep_minutes, cooking, notes, archived
+       FROM recipe WHERE ${where}`,
+      params,
+    ),
+    ingredients: await tx.query<IngredientRow>(
+      `SELECT i.id, i.recipe_id, i.food_item_id, i.quantity, i.section,
+              f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
+       FROM recipe_ingredient i JOIN food_item f ON f.id = i.food_item_id
+       WHERE i.recipe_id IN (SELECT id FROM recipe WHERE ${where})
+       ORDER BY i.position, i.id`,
+      params,
+    ),
+    steps: await tx.query<StepRow>(
+      `SELECT recipe_id, instruction FROM recipe_step
+       WHERE recipe_id IN (SELECT id FROM recipe WHERE ${where})
+       ORDER BY position, id`,
+      params,
+    ),
+  }));
 
   const ingredientsOf = groupBy(ingredients, (item) => item.recipe_id);
   const stepsOf = groupBy(steps, (step) => step.recipe_id);

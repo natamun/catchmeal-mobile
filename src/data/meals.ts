@@ -330,17 +330,22 @@ async function insertItems(tx: Executor, mealId: number, items: ItemValues[]) {
   }
 }
 
-/** Reads meals with their lines, in a single query for all the lines. */
+/**
+ * Reads meals with their lines, in a single query for all the lines. Both
+ * queries run in one turn, so a change saved meanwhile cannot come between.
+ */
 async function readMeals(db: Executor, where: string, params: SqlValue[]) {
-  const meals = await db.query<MealRow>(
-    `SELECT id, name, type_meal, logged_at FROM meal WHERE ${where} ORDER BY id DESC`,
-    params,
-  );
-  const items = await db.query<ItemRow>(
-    `SELECT id, meal_id, food_item_id, recipe_id, batch_id, quantity, kcal, protein, carbs, fat FROM meal_item
-     WHERE meal_id IN (SELECT id FROM meal WHERE ${where}) ORDER BY id`,
-    params,
-  );
+  const { meals, items } = await db.read(async (tx) => ({
+    meals: await tx.query<MealRow>(
+      `SELECT id, name, type_meal, logged_at FROM meal WHERE ${where} ORDER BY id DESC`,
+      params,
+    ),
+    items: await tx.query<ItemRow>(
+      `SELECT id, meal_id, food_item_id, recipe_id, batch_id, quantity, kcal, protein, carbs, fat FROM meal_item
+       WHERE meal_id IN (SELECT id FROM meal WHERE ${where}) ORDER BY id`,
+      params,
+    ),
+  }));
 
   const itemsOf = groupBy(items, (item) => item.meal_id);
   return meals.map((meal): Meal => ({

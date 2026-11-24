@@ -8,6 +8,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The journal, the fitness tab and the favorite sessions read a long history of sessions about fifteen times faster.
 
+### Fixed
+
+- A day, a recipe or a session read while a change was being saved could show a meal without its foods, or lines without their sets; a backup made at that moment could not be restored.
+
 ## [0.15.0] - 2026-11-23
 
 ### Changed

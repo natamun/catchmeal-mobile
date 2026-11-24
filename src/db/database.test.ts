@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { openMemoryDatabase } from '../test/nodeDatabase';
-import type { Database } from './database';
+import type { Database, Executor } from './database';
 
 let db: Database;
 
@@ -59,6 +59,37 @@ describe('transaction', () => {
 
     await transaction;
     expect(await countDuring).toBe(2);
+  });
+});
+
+describe('read', () => {
+  const countIn = async (tx: Executor) =>
+    (await tx.query<{ n: number }>('SELECT count(*) AS n FROM item'))[0].n;
+
+  it('runs its queries alone: a write called meanwhile waits for them', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+
+    const reading = db.read(async (tx) => {
+      const before = await countIn(tx);
+      await gate;
+      return [before, await countIn(tx)];
+    });
+    const writing = db.run('INSERT INTO item (name) VALUES (?)', ['a']);
+    release();
+
+    expect(await reading).toEqual([0, 0]);
+    await writing;
+    expect(await countItems()).toBe(1);
+  });
+
+  it('runs at once inside a transaction, which already holds the turn', async () => {
+    const count = await db.transaction(async (tx) => {
+      await tx.run('INSERT INTO item (name) VALUES (?)', ['a']);
+      return tx.read(countIn);
+    });
+
+    expect(count).toBe(1);
   });
 });
 
