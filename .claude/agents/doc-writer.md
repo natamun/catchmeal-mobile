@@ -20,4 +20,4 @@ Style, strictly:
 - No marketing words, no "simply", no emojis.
 - Do not repeat in one file what another already says: link to it.
 
-Change only what the feature made wrong or missing. Do not commit. Answer with the list of files changed and one line per change.
+Change only what the feature made wrong or missing. Write no figure that drifts, such as a count of tests or of lines. In a section you edit, check each claim against the code and fix the false ones. Do not commit. Answer with the list of files changed and one line per change.
