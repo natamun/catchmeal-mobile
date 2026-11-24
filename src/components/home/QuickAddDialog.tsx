@@ -58,10 +58,7 @@ export function QuickAddDialog({
   const {
     form,
     setForm,
-    handleFocus,
-    handleBlur,
-    handleChange,
-    isInvalid,
+    fieldProps,
     errorMessage,
     attemptSubmit,
     resetValidation,
@@ -144,11 +141,7 @@ export function QuickAddDialog({
                 type="text"
                 inputMode="decimal"
                 placeholder="0"
-                value={form[field]}
-                onChange={(e) => handleChange(field, e.target.value)}
-                onFocus={() => handleFocus(field)}
-                onBlur={() => handleBlur(field)}
-                data-invalid={isInvalid(field)}
+                {...fieldProps(field)}
                 autoComplete="off"
               />
               <FieldError message={errorMessage(field)} />

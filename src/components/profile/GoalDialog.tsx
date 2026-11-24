@@ -133,16 +133,8 @@ function GoalForm({
   const [pace, setPace] = useState(savedPace);
   const paces = [...PACES[goalType]].sort((a, b) => a - b);
   const preview = previewGoal(goalType, pace);
-  const {
-    form,
-    setForm,
-    handleFocus,
-    handleBlur,
-    handleChange,
-    isInvalid,
-    errorMessage,
-    attemptSubmit,
-  } = useFormValidation<FormState>(() => toForm(profile), validate);
+  const { form, setForm, fieldProps, errorMessage, attemptSubmit } =
+    useFormValidation<FormState>(() => toForm(profile), validate);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const isComputed = form.targetBodyFat !== '';
@@ -213,11 +205,8 @@ function GoalForm({
           inputMode="decimal"
           placeholder={disabled ? 'Calculé' : `Ex : ${example}`}
           disabled={disabled}
+          {...fieldProps(field)}
           value={disabled ? '' : form[field]}
-          onChange={(e) => handleChange(field, e.target.value)}
-          onFocus={() => handleFocus(field)}
-          onBlur={() => handleBlur(field)}
-          data-invalid={isInvalid(field)}
         />
         <FieldError message={errorMessage(field)} />
       </div>

@@ -66,16 +66,8 @@ export function PersonDialog(props: Props) {
 }
 
 function PersonForm({ dialogRef, profile, onUpdate }: Props) {
-  const {
-    form,
-    setForm,
-    handleFocus,
-    handleBlur,
-    handleChange,
-    isInvalid,
-    errorMessage,
-    attemptSubmit,
-  } = useFormValidation<FormState>(() => toForm(profile), validate);
+  const { form, setForm, fieldProps, errorMessage, attemptSubmit } =
+    useFormValidation<FormState>(() => toForm(profile), validate);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -141,11 +133,7 @@ function PersonForm({ dialogRef, profile, onUpdate }: Props) {
             type="text"
             inputMode="decimal"
             placeholder="Ex : 175"
-            value={form.height}
-            onChange={(e) => handleChange('height', e.target.value)}
-            onFocus={() => handleFocus('height')}
-            onBlur={() => handleBlur('height')}
-            data-invalid={isInvalid('height')}
+            {...fieldProps('height')}
           />
           <FieldError message={errorMessage('height')} />
         </div>

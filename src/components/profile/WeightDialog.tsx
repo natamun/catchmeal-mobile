@@ -73,15 +73,10 @@ function WeightForm({
   hasDeleteFailed,
 }: WeightFormProps & { hasDeleteFailed: boolean }) {
   const formId = useId();
-  const {
-    form,
-    handleFocus,
-    handleBlur,
-    handleChange,
-    isInvalid,
-    errorMessage,
-    attemptSubmit,
-  } = useFormValidation(() => toForm(entry), validate);
+  const { form, fieldProps, errorMessage, attemptSubmit } = useFormValidation(
+    () => toForm(entry),
+    validate,
+  );
   const [hasFailed, setHasFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -121,11 +116,7 @@ function WeightForm({
         type="text"
         inputMode="decimal"
         placeholder={`Ex : ${example}`}
-        value={form[field]}
-        onChange={(e) => handleChange(field, e.target.value)}
-        onFocus={() => handleFocus(field)}
-        onBlur={() => handleBlur(field)}
-        data-invalid={isInvalid(field)}
+        {...fieldProps(field)}
       />
       <FieldError message={errorMessage(field)} />
     </>

@@ -48,6 +48,16 @@ export function useFormValidation<T extends object>(
       ? errors[field]
       : undefined;
 
+  /** What a text field of the form takes: its value, its events, its border. */
+  const fieldProps = <K extends keyof T>(field: K) => ({
+    value: form[field],
+    onChange: (event: { target: { value: string } }) =>
+      handleChange(field, event.target.value as T[K]),
+    onFocus: () => handleFocus(field),
+    onBlur: () => handleBlur(field),
+    'data-invalid': isInvalid(field),
+  });
+
   const attemptSubmit = () => {
     setTouched(
       Object.fromEntries(
@@ -77,6 +87,7 @@ export function useFormValidation<T extends object>(
     handleChange,
     isInvalid,
     errorMessage,
+    fieldProps,
     attemptSubmit,
     resetValidation,
   };

@@ -240,10 +240,7 @@ export function FoodItemForm({
     setForm,
     errors,
     submitAttempted,
-    handleFocus,
-    handleBlur,
-    handleChange,
-    isInvalid,
+    fieldProps,
     errorMessage,
     attemptSubmit,
     resetValidation,
@@ -448,11 +445,7 @@ export function FoodItemForm({
                 type="text"
                 placeholder="Ex : Riz blanc"
                 maxLength={FOOD_LIMITS.name}
-                value={form.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                onFocus={() => handleFocus('name')}
-                onBlur={() => handleBlur('name')}
-                data-invalid={isInvalid('name')}
+                {...fieldProps('name')}
               />
               <FieldError message={errorMessage('name')} />
             </div>
@@ -466,11 +459,7 @@ export function FoodItemForm({
                 type="text"
                 placeholder="Ex : Knorr"
                 maxLength={FOOD_LIMITS.brand}
-                value={form.brand}
-                onChange={(e) => handleChange('brand', e.target.value)}
-                onFocus={() => handleFocus('brand')}
-                onBlur={() => handleBlur('brand')}
-                data-invalid={isInvalid('brand')}
+                {...fieldProps('brand')}
               />
               <FieldError message={errorMessage('brand')} />
             </div>
@@ -486,11 +475,7 @@ export function FoodItemForm({
                 type="text"
                 inputMode="decimal"
                 placeholder="Ex : 100"
-                value={form.baseQuantity}
-                onChange={(e) => handleChange('baseQuantity', e.target.value)}
-                onFocus={() => handleFocus('baseQuantity')}
-                onBlur={() => handleBlur('baseQuantity')}
-                data-invalid={isInvalid('baseQuantity')}
+                {...fieldProps('baseQuantity')}
               />
               <PillTabs
                 name="baseUnit"
@@ -520,11 +505,7 @@ export function FoodItemForm({
                     type="text"
                     inputMode="decimal"
                     placeholder="0"
-                    value={form[field]}
-                    onChange={(e) => handleChange(field, e.target.value)}
-                    onFocus={() => handleFocus(field)}
-                    onBlur={() => handleBlur(field)}
-                    data-invalid={isInvalid(field)}
+                    {...fieldProps(field)}
                   />
                   <FieldError message={errorMessage(field)} />
                 </div>
@@ -543,11 +524,7 @@ export function FoodItemForm({
                   type="text"
                   placeholder="Ex : biscuit"
                   maxLength={FOOD_LIMITS.portionName}
-                  value={form.portionName}
-                  onChange={(e) => handleChange('portionName', e.target.value)}
-                  onFocus={() => handleFocus('portionName')}
-                  onBlur={() => handleBlur('portionName')}
-                  data-invalid={isInvalid('portionName')}
+                  {...fieldProps('portionName')}
                 />
                 <div className="relative w-32 shrink-0">
                   <Input
@@ -556,13 +533,7 @@ export function FoodItemForm({
                     inputMode="decimal"
                     aria-label="Poids de la portion"
                     placeholder="Ex : 12"
-                    value={form.portionQuantity}
-                    onChange={(e) =>
-                      handleChange('portionQuantity', e.target.value)
-                    }
-                    onFocus={() => handleFocus('portionQuantity')}
-                    onBlur={() => handleBlur('portionQuantity')}
-                    data-invalid={isInvalid('portionQuantity')}
+                    {...fieldProps('portionQuantity')}
                     className="pr-11"
                   />
                   <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-base text-theme-600">
