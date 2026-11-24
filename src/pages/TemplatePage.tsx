@@ -1,18 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
-import {
-  listExercises,
-  listTemplates,
-  listWorkouts,
-} from '../components/fitness/api';
 import { latestItems } from '../components/fitness/records';
 import { TemplateForm } from '../components/fitness/TemplateForm';
 import { useFlow } from '../components/layout/flowContext';
 import { FlowHeader } from '../components/layout/FlowHeader';
 import { PageLoading } from '../components/ui/Card';
 import type { WorkoutTemplate } from '../data/types/fitness';
-import { useList } from '../hooks/useList';
+import { STORED } from '../hooks/stored';
+import { useListQuery } from '../hooks/useQuery';
 import { useGoBack } from '../routing/navigation';
 import { PATHS } from '../routing/paths';
 import { templatePath } from '../routing/recipes';
@@ -37,9 +33,9 @@ function TemplateScreen() {
   const state = useLocation().state as TemplateState | null;
   const navigate = useNavigate();
   const flow = useFlow();
-  const templates = useList(listTemplates);
-  const exercises = useList(listExercises);
-  const workouts = useList(listWorkouts);
+  const templates = useListQuery(STORED.templates);
+  const exercises = useListQuery(STORED.exercises);
+  const workouts = useListQuery(STORED.workouts);
   const latest = useMemo(() => latestItems(workouts.items), [workouts.items]);
   const backToFitness = useGoBack(PATHS.fitness);
   const close = () => flow.close(backToFitness);

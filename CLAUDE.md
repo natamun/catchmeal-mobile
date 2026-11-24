@@ -32,7 +32,7 @@ src/components/layout/  AppLayout (swipeable tabs, always mounted), Nav, FlowLay
 src/components/ui/      shared UI pieces (BaseDialog, Input, FieldError, Toast, PillTabs...)
 src/components/theme/   theme picker and apply; the 12 themes are listed in src/data/types/theme.ts, tokens in src/index.css
 src/pages/              one file per tab or flow page (Home, Food, Fitness, Stats, Profile, *Add, Meal, Template, Recipe)
-src/hooks/              useDataVersion, useList, useDailyMeals, useDashboard, useTraining, useSwipeTabs
+src/hooks/              useDataVersion, useQuery (shared reads: stored.ts, sharedReads.ts), useDailyMeals, useDashboard, useTraining, useSwipeTabs
 src/routing/            PATHS constants, useGoBack, journal and recipe routes
 src/native/             Android-only: back button, native HTTP, backup file, share, reminders, barcode scanner
 src/test/               nodeDatabase.ts (real SQLite for tests), demoSeed.ts (make seed)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type {
   Exercise,
@@ -6,18 +6,14 @@ import type {
   Workout,
   WorkoutTemplate,
 } from '../../data/types/fitness';
-import { useDataVersion } from '../../hooks/useDataVersion';
+import { readShared } from '../../hooks/sharedReads';
+import { STORED } from '../../hooks/stored';
+import { useQuery } from '../../hooks/useQuery';
 import { useToggleSet } from '../../hooks/useToggleSet';
 import { startOfDay } from '../../utils/dateKey';
 import { failureMessage } from '../../utils/failureMessage';
 import { formatWeekday } from '../../utils/format';
-import {
-  createExercise,
-  getLastPerformance,
-  listExercises,
-  listTemplates,
-  listWorkouts,
-} from '../fitness/api';
+import { createExercise, getLastPerformance } from '../fitness/api';
 import { ExerciseList } from '../fitness/ExerciseList';
 import { latestItems } from '../fitness/records';
 import { TemplateList } from '../fitness/TemplateList';
@@ -42,6 +38,17 @@ interface Library {
   workouts: Workout[];
 }
 
+/** The exercises, favorites and sessions, read with the fitness tab's. */
+const TRAINING_LIBRARY = {
+  key: 'trainingLibrary',
+  read: () =>
+    Promise.all([
+      readShared(STORED.exercises),
+      readShared(STORED.templates),
+      readShared(STORED.workouts),
+    ]),
+};
+
 /** An exercise picked, alone or through a favorite. */
 interface Picked {
   exercise: Pick<Exercise, 'id' | 'name' | 'kind'>;
@@ -61,10 +68,22 @@ interface Props {
  * exercise already in the day's session is left out.
  */
 export function TrainingPicker({ day, onClose, onAdded }: Props) {
-  const version = useDataVersion();
   const showToast = useToast();
-  const [library, setLibrary] = useState<Library | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const read = useQuery(TRAINING_LIBRARY);
+  const library = useMemo<Library | null>(
+    () =>
+      read.data
+        ? {
+            exercises: read.data[0],
+            templates: read.data[1],
+            workouts: read.data[2],
+          }
+        : null,
+    [read.data],
+  );
+  const loadError = read.hasError
+    ? 'Impossible de charger la bibliothèque. Réessayez.'
+    : null;
   const [tab, setTab] = useState<PickerTab>('exercises');
   const [selectedExerciseIds, toggleExercise] = useToggleSet<number>();
   const [selectedTemplateIds, toggleTemplate] = useToggleSet<number>();
@@ -72,24 +91,6 @@ export function TrainingPicker({ day, onClose, onAdded }: Props) {
     key: number;
     items: ItemDraft[];
   } | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([
-      listExercises(controller.signal),
-      listTemplates(controller.signal),
-      listWorkouts(controller.signal),
-    ])
-      .then(([exercises, templates, workouts]) =>
-        setLibrary({ exercises, templates, workouts }),
-      )
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setLoadError('Impossible de charger la bibliothèque. Réessayez.');
-        }
-      });
-    return () => controller.abort();
-  }, [version]);
 
   const latest = useMemo(() => latestItems(library?.workouts ?? []), [library]);
   const selectedCount = selectedExerciseIds.size + selectedTemplateIds.size;

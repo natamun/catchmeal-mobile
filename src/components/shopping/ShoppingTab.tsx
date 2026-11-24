@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router';
 
 import { SHOPPING_LABEL_MAX } from '../../data/shopping';
 import type { FoodItem } from '../../data/types/food';
-import { useList } from '../../hooks/useList';
+import { STORED } from '../../hooks/stored';
+import { useListQuery } from '../../hooks/useQuery';
 import { shareText } from '../../native/shareText';
 import { PATHS } from '../../routing/paths';
 import { failureMessage } from '../../utils/failureMessage';
@@ -21,7 +22,6 @@ import { LoadError } from '../ui/LoadError';
 import {
   addLabelToShopping,
   clearShopping,
-  listShopping,
   removeCheckedShopping,
   removeShoppingItems,
   setShoppingChecked,
@@ -38,7 +38,7 @@ interface ShoppingTabProps {
  * the bottom, lines ticked off in the shop, and the list sent as a text.
  */
 export function ShoppingTab({ foodItems }: ShoppingTabProps) {
-  const shopping = useList(listShopping);
+  const shopping = useListQuery(STORED.shopping);
   const navigate = useNavigate();
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);

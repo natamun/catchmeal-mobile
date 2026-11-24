@@ -13,7 +13,7 @@ pages / components  ->  components/<feature>/api.ts  ->  src/data/<feature>.ts  
 - **`src/db`**: knows nothing about features. `database.ts` defines the `Database` interface and a single queue: every statement runs one after the other, and `transaction()` wraps a function in BEGIN / COMMIT / ROLLBACK. `read()` runs a function's queries in one turn, without a transaction: a read made of several queries (a meal and its lines, the dashboard, the backup export) never sees a change saved between two of them. `capacitorDatabase.ts` is the phone driver, `appDatabase.ts` the singleton `getDatabase()` that opens `catchmeal`, keeps the plugin's own transactions off and runs the migrations at startup (`main.tsx`).
 - **`src/data`**: one module per feature (meals, foodItems, recipes, workouts, goals, weights, shopping, backup, stats, openFoodFacts...). Pure functions that take a `Database` and return plain objects; they hold the validation, the business rules and the SQL. No React here. `src/data/types/` holds the shapes of the stored data (meals, recipes, foods, sessions, shopping, stats, profile, themes), shared by `src/data` and the screens, so `src/data` imports nothing from `components`; `data/barcode.ts` checks a barcode.
 - **`components/<feature>/api.ts`**: the UI's door to `src/data`. Each function gets the database and wraps writes in `changing(...)`, which calls `notifyDataChanged()` once the write succeeds.
-- **Hooks and screens**: read through `api.ts` inside a `useEffect` keyed on the data version, so every mounted screen re-reads after any write.
+- **Hooks and screens**: read through `api.ts` with `useQuery`, keyed on the data version, so every mounted screen re-reads after any write.
 
 ## State
 
@@ -23,7 +23,7 @@ There is no store library. Three mechanisms:
 - **Contexts**: `ProfileProvider` (loads the profile once and blocks the render until it is read), `ToastProvider`, the flow context of `FlowLayer`.
 - **localStorage**, one key only: the theme id (a startup copy of `profile.theme`, so the first frame has the right colours).
 
-`useList` is the generic "load a list, reload on version change, abort on unmount" hook. `useDailyMeals` adds a per-day cache and prefetches the days before and after.
+`useQuery` (`hooks/useQuery.ts`) is the one way a screen reads stored data: it reads again at each change of the version (or once, with `live: false`, for a picker), keeps the last value while it reads again, and gives `data`, `isLoading`, `hasError` and `retry`; `useListQuery` gives `items` instead, empty until read. Its reads go through `readShared` (`hooks/sharedReads.ts`): the screens asking for the same key at the same version share one read, and a screen opened later shows the value at once. `hooks/stored.ts` names the shared lists (`STORED.foods`, `STORED.workouts`...), so the journal, the tabs and the flow pages read each list once per change; a screen that needs several lists at once reads them together through `readShared` (the journal's foods, recipes and batches). `useDailyMeals` keeps its own cache of days with `hooks/dayLoader.ts`, prefetches the days before and after, and reads the shown day again when a change comes while it is read.
 
 ## Screens and navigation
 
@@ -93,7 +93,7 @@ In `components/ui/`:
 
 - Colocated `*.test.ts`, about 640 tests in 40 files, default Node environment (no vitest config).
 - `src/test/nodeDatabase.ts` wraps Node's `node:sqlite` (`:memory:`) in the same `createDatabase`, so `src/data` runs its real SQL in tests.
-- Not tested: the Capacitor driver, most of `src/native`, the `api.ts` files, the hooks (except swipe), and no React component tests. UI is checked by hand on the phone.
+- Not tested: the Capacitor driver, most of `src/native`, the `api.ts` files, the React hooks (their pure parts are: swipe, the two-tap button, the day loader, the shared reads), and no React component tests. UI is checked by hand on the phone.
 
 ## Dev app and real app
 

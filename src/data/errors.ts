@@ -8,11 +8,3 @@ export class DataError extends Error {
     this.name = 'DataError';
   }
 }
-
-/**
- * Stops a read whose screen has gone away, the way an aborted fetch does: the
- * caller sees an AbortError and its `signal.aborted` check ignores it.
- */
-export function throwIfAborted(signal?: AbortSignal) {
-  signal?.throwIfAborted();
-}

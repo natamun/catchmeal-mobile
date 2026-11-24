@@ -1,5 +1,4 @@
 import { changing } from '../../data/changes';
-import { throwIfAborted } from '../../data/errors';
 import * as exercises from '../../data/exercises';
 import type {
   ExerciseInput,
@@ -14,10 +13,8 @@ import { getDatabase } from '../../db/appDatabase';
  * The whole exercise library, sorted by name, archived exercises included
  * (the screens hide them).
  */
-export async function listExercises(signal?: AbortSignal) {
-  const list = await exercises.listExercises(await getDatabase());
-  throwIfAborted(signal);
-  return list;
+export async function listExercises() {
+  return exercises.listExercises(await getDatabase());
 }
 
 /** Adds an exercise to the library. */
@@ -41,21 +38,13 @@ export async function deleteExercise(id: number) {
 }
 
 /** Every session with its exercises, the newest first. */
-export async function listWorkouts(signal?: AbortSignal) {
-  const list = await workouts.listWorkouts(await getDatabase());
-  throwIfAborted(signal);
-  return list;
+export async function listWorkouts() {
+  return workouts.listWorkouts(await getDatabase());
 }
 
 /** The sessions between two days (YYYY-MM-DD, included), the newest first. */
-export async function listWorkoutsBetween(
-  from: string,
-  to: string,
-  signal?: AbortSignal,
-) {
-  const list = await workouts.listWorkouts(await getDatabase(), { from, to });
-  throwIfAborted(signal);
-  return list;
+export async function listWorkoutsBetween(from: string, to: string) {
+  return workouts.listWorkouts(await getDatabase(), { from, to });
 }
 
 /**
@@ -83,10 +72,8 @@ export async function getLastPerformance(
 }
 
 /** Every favorite session with its exercises, sorted by name. */
-export async function listTemplates(signal?: AbortSignal) {
-  const list = await templates.listTemplates(await getDatabase());
-  throwIfAborted(signal);
-  return list;
+export async function listTemplates() {
+  return templates.listTemplates(await getDatabase());
 }
 
 /** Saves a new favorite session. */

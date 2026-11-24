@@ -1,6 +1,5 @@
 import { changing } from '../../data/changes';
 import { measureExpenditure } from '../../data/energy';
-import { throwIfAborted } from '../../data/errors';
 import * as profileData from '../../data/profile';
 import type {
   LogWeightInput,
@@ -40,10 +39,8 @@ export async function logWeight(input: LogWeightInput) {
 }
 
 /** Every weigh-in, the most recent first. */
-export async function getWeightHistory(signal?: AbortSignal) {
-  const history = await weights.listWeights(await getDatabase());
-  throwIfAborted(signal);
-  return history;
+export async function getWeightHistory() {
+  return weights.listWeights(await getDatabase());
 }
 
 /**

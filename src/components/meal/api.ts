@@ -1,5 +1,4 @@
 import { changing } from '../../data/changes';
-import { throwIfAborted } from '../../data/errors';
 import * as meals from '../../data/meals';
 import type { MealInput, MealItemInput } from '../../data/types/meal';
 import { getDatabase } from '../../db/appDatabase';
@@ -8,17 +7,13 @@ import { getDatabase } from '../../db/appDatabase';
  * Every meal, or with `logged` only the journal meals (true) or only the
  * library meals (false).
  */
-export async function listMeals(logged?: boolean, signal?: AbortSignal) {
-  const list = await meals.listMeals(await getDatabase(), { logged });
-  throwIfAborted(signal);
-  return list;
+export async function listMeals(logged?: boolean) {
+  return meals.listMeals(await getDatabase(), { logged });
 }
 
 /** The journal meals of one day (YYYY-MM-DD). */
-export async function listMealsOnDate(dateKey: string, signal?: AbortSignal) {
-  const list = await meals.listMeals(await getDatabase(), { date: dateKey });
-  throwIfAborted(signal);
-  return list;
+export async function listMealsOnDate(dateKey: string) {
+  return meals.listMeals(await getDatabase(), { date: dateKey });
 }
 
 /**

@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import type { Exercise, Workout } from '../../data/types/fitness';
-import { useDataVersion } from '../../hooks/useDataVersion';
+import { STORED } from '../../hooks/stored';
+import { useQuery } from '../../hooks/useQuery';
 import { trainingAddPath } from '../../routing/journal';
 import { startOfDay, toDateKey } from '../../utils/dateKey';
 import { formatSince } from '../../utils/format';
-import { listExercises, listWorkouts } from '../fitness/api';
 import { ExerciseGymSheet } from '../fitness/ExerciseGymSheet';
 import { describeValues } from '../fitness/format';
 import { INSET_ROW_CLASS } from '../ui/buttonStyle';
@@ -18,6 +17,8 @@ interface Props {
   date: Date;
 }
 
+const NONE: never[] = [];
+
 /**
  * The session of the day in the journal, like a meal section: its exercises
  * with their values and a "+" to add some. A tap on an exercise opens its
@@ -26,31 +27,21 @@ interface Props {
  */
 export function TrainingDayCard({ date }: Props) {
   const navigate = useNavigate();
-  const version = useDataVersion();
   const day = toDateKey(date);
-  const [workouts, setWorkouts] = useState<Workout[] | null>(null);
-  const [exercises, setExercises] = useState<Exercise[]>([]);
+  // Shared with the fitness tab: one read of the sessions for both.
+  const workoutsQuery = useQuery(STORED.workouts);
+  const exercisesQuery = useQuery(STORED.exercises);
+  // A failed read shows no session rather than an error.
+  const workouts = workoutsQuery.hasError ? NONE : (workoutsQuery.data ?? null);
+  const exercises = exercisesQuery.hasError
+    ? NONE
+    : (exercisesQuery.data ?? NONE);
   // The id, so the sheet follows the library when its note changes.
   const [sheet, setSheet] = useState<{
     id: number | null;
     isOpen: boolean;
     openCount: number;
   }>({ id: null, isOpen: false, openCount: 0 });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    listWorkouts(controller.signal)
-      .then(setWorkouts)
-      .catch(() => {
-        if (!controller.signal.aborted) setWorkouts([]);
-      });
-    listExercises(controller.signal)
-      .then(setExercises)
-      .catch(() => {
-        if (!controller.signal.aborted) setExercises([]);
-      });
-    return () => controller.abort();
-  }, [version]);
 
   const openSheet = (exerciseId: number) => {
     setSheet(({ openCount }) => ({
@@ -106,7 +97,7 @@ export function TrainingDayCard({ date }: Props) {
         onClose={() => setSheet((current) => ({ ...current, isOpen: false }))}
         exercise={exercises.find(({ id }) => id === sheet.id) ?? null}
         day={day}
-        workouts={workouts ?? []}
+        workouts={workouts ?? NONE}
       />
     </>
   );

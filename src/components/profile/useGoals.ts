@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 import {
   compositionAlert,
   effectiveTargetWeight,
@@ -22,13 +20,23 @@ import {
   type GoalType,
 } from '../../data/goals';
 import type { Profile, WeightEntry } from '../../data/types/profile';
-import { useDataVersion } from '../../hooks/useDataVersion';
+import { useQuery } from '../../hooks/useQuery';
 import { getGoalStart, getMeasuredExpenditure } from './api';
 import { activityFactor, calculateBMR, calculateTDEE } from './bmr';
 import { bodyFatLevel } from './bodyFatLevels';
 import { formatMeasure } from './measures';
 
 const formatPace = (pace: number) => `${pace.toLocaleString('fr-FR')} %/sem.`;
+
+/** The measured expenditure and the start of the goal, read together. */
+const GOAL_MEASURE = {
+  key: 'goalMeasure',
+  read: () =>
+    Promise.all([
+      getMeasuredExpenditure().catch(() => null),
+      getGoalStart().catch(() => null),
+    ]),
+};
 
 /** What to do about an alert, with the slower pace when there is one. */
 function alertAdvice(
@@ -64,30 +72,15 @@ export function useGoals(
   history: WeightEntry[] | null | undefined,
 ) {
   // undefined while they are read; null when there is not enough journal,
-  // or no goal yet.
-  const [measured, setMeasured] = useState<MeasuredExpenditure | null>();
-  const [goalStart, setGoalStart] = useState<string | null>();
+  // or no goal yet. Read again at each change of the data, a new weigh-in
+  // included.
+  const [measured, goalStart]: [
+    MeasuredExpenditure | null | undefined,
+    string | null | undefined,
+  ] = useQuery(GOAL_MEASURE).data ?? [undefined, undefined];
   const isMeasureRead = measured !== undefined && goalStart !== undefined;
   const isLoading = !history || !isMeasureRead;
-  const version = useDataVersion();
   const latestWeight = history?.[0]?.weight;
-
-  // Read again at each change of the data, a new weigh-in included: reading
-  // it again when the weigh-ins arrive as well would only read it twice.
-  useEffect(() => {
-    let cancelled = false;
-    void Promise.all([
-      getMeasuredExpenditure().catch(() => null),
-      getGoalStart().catch(() => null),
-    ]).then(([expenditure, start]) => {
-      if (cancelled) return;
-      setMeasured(expenditure);
-      setGoalStart(start);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [version]);
 
   const measuredEntry = history ? latestComposition(history) : null;
   const fatFreeMass = measuredEntry ? fatFreeMassOf(measuredEntry) : null;

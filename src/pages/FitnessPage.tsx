@@ -1,11 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import {
-  listExercises,
-  listTemplates,
-  listWorkouts,
-} from '../components/fitness/api';
 import { ExerciseDialog } from '../components/fitness/ExerciseDialog';
 import { ExerciseList } from '../components/fitness/ExerciseList';
 import { ExerciseSheet } from '../components/fitness/ExerciseSheet';
@@ -14,7 +9,8 @@ import { TemplateList } from '../components/fitness/TemplateList';
 import { AddCircleButton } from '../components/ui/AddCircleButton';
 import { PillTabs } from '../components/ui/PillTabs';
 import type { Exercise } from '../data/types/fitness';
-import { useList } from '../hooks/useList';
+import { STORED } from '../hooks/stored';
+import { useListQuery } from '../hooks/useQuery';
 import { templatePath } from '../routing/recipes';
 
 type Tab = 'favorites' | 'exercises';
@@ -32,9 +28,9 @@ const TAB_OPTIONS: { value: Tab; label: string }[] = [
  */
 export default function FitnessPage() {
   const [activeTab, setActiveTab] = useState<Tab>('exercises');
-  const templates = useList(listTemplates);
-  const exercises = useList(listExercises);
-  const workouts = useList(listWorkouts);
+  const templates = useListQuery(STORED.templates);
+  const exercises = useListQuery(STORED.exercises);
+  const workouts = useListQuery(STORED.workouts);
   const latest = useMemo(() => latestItems(workouts.items), [workouts.items]);
 
   const navigate = useNavigate();

@@ -2,14 +2,9 @@ import { useState } from 'react';
 import { ChefHat, Copy, ShoppingCart } from 'lucide-react';
 import { useLocation, useMatch, useNavigate, useParams } from 'react-router';
 
-import { listFoodItems } from '../components/food/api';
 import { useFlow } from '../components/layout/flowContext';
 import { FlowHeader } from '../components/layout/FlowHeader';
-import {
-  cookRecipe,
-  deleteRecipe,
-  listRecipes,
-} from '../components/recipe/api';
+import { cookRecipe, deleteRecipe } from '../components/recipe/api';
 import { CookEditor } from '../components/recipe/CookEditor';
 import { RecipeAiCard } from '../components/recipe/RecipeAiCard';
 import {
@@ -44,8 +39,9 @@ import { EditIconButton } from '../components/ui/EditIconButton';
 import { useToast } from '../components/ui/toastContext';
 import type { FoodItem } from '../data/types/food';
 import type { CookInput, Recipe } from '../data/types/recipe';
+import { STORED } from '../hooks/stored';
 import { useKeepAwake } from '../hooks/useKeepAwake';
-import { useList } from '../hooks/useList';
+import { useListQuery } from '../hooks/useQuery';
 import { useGoBack } from '../routing/navigation';
 import { PATHS } from '../routing/paths';
 import { recipeCookPath, recipeEditPath, recipePath } from '../routing/recipes';
@@ -319,8 +315,8 @@ export default function RecipePage() {
   const isCookRoute = useMatch(PATHS.recipeCook) !== null;
   const navigate = useNavigate();
   const flow = useFlow();
-  const recipes = useList(listRecipes);
-  const foods = useList(listFoodItems);
+  const recipes = useListQuery(STORED.recipes);
+  const foods = useListQuery(STORED.foods);
   const [lastSaved, setLastSaved] = useState<Recipe | null>(null);
 
   const isNew = recipeId === 'new';

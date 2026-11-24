@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { Zap } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -6,7 +6,6 @@ import { DailyMealList } from '../components/home/DailyMealList';
 import { DaySummary } from '../components/home/DaySummary';
 import { QuickAddDialog } from '../components/home/QuickAddDialog';
 import { TrainingDayCard } from '../components/home/TrainingDayCard';
-import { getWeightHistory } from '../components/profile/api';
 import { useProfile } from '../components/profile/profileContext';
 import { DateNavigator } from '../components/ui/DateNavigator';
 import { useToast } from '../components/ui/toastContext';
@@ -17,9 +16,9 @@ import {
 } from '../data/composition';
 import { sumNutrition } from '../data/nutrition';
 import { mealTotals } from '../data/types/meal';
-import type { WeightEntry } from '../data/types/profile';
+import { STORED } from '../hooks/stored';
 import { useDailyMeals } from '../hooks/useDailyMeals';
-import { useDataVersion } from '../hooks/useDataVersion';
+import { useQuery } from '../hooks/useQuery';
 import {
   journalAddPath,
   journalPath,
@@ -33,7 +32,6 @@ import {
  */
 export default function HomePage() {
   const { profile } = useProfile();
-  const version = useDataVersion();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dateParam = searchParams.get('date');
@@ -50,20 +48,9 @@ export default function HomePage() {
     retry,
   } = useDailyMeals(selectedDate);
   const unavailable = !isReady && !isLoading;
-  const [weightHistory, setWeightHistory] = useState<WeightEntry[] | null>(
-    null,
-  );
-  const [weightError, setWeightError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getWeightHistory(controller.signal)
-      .then(setWeightHistory)
-      .catch(() => {
-        if (!controller.signal.aborted) setWeightError(true);
-      });
-    return () => controller.abort();
-  }, [version]);
+  const weighIns = useQuery(STORED.weighIns);
+  const weightHistory = weighIns.data ?? null;
+  const weightError = weighIns.hasError;
 
   const dayTotals = sumNutrition(meals.map(mealTotals));
   const quickAddDialogRef = useRef<HTMLDialogElement>(null);

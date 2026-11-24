@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 import type { MealType } from '../../data/types/meal';
-import { useList } from '../../hooks/useList';
+import { STORED } from '../../hooks/stored';
+import { useListQuery } from '../../hooks/useQuery';
 import { toDateKey } from '../../utils/dateKey';
 import { failureMessage } from '../../utils/failureMessage';
-import { listFoodItems } from '../food/api';
 import { FlowFooter } from '../layout/FlowFooter';
 import { createMeal } from '../meal/api';
 import {
@@ -45,7 +45,7 @@ export function DailyMealReview({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [adapting, setAdapting] = useState<MealItemDraft | null>(null);
-  const foods = useList(listFoodItems);
+  const foods = useListQuery(STORED.foods);
 
   const removeItem = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));

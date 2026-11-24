@@ -1,20 +1,16 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
-import { listFoodItems } from '../components/food/api';
 import { useFlow } from '../components/layout/flowContext';
 import { FlowHeader } from '../components/layout/FlowHeader';
-import { listMeals } from '../components/meal/api';
 import { MealForm } from '../components/meal/MealForm';
 import { PageLoading } from '../components/ui/Card';
 import type { Meal } from '../data/types/meal';
-import { useList } from '../hooks/useList';
+import { STORED } from '../hooks/stored';
+import { useListQuery } from '../hooks/useQuery';
 import { useGoBack } from '../routing/navigation';
 import { PATHS } from '../routing/paths';
 import { mealPath } from '../routing/recipes';
-
-/** The library meals, the journal left out. */
-const listLibraryMeals = (signal: AbortSignal) => listMeals(false, signal);
 
 /** What the page is opened with: a new meal can start as a copy. */
 interface MealState {
@@ -35,8 +31,8 @@ function MealScreen() {
   const state = useLocation().state as MealState | null;
   const navigate = useNavigate();
   const flow = useFlow();
-  const meals = useList(listLibraryMeals);
-  const foods = useList(listFoodItems);
+  const meals = useListQuery(STORED.libraryMeals);
+  const foods = useListQuery(STORED.foods);
   const backToFood = useGoBack(PATHS.food);
   const close = () => flow.close(backToFood);
   const isNew = mealId === 'new';

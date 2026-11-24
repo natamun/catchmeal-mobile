@@ -1,5 +1,4 @@
 import { changing } from '../../data/changes';
-import { throwIfAborted } from '../../data/errors';
 import * as foodItems from '../../data/foodItems';
 import { createOffLookup } from '../../data/openFoodFacts';
 import type { FoodItemInput } from '../../data/types/food';
@@ -11,20 +10,13 @@ import { toDateKey } from '../../utils/dateKey';
  * The whole food library, sorted by name, archived foods included (the screens
  * hide them).
  */
-export async function listFoodItems(signal?: AbortSignal) {
-  const items = await foodItems.listFoodItems(await getDatabase());
-  throwIfAborted(signal);
-  return items;
+export async function listFoodItems() {
+  return foodItems.listFoodItems(await getDatabase());
 }
 
 /** How often each food was logged in the journal, counted on today. */
-export async function listFoodUsage(signal?: AbortSignal) {
-  const usage = await foodItems.listFoodUsage(
-    await getDatabase(),
-    toDateKey(new Date()),
-  );
-  throwIfAborted(signal);
-  return usage;
+export async function listFoodUsage() {
+  return foodItems.listFoodUsage(await getDatabase(), toDateKey(new Date()));
 }
 
 /** Adds a food to the library. */

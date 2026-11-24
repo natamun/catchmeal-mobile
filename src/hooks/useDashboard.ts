@@ -29,20 +29,23 @@ export function useDashboard(from: string, to: string) {
 
   useEffect(() => {
     if (isFresh) return;
-    const controller = new AbortController();
+    let cancelled = false;
 
-    getDashboard(from, to, controller.signal)
-      .then((data) =>
+    getDashboard(from, to)
+      .then((data) => {
+        if (cancelled) return;
         setLoaded((previous) => ({
           ...previous,
           [key]: { days: data, version },
-        })),
-      )
+        }));
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setFailedKey(key);
+        if (!cancelled) setFailedKey(key);
       });
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [from, to, key, isFresh, version, attempt]);
 
   const hasError = !isCached && failedKey === key;

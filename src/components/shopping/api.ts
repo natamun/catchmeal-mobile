@@ -1,14 +1,11 @@
 import { changing } from '../../data/changes';
-import { throwIfAborted } from '../../data/errors';
 import * as shopping from '../../data/shopping';
 import type { ShoppingFoodInput } from '../../data/types/shopping';
 import { getDatabase } from '../../db/appDatabase';
 
 /** Every line of the shopping list, in the order they were added. */
-export async function listShopping(signal?: AbortSignal) {
-  const list = await shopping.listShopping(await getDatabase());
-  throwIfAborted(signal);
-  return list;
+export async function listShopping() {
+  return shopping.listShopping(await getDatabase());
 }
 
 /** Adds foods to buy; a food already there for the same recipe adds up. */

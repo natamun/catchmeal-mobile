@@ -1,36 +1,20 @@
-import { useEffect, useState } from 'react';
-
 import { listWorkoutsBetween } from '../components/fitness/api';
 import type { Workout } from '../data/types/fitness';
-import { useDataVersion } from './useDataVersion';
+import { useQuery } from './useQuery';
 
-interface Training {
-  workouts: Workout[];
-  isLoading: boolean;
-}
+const NONE: Workout[] = [];
 
 /**
  * The training sessions between two days (YYYY-MM-DD), read again after any
- * change.
+ * change; none when they cannot be read.
  */
 export function useTraining(from: string, to: string) {
-  const version = useDataVersion();
-  const [training, setTraining] = useState<Training>({
-    workouts: [],
-    isLoading: true,
+  const query = useQuery({
+    key: `workouts:${from}:${to}`,
+    read: () => listWorkoutsBetween(from, to),
   });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    listWorkoutsBetween(from, to, controller.signal)
-      .then((workouts) => setTraining({ workouts, isLoading: false }))
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setTraining({ workouts: [], isLoading: false });
-        }
-      });
-    return () => controller.abort();
-  }, [from, to, version]);
-
-  return training;
+  return {
+    workouts: query.hasError ? NONE : (query.data ?? NONE),
+    isLoading: query.isLoading,
+  };
 }

@@ -1,29 +1,48 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type { FoodUsage } from '../../data/foodItems';
 import type { FoodItem } from '../../data/types/food';
 import type { Meal } from '../../data/types/meal';
 import type { Batch, Recipe } from '../../data/types/recipe';
-import { useList } from '../../hooks/useList';
+import { readShared } from '../../hooks/sharedReads';
+import { STORED } from '../../hooks/stored';
+import { useListQuery, useQuery } from '../../hooks/useQuery';
 import { useToggleSet } from '../../hooks/useToggleSet';
-import { listFoodItems, listFoodUsage } from '../food/api';
 import { FoodItemList } from '../food/FoodItemList';
 import { FlowHeader } from '../layout/FlowHeader';
-import { listMeals } from '../meal/api';
 import {
   buildDrafts,
   newLeftoverDraft,
   type MealItemDraft,
 } from '../meal/draft';
 import { MealList } from '../meal/MealList';
-import { listLeftovers, listRecipes } from '../recipe/api';
 import { RecipeList } from '../recipe/RecipeList';
 import { PillTabs } from '../ui/PillTabs';
 import { SelectToggle } from '../ui/SelectToggle';
 import { LeftoverList } from './LeftoverList';
 import { SelectionBar } from './SelectionBar';
 
-const noLeftovers = () => Promise.resolve<Batch[]>([]);
+/** The library the picker offers, read with the other screens' lists. */
+const PICKER_LIBRARY = {
+  key: 'pickerLibrary',
+  read: () =>
+    Promise.all([
+      readShared(STORED.foods),
+      readShared(STORED.libraryMeals),
+      readShared(STORED.recipes),
+      readShared(STORED.foodUsage),
+    ]),
+};
+const NO_LIBRARY: [FoodItem[], Meal[], Recipe[], FoodUsage[]] = [
+  [],
+  [],
+  [],
+  [],
+];
+const NO_LEFTOVERS = {
+  key: 'noLeftovers',
+  read: () => Promise.resolve<Batch[]>([]),
+};
 
 type PickerTab = 'food' | 'meal' | 'recipe' | 'leftover';
 
@@ -58,50 +77,25 @@ export function LibraryPicker({
   prepare = (items) => items,
   renderReview,
 }: LibraryPickerProps) {
-  const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
-  const [foodUsage, setFoodUsage] = useState<FoodUsage[]>([]);
-  const [templates, setTemplates] = useState<Meal[]>([]);
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  // Read once when the picker opens: what is picked stays as it was shown.
+  const library = useQuery(PICKER_LIBRARY, { live: false });
+  const [foodItems, templates, recipes, foodUsage] = library.data ?? NO_LIBRARY;
+  const isLoading = library.isLoading;
+  const loadError = library.hasError
+    ? 'Impossible de charger la bibliothèque. Réessayez.'
+    : null;
   const [tab, setTab] = useState<PickerTab>('food');
   const [selectedFoodIds, toggleFood] = useToggleSet<number>();
   const [selectedMealIds, toggleMeal] = useToggleSet<number>();
   const [selectedRecipeIds, toggleRecipe] = useToggleSet<number>();
   const [selectedBatchIds, toggleBatch] = useToggleSet<number>();
-  const leftovers = useList(withLeftovers ? listLeftovers : noLeftovers);
+  const leftovers = useListQuery(
+    withLeftovers ? STORED.leftovers : NO_LEFTOVERS,
+  );
   const [review, setReview] = useState<{
     key: number;
     items: MealItemDraft[];
   } | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([
-      listFoodItems(controller.signal),
-      listMeals(false, controller.signal),
-      listRecipes(controller.signal),
-      listFoodUsage(controller.signal),
-    ])
-      .then(([foods, meals, library, usage]) => {
-        setFoodItems(foods);
-        setFoodUsage(usage);
-        setTemplates(meals);
-        setRecipes(library);
-      })
-      .catch(() => {
-        if (controller.signal.aborted) {
-          return;
-        }
-        setLoadError('Impossible de charger la bibliothèque. Réessayez.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
-    return () => controller.abort();
-  }, []);
 
   // A leftover eaten meanwhile is no longer picked.
   const pickedLeftovers = leftovers.items.filter((batch) =>

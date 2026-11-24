@@ -1,26 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { listFoodItems, listFoodUsage } from '../components/food/api';
 import { FoodItemForm } from '../components/food/FoodItemForm';
 import { FoodItemList } from '../components/food/FoodItemList';
 import { FoodSheet } from '../components/food/FoodSheet';
-import { listMeals } from '../components/meal/api';
 import { MealList } from '../components/meal/MealList';
-import { listRecipes } from '../components/recipe/api';
 import { RecipeList } from '../components/recipe/RecipeList';
 import { ShoppingTab } from '../components/shopping/ShoppingTab';
 import { AddCircleButton } from '../components/ui/AddCircleButton';
 import { PillTabs } from '../components/ui/PillTabs';
 import type { FoodItem } from '../data/types/food';
-import { useList } from '../hooks/useList';
+import { STORED } from '../hooks/stored';
+import { useListQuery } from '../hooks/useQuery';
 import { prepareBarcodeScanner } from '../native/barcodeScanner';
 import { mealPath, recipePath } from '../routing/recipes';
 
 type Tab = 'food' | 'meal' | 'recipe' | 'shopping';
-
-/** The library meals, the journal left out. */
-const listLibraryMeals = (signal: AbortSignal) => listMeals(false, signal);
 
 const TAB_OPTIONS: { value: Tab; label: string }[] = [
   { value: 'food', label: 'Aliments' },
@@ -36,10 +31,10 @@ const TAB_OPTIONS: { value: Tab; label: string }[] = [
  */
 export default function FoodPage() {
   const [activeTab, setActiveTab] = useState<Tab>('food');
-  const foods = useList(listFoodItems);
-  const foodUsage = useList(listFoodUsage);
-  const meals = useList(listLibraryMeals);
-  const recipes = useList(listRecipes);
+  const foods = useListQuery(STORED.foods);
+  const foodUsage = useListQuery(STORED.foodUsage);
+  const meals = useListQuery(STORED.libraryMeals);
+  const recipes = useListQuery(STORED.recipes);
   const navigate = useNavigate();
   const [editingItem, setEditingItem] = useState<FoodItem | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);

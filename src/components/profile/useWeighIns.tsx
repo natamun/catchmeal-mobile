@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { WeightEntry } from '../../data/types/profile';
-import { useDataVersion } from '../../hooks/useDataVersion';
+import { STORED } from '../../hooks/stored';
+import { useQuery } from '../../hooks/useQuery';
 import { BaseDialog } from '../ui/BaseDialog';
-import { getWeightHistory } from './api';
 import { WeighInList } from './WeighInList';
 import { WeightDialog } from './WeightDialog';
 
@@ -12,10 +12,19 @@ import { WeightDialog } from './WeightDialog';
  * add or correct one and to see them all. Render `dialogs` once.
  */
 export function useWeighIns() {
-  const [history, setHistory] = useState<WeightEntry[] | null>(null);
-  const [hasError, setHasError] = useState(false);
-  const version = useDataVersion();
-  const [attempt, setAttempt] = useState(0);
+  const weighIns = useQuery(STORED.weighIns);
+  // A weigh-in just saved or deleted shows at once, over the list read
+  // before; the list read again after the change replaces it.
+  const [patch, setPatch] = useState<{
+    over: WeightEntry[] | undefined;
+    list: WeightEntry[];
+  } | null>(null);
+  const hasError = weighIns.hasError;
+  const history = hasError
+    ? null
+    : patch && patch.over === weighIns.data
+      ? patch.list
+      : (weighIns.data ?? null);
   const [dialog, setDialog] = useState<{
     entry: WeightEntry | null;
     openCount: number;
@@ -23,44 +32,26 @@ export function useWeighIns() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const historyRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getWeightHistory(controller.signal)
-      .then((entries) => {
-        setHistory(entries);
-        setHasError(false);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setHistory(null);
-          setHasError(true);
-        }
-      });
-    return () => controller.abort();
-  }, [attempt, version]);
-
-  const retry = () => {
-    setHasError(false);
-    setAttempt((count) => count + 1);
-  };
-
   const openDialog = (entry: WeightEntry | null) => {
     setDialog(({ openCount }) => ({ entry, openCount: openCount + 1 }));
     dialogRef.current?.showModal();
   };
 
   const handleSaved = (saved: WeightEntry) => {
-    setHistory((current) =>
-      [saved, ...(current ?? []).filter((entry) => entry.id !== saved.id)].sort(
-        (a, b) => b.loggedAt.localeCompare(a.loggedAt),
-      ),
-    );
+    setPatch({
+      over: weighIns.data,
+      list: [
+        saved,
+        ...(history ?? []).filter((entry) => entry.id !== saved.id),
+      ].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)),
+    });
   };
 
   const handleDeleted = (entryId: number) => {
-    setHistory((current) =>
-      (current ?? []).filter((entry) => entry.id !== entryId),
-    );
+    setPatch({
+      over: weighIns.data,
+      list: (history ?? []).filter((entry) => entry.id !== entryId),
+    });
   };
 
   const dialogs = (
@@ -82,7 +73,7 @@ export function useWeighIns() {
     history,
     hasError,
     isLoading: history === null && !hasError,
-    retry,
+    retry: weighIns.retry,
     openDialog,
     openHistory: () => historyRef.current?.showModal(),
     dialogs,
