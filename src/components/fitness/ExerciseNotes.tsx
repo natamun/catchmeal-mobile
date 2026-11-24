@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
+import { EXERCISE_LIMITS } from '../../data/exercises';
 import { failureMessage } from '../../utils/failureMessage';
 import { SheetSection } from '../ui/SheetSection';
 import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/toastContext';
 import { setExerciseNotes } from './api';
-
-const MAX_LENGTH = 1000;
 
 /** How long typing pauses before the note is saved. */
 const SAVE_DELAY_MS = 800;
@@ -47,7 +46,7 @@ export function ExerciseNotes({ exerciseId, notes }: Props) {
       <Textarea
         id={id}
         rows={1}
-        maxLength={MAX_LENGTH}
+        maxLength={EXERCISE_LIMITS.notes}
         placeholder="Ajouter une note"
         value={text}
         onChange={(e) => {

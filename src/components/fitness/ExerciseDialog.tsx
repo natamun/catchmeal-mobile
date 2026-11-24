@@ -1,5 +1,6 @@
 import { useId, useState, type RefObject } from 'react';
 
+import { EXERCISE_LIMITS } from '../../data/exercises';
 import type { Exercise, ExerciseKind } from '../../data/types/fitness';
 import { failureMessage } from '../../utils/failureMessage';
 import { BaseDialog } from '../ui/BaseDialog';
@@ -9,8 +10,6 @@ import { Input } from '../ui/Input';
 import { PillTabs } from '../ui/PillTabs';
 import { useToast } from '../ui/toastContext';
 import { createExercise, deleteExercise, updateExercise } from './api';
-
-const NAME_MAX = 80;
 
 const KIND_OPTIONS: { value: ExerciseKind; label: string }[] = [
   { value: 'STRENGTH', label: 'Musculation' },
@@ -77,7 +76,7 @@ function ExerciseForm({ exercise, onSaved }: FormProps) {
           id={`${formId}-name`}
           type="text"
           placeholder="Ex : Presse à cuisses"
-          maxLength={NAME_MAX}
+          maxLength={EXERCISE_LIMITS.name}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />

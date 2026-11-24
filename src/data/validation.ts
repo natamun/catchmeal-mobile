@@ -1,7 +1,5 @@
+import { MAX_DECIMALS } from '../utils/decimals';
 import { DataError } from './errors';
-
-/** Decimals allowed on every stored number, as in the forms. */
-const MAX_DECIMALS = 2;
 
 interface NumberRule {
   /** Lowest value allowed, or above it when `exclusive` is set. */

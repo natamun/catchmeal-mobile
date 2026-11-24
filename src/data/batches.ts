@@ -4,6 +4,7 @@ import { groupBy } from './groupBy';
 import {
   checkIngredients,
   loggableRecipes,
+  RECIPE_LIMITS,
   totalsOf,
   type Ingredient,
   type ScaledFood,
@@ -134,7 +135,7 @@ export async function createBatch(
     servings = checkNumber(cook.servings, 'nombre de portions', {
       min: 0,
       exclusive: true,
-      max: 50,
+      max: RECIPE_LIMITS.servings,
       integer: true,
     });
     ingredients = await checkIngredients(tx, cook.ingredients, recipeId);

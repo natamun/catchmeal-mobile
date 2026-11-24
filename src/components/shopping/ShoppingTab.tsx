@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { CheckCheck, Plus, Share2, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
+import { SHOPPING_LABEL_MAX } from '../../data/shopping';
 import type { FoodItem } from '../../data/types/food';
 import { useList } from '../../hooks/useList';
 import { shareText } from '../../native/shareText';
@@ -123,7 +124,7 @@ export function ShoppingTab({ foodItems }: ShoppingTabProps) {
           <Input
             type="text"
             placeholder="Ajouter un article..."
-            maxLength={120}
+            maxLength={SHOPPING_LABEL_MAX}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             enterKeyHint="done"

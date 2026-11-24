@@ -1,6 +1,8 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Copy } from 'lucide-react';
 
+import { BARCODE_PATTERN } from '../../data/barcode';
+import { FOOD_LIMITS } from '../../data/foodItems';
 import {
   UNIT_LABELS,
   type FoodItem,
@@ -15,7 +17,7 @@ import {
 } from '../../utils/decimals';
 import { failureMessage } from '../../utils/failureMessage';
 import { copyName } from '../../utils/format';
-import { MAX_LENGTH, maxLengthMessage } from '../../utils/validation';
+import { maxLengthMessage } from '../../utils/validation';
 import { NUTRITION_FIELDS } from '../meal/quickMealAdd';
 import { BaseDialog } from '../ui/BaseDialog';
 import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
@@ -57,10 +59,6 @@ const EMPTY_FORM: FoodItemFormState = {
   portionQuantity: '',
 };
 
-/** The limits the database keeps for a portion. */
-const MAX_PORTION = 5000;
-const MAX_PORTION_NAME = 30;
-
 const UNIT_OPTIONS = [
   { value: 'GRAM', label: 'g' },
   { value: 'MILLILITER', label: 'ml' },
@@ -93,7 +91,7 @@ function copyToForm(item: FoodItem): FoodItemFormState {
   return {
     ...itemToForm(item),
     barcode: '',
-    name: copyName(item.name, MAX_LENGTH.foodName),
+    name: copyName(item.name, FOOD_LIMITS.name),
   };
 }
 
@@ -156,19 +154,19 @@ function validateForm(
   const errors: Partial<Record<keyof FoodItemFormState, string>> = {};
 
   const barcode = form.barcode.trim();
-  if (barcode !== '' && !/^\d{8,14}$/.test(barcode)) {
+  if (barcode !== '' && !BARCODE_PATTERN.test(barcode)) {
     errors.barcode = '8 à 14 chiffres';
   }
 
   const name = form.name.trim();
   if (name === '') {
     errors.name = 'Nom requis';
-  } else if (name.length > MAX_LENGTH.foodName) {
-    errors.name = maxLengthMessage(MAX_LENGTH.foodName);
+  } else if (name.length > FOOD_LIMITS.name) {
+    errors.name = maxLengthMessage(FOOD_LIMITS.name);
   }
 
-  if (form.brand.trim().length > MAX_LENGTH.brand) {
-    errors.brand = maxLengthMessage(MAX_LENGTH.brand);
+  if (form.brand.trim().length > FOOD_LIMITS.brand) {
+    errors.brand = maxLengthMessage(FOOD_LIMITS.brand);
   }
 
   const quantity = parseDecimal(form.baseQuantity);
@@ -194,13 +192,13 @@ function validateForm(
         errors.portionQuantity = 'Poids requis';
     } else if (portion === null || Number.isNaN(portion) || portion <= 0) {
       errors.portionQuantity = 'Supérieur à 0';
-    } else if (portion > MAX_PORTION) {
-      errors.portionQuantity = `${MAX_PORTION} au plus`;
+    } else if (portion > FOOD_LIMITS.portion) {
+      errors.portionQuantity = `${FOOD_LIMITS.portion} au plus`;
     } else if (hasTooManyDecimals(form.portionQuantity)) {
       errors.portionQuantity = TOO_MANY_DECIMALS;
     }
-    if (form.portionName.trim().length > MAX_PORTION_NAME) {
-      errors.portionName = maxLengthMessage(MAX_PORTION_NAME);
+    if (form.portionName.trim().length > FOOD_LIMITS.portionName) {
+      errors.portionName = maxLengthMessage(FOOD_LIMITS.portionName);
     }
   }
 
@@ -449,7 +447,7 @@ export function FoodItemForm({
                 id="food-name"
                 type="text"
                 placeholder="Ex : Riz blanc"
-                maxLength={MAX_LENGTH.foodName}
+                maxLength={FOOD_LIMITS.name}
                 value={form.name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 onFocus={() => handleFocus('name')}
@@ -467,7 +465,7 @@ export function FoodItemForm({
                 id="food-brand"
                 type="text"
                 placeholder="Ex : Knorr"
-                maxLength={MAX_LENGTH.brand}
+                maxLength={FOOD_LIMITS.brand}
                 value={form.brand}
                 onChange={(e) => handleChange('brand', e.target.value)}
                 onFocus={() => handleFocus('brand')}
@@ -544,7 +542,7 @@ export function FoodItemForm({
                   id="food-portion-name"
                   type="text"
                   placeholder="Ex : biscuit"
-                  maxLength={MAX_PORTION_NAME}
+                  maxLength={FOOD_LIMITS.portionName}
                   value={form.portionName}
                   onChange={(e) => handleChange('portionName', e.target.value)}
                   onFocus={() => handleFocus('portionName')}

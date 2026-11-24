@@ -1,4 +1,5 @@
 import type { Executor } from '../db/database';
+import { BARCODE_PATTERN } from './barcode';
 import { DataError } from './errors';
 import type { FoodItem, FoodItemInput, QuantityUnit } from './types/food';
 import {
@@ -12,7 +13,13 @@ import {
 
 const QUANTITY_UNITS: readonly QuantityUnit[] = ['GRAM', 'MILLILITER', 'PIECE'];
 
-const BARCODE = /^\d{8,14}$/;
+/** The longest texts and the heaviest portion a food can have. */
+export const FOOD_LIMITS = {
+  name: 120,
+  brand: 80,
+  portion: 5000,
+  portionName: 30,
+} as const;
 
 const GONE = "Cet aliment n'existe plus.";
 
@@ -61,7 +68,7 @@ function toFoodItem(row: FoodItemRow): FoodItem {
  */
 function validateFoodItem(input: FoodItemInput): FoodItemInput {
   const barcode = checkOptionalText(input.barcode, 'code-barres', 14);
-  if (barcode !== null && !BARCODE.test(barcode)) {
+  if (barcode !== null && !BARCODE_PATTERN.test(barcode)) {
     throw new DataError('Valeur invalide : code-barres.');
   }
   const amount = { min: 0 };
@@ -69,15 +76,15 @@ function validateFoodItem(input: FoodItemInput): FoodItemInput {
   const portionQuantity = checkOptionalNumber(
     input.portionQuantity,
     'poids de la portion',
-    { min: 0, exclusive: true, max: 5000 },
+    { min: 0, exclusive: true, max: FOOD_LIMITS.portion },
   );
   if (portionQuantity !== null && baseUnit === 'PIECE') {
     throw new DataError('Un aliment à la pièce ne prend pas de portion.');
   }
 
   return {
-    name: checkText(input.name, 'nom', 120),
-    brand: checkOptionalText(input.brand, 'marque', 80),
+    name: checkText(input.name, 'nom', FOOD_LIMITS.name),
+    brand: checkOptionalText(input.brand, 'marque', FOOD_LIMITS.brand),
     barcode,
     baseQuantity: checkNumber(input.baseQuantity, 'quantité de base', {
       min: 0,
@@ -92,7 +99,11 @@ function validateFoodItem(input: FoodItemInput): FoodItemInput {
     portionName:
       portionQuantity === null
         ? null
-        : checkOptionalText(input.portionName, 'nom de la portion', 30),
+        : checkOptionalText(
+            input.portionName,
+            'nom de la portion',
+            FOOD_LIMITS.portionName,
+          ),
   };
 }
 

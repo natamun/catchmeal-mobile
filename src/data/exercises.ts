@@ -11,6 +11,9 @@ const EXERCISE_KINDS: readonly ExerciseKind[] = [
 
 const GONE = "Cet exercice n'existe plus.";
 
+/** The longest name and note an exercise can have. */
+export const EXERCISE_LIMITS = { name: 80, notes: 1000 } as const;
+
 interface ExerciseRow {
   id: number;
   name: string;
@@ -37,7 +40,7 @@ const byName = (a: { name: string }, b: { name: string }) =>
 /** Checks an exercise before saving it; the name comes back trimmed. */
 function validateExercise(input: ExerciseInput): ExerciseInput {
   return {
-    name: checkText(input.name, 'nom', 80),
+    name: checkText(input.name, 'nom', EXERCISE_LIMITS.name),
     kind: checkChoice(input.kind, 'type', EXERCISE_KINDS),
   };
 }
@@ -126,7 +129,7 @@ export async function setExerciseNotes(
   id: number,
   notes: string,
 ) {
-  const text = checkOptionalText(notes, 'note', 1000);
+  const text = checkOptionalText(notes, 'note', EXERCISE_LIMITS.notes);
   const { changes } = await db.run(
     'UPDATE exercise SET notes = ? WHERE id = ? AND archived = 0',
     [text, id],

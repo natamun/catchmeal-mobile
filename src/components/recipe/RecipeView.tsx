@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 
+import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
 import type { Recipe } from '../../data/types/recipe';
 import { STEP_BUTTON_CLASS } from '../ui/buttonStyle';
@@ -7,7 +8,6 @@ import { Card } from '../ui/Card';
 import { KcalPill, MacroBadges } from '../ui/MacroSummary';
 import {
   amountText,
-  MAX_SERVINGS,
   perServing,
   scaledQuantity,
   servingsLabel,
@@ -42,7 +42,7 @@ export function ServingsStepper({
       </span>
       <button
         type="button"
-        disabled={value >= MAX_SERVINGS}
+        disabled={value >= RECIPE_LIMITS.servings}
         onClick={() => onChange(value + 1)}
         className={STEP_BUTTON_CLASS}
       >

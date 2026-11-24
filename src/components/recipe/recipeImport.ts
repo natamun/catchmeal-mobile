@@ -1,3 +1,4 @@
+import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
 import {
   RECIPE_CATEGORIES,
@@ -11,14 +12,9 @@ import {
   emptyRecipeForm,
   linesOf,
   newStep,
-  RECIPE_LIMITS,
   withSections,
   type RecipeForm,
 } from './recipeForm';
-import { MAX_SERVINGS } from './servings';
-
-/** The largest quantity of one ingredient the database keeps. */
-const MAX_QUANTITY = 10000;
 
 const UNIT_WORDS = { GRAM: 'g', MILLILITER: 'ml', PIECE: 'pièces' } as const;
 
@@ -103,10 +99,10 @@ export function buildExportText(form: RecipeForm, foodItems: FoodItem[]) {
     [
       '## Règles',
       '- Chaque ingrédient prend un aliment de ma liste ci-dessous : son numéro dans "foodId", son nom dans "name".',
-      `- "quantity" : la quantité pour toute la recette, dans l'unité de l'aliment (g, ml ou nombre de pièces), au plus ${MAX_QUANTITY}.`,
+      `- "quantity" : la quantité pour toute la recette, dans l'unité de l'aliment (g, ml ou nombre de pièces), au plus ${RECIPE_LIMITS.quantity}.`,
       '- Un ingrédient absent de ma liste : "foodId": null, avec son nom. Je l\'ajouterai moi-même.',
       `- "section" : la partie de la recette où va l'ingrédient, par exemple "Poulet" ou "Sauce" (${RECIPE_LIMITS.section} caractères au plus), ou null si la recette n'a pas de parties. Les ingrédients d'une même section se suivent.`,
-      `- "servings" : nombre entier de portions, de 1 à ${MAX_SERVINGS}.`,
+      `- "servings" : nombre entier de portions, de 1 à ${RECIPE_LIMITS.servings}.`,
       `- "category" : une valeur parmi ${categories}, ou null.`,
       '- "prepMinutes" : temps de préparation en minutes entières, ou null.',
       '- "cooking" et "notes" : texte libre, ou null.',
@@ -196,7 +192,7 @@ export function parseRecipeImport(
     typeof servings === 'number' &&
     Number.isInteger(servings) &&
     servings >= 1 &&
-    servings <= MAX_SERVINGS
+    servings <= RECIPE_LIMITS.servings
   ) {
     form.servings = servings;
   } else {
@@ -238,7 +234,7 @@ export function parseRecipeImport(
     if (
       typeof quantity !== 'number' ||
       !(quantity > 0) ||
-      quantity > MAX_QUANTITY
+      quantity > RECIPE_LIMITS.quantity
     ) {
       warnings.push(`Quantité invalide pour ${food.name}, ingrédient ignoré`);
       continue;
@@ -254,7 +250,10 @@ export function parseRecipeImport(
     [...sections].flatMap(([section, foods]) =>
       [...foods].map(([id, total]) => {
         const foodItem = active.get(id)!;
-        const quantity = roundDecimals(Math.min(total, MAX_QUANTITY), 2);
+        const quantity = roundDecimals(
+          Math.min(total, RECIPE_LIMITS.quantity),
+          2,
+        );
         const item: MealItemDraft = {
           id: crypto.randomUUID(),
           kind: 'food',

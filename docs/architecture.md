@@ -109,7 +109,7 @@ The launcher icon is an adaptive icon (`mipmap-anydpi-v26/ic_launcher*.xml`): a 
 
 - **Inverted imports**: some hooks of `src/hooks` import from `components/*` (their `api.ts`).
 - **`api.ts` bypassed**: `useGoals` (profile), `MeasureChart`, `aiContext`, `BarcodeField`, `BackupCard` and `HomePage` call `src/data` directly, so a write made there must notify the change bus by itself.
-- **Decimals handled in four places** (`data/validation.ts`, `utils/decimals.ts`, `meal/draft.ts`, `recipe/recipeForm.ts`) and two `validation` modules (`data/` and `utils/`).
+- **Decimals handled in four places** (`data/validation.ts`, `utils/decimals.ts`, `meal/draft.ts`, `recipe/recipeForm.ts`), all from the one `MAX_DECIMALS` of `utils/decimals.ts`. The forms take their other limits from `src/data` (`FOOD_LIMITS`, `RECIPE_LIMITS`, `SET_LIMITS`, the name lengths), where the same numbers refuse a bad save.
 - **Hooks split** between `src/hooks` and feature folders (`recipe/useRecipeEditor.ts`, `analytics/useChartTooltip.ts`).
 - **Large files**: `analytics/aiContext.ts` (812 lines), `food/FoodItemForm.tsx` (626).
 - **Possibly dead columns**: check whether `profile.lean_loss_alert` and `goal_type` are still read.

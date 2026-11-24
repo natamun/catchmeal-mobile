@@ -6,6 +6,7 @@ import type {
   WorkoutItem,
   WorkoutItemInput,
 } from '../../data/types/fitness';
+import { SET_LIMITS } from '../../data/workouts';
 import { hasTooManyDecimals, parseDecimal } from '../../utils/decimals';
 
 /** A set as typed: the fields are text until the session is saved. */
@@ -121,8 +122,6 @@ function readNumber(text: string, label: string, range: Range) {
   return value;
 }
 
-const MINUTES: Range = { min: 0, max: 600, exclusive: true };
-
 function itemInput(item: ItemDraft): WorkoutItemInput {
   if (item.kind === 'STRENGTH') {
     if (item.sets.length === 0) {
@@ -133,15 +132,8 @@ function itemInput(item: ItemDraft): WorkoutItemInput {
       sets: item.sets.map((set, index) => {
         const label = `${item.name}, série ${index + 1}`;
         return {
-          reps: readNumber(set.reps, `${label}, répétitions`, {
-            min: 1,
-            max: 100,
-            integer: true,
-          }),
-          weightKg: readNumber(set.weight, `${label}, charge`, {
-            min: 0,
-            max: 500,
-          }),
+          reps: readNumber(set.reps, `${label}, répétitions`, SET_LIMITS.reps),
+          weightKg: readNumber(set.weight, `${label}, charge`, SET_LIMITS.load),
         };
       }),
     };
@@ -166,22 +158,23 @@ function cardioSetInput(
   set: CardioSetDraft,
   label: string,
 ): CardioSet {
-  const durationMinutes = readNumber(set.duration, `${label}, durée`, MINUTES);
+  const durationMinutes = readNumber(
+    set.duration,
+    `${label}, durée`,
+    SET_LIMITS.minutes,
+  );
   if (item.kind === 'TREADMILL') {
     return {
       durationMinutes,
-      speedKmh: readNumber(set.speed, `${label}, vitesse`, {
-        min: 0,
-        max: 25,
-        exclusive: true,
-      }),
+      speedKmh: readNumber(set.speed, `${label}, vitesse`, SET_LIMITS.speed),
       inclinePercent:
         set.incline.trim() === ''
           ? 0
-          : readNumber(set.incline, `${label}, inclinaison`, {
-              min: 0,
-              max: 30,
-            }),
+          : readNumber(
+              set.incline,
+              `${label}, inclinaison`,
+              SET_LIMITS.incline,
+            ),
       resistance: null,
     };
   }
@@ -192,10 +185,11 @@ function cardioSetInput(
     resistance:
       set.resistance.trim() === ''
         ? null
-        : readNumber(set.resistance, `${label}, résistance`, {
-            min: 0,
-            max: 100,
-          }),
+        : readNumber(
+            set.resistance,
+            `${label}, résistance`,
+            SET_LIMITS.resistance,
+          ),
   };
 }
 

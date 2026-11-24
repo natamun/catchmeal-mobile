@@ -1,4 +1,5 @@
-const BARCODE_PATTERN = /^\d{8,14}$/;
+/** What a stored barcode looks like: 8 to 14 digits. */
+export const BARCODE_PATTERN = /^\d{8,14}$/;
 
 /**
  * 8 to 14 digits and a correct check digit (the last digit, computed from the

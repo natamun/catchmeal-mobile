@@ -26,6 +26,9 @@ import {
 } from './validation';
 
 const GONE = "Ce repas n'existe plus.";
+
+/** The longest name a meal can have. */
+export const MEAL_NAME_MAX = 120;
 const MISSING_FOOD = "Un des aliments n'existe plus.";
 const MISSING_RECIPE = "Une des recettes n'existe plus.";
 const MISSING_BATCH = "Des portions préparées n'existent plus.";
@@ -384,7 +387,7 @@ export async function listMeals(db: Executor, filter: MealFilter = {}) {
  * day), all its lines at once.
  */
 export async function createMeal(db: Database, input: MealInput) {
-  const name = checkOptionalText(input.name, 'nom du repas', 120);
+  const name = checkOptionalText(input.name, 'nom du repas', MEAL_NAME_MAX);
   const typeMeal =
     input.typeMeal === undefined || input.typeMeal === null
       ? null
@@ -422,7 +425,7 @@ export async function updateMeal(
   const name =
     input.name === undefined
       ? undefined
-      : checkOptionalText(input.name, 'nom du repas', 120);
+      : checkOptionalText(input.name, 'nom du repas', MEAL_NAME_MAX);
   const typeMeal =
     input.typeMeal === undefined || input.typeMeal === null
       ? input.typeMeal

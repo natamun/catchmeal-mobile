@@ -7,6 +7,9 @@ const GONE = "Un des articles n'existe plus.";
 const MAX_LINES = 200;
 const AN_ID = { min: 0, exclusive: true, integer: true };
 
+/** The longest text a line of the list can have. */
+export const SHOPPING_LABEL_MAX = 120;
+
 interface ShoppingRow {
   id: number;
   food_item_id: number | null;
@@ -86,7 +89,7 @@ export async function addFoodsToShopping(
 /** Adds a free text to buy, such as "Sacs poubelle". */
 export async function addLabelToShopping(db: Executor, label: string) {
   await db.run('INSERT INTO shopping_item (label) VALUES (?)', [
-    checkText(label, 'article', 120),
+    checkText(label, 'article', SHOPPING_LABEL_MAX),
   ]);
   return listShopping(db);
 }

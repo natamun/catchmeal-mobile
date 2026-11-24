@@ -8,9 +8,6 @@ import { roundDecimals } from '../../utils/decimals';
 import { formatMinutes } from '../../utils/format';
 import { portionLabel, wholePortions } from '../food/portion';
 
-/** The most servings a recipe can be made for. */
-export const MAX_SERVINGS = 50;
-
 /** "1 portion", "1,5 portions", "4 portions". */
 export const servingsLabel = (count: number) =>
   portionLabel({ portionName: null }, count);

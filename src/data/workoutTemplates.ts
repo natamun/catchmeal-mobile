@@ -12,6 +12,9 @@ import { checkNumber, checkText } from './validation';
 const GONE = "Cette séance favorite n'existe plus.";
 const MAX_ITEMS = 50;
 
+/** The longest name a favorite session can have. */
+export const TEMPLATE_NAME_MAX = 80;
+
 interface TemplateRow {
   id: number;
   name: string;
@@ -125,7 +128,7 @@ export async function createTemplate(
   db: Database,
   input: WorkoutTemplateInput,
 ) {
-  const name = checkText(input.name, 'nom', 80);
+  const name = checkText(input.name, 'nom', TEMPLATE_NAME_MAX);
   return db.transaction(async (tx) => {
     const items = await checkItems(tx, input.items);
     const { lastId } = await tx.run(
@@ -143,7 +146,7 @@ export async function updateTemplate(
   id: number,
   input: WorkoutTemplateInput,
 ) {
-  const name = checkText(input.name, 'nom', 80);
+  const name = checkText(input.name, 'nom', TEMPLATE_NAME_MAX);
   return db.transaction(async (tx) => {
     const { changes } = await tx.run(
       'UPDATE workout_template SET name = ? WHERE id = ?',

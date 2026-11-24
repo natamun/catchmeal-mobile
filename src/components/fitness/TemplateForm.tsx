@@ -7,9 +7,9 @@ import type {
   WorkoutItem,
   WorkoutTemplate,
 } from '../../data/types/fitness';
+import { TEMPLATE_NAME_MAX } from '../../data/workoutTemplates';
 import { failureMessage } from '../../utils/failureMessage';
 import { copyName } from '../../utils/format';
-import { MAX_LENGTH } from '../../utils/validation';
 import { FlowFooter } from '../layout/FlowFooter';
 import { FlowHeader } from '../layout/FlowHeader';
 import { ActionMenu } from '../ui/ActionMenu';
@@ -102,8 +102,7 @@ export function TemplateForm({
   const showToast = useToast();
   const source = template ?? copyOf ?? null;
   const [name, setName] = useState(
-    template?.name ??
-      (copyOf ? copyName(copyOf.name, MAX_LENGTH.templateName) : ''),
+    template?.name ?? (copyOf ? copyName(copyOf.name, TEMPLATE_NAME_MAX) : ''),
   );
   const [items, setItems] = useState<TemplateItemDraft[]>(() =>
     source ? templateDrafts(source) : [],
@@ -192,7 +191,7 @@ export function TemplateForm({
             id="template-name"
             type="text"
             placeholder="Ex : Full body"
-            maxLength={MAX_LENGTH.templateName}
+            maxLength={TEMPLATE_NAME_MAX}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />

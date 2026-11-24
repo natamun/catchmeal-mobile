@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Copy, Zap } from 'lucide-react';
 
+import { MEAL_NAME_MAX } from '../../data/meals';
 import type { FoodItem } from '../../data/types/food';
 import type { Meal } from '../../data/types/meal';
 import { useFormValidation } from '../../hooks/useFormValidation';
@@ -8,7 +9,7 @@ import { useTimeout } from '../../hooks/useTimeout';
 import { parseDecimal } from '../../utils/decimals';
 import { failureMessage } from '../../utils/failureMessage';
 import { copyName } from '../../utils/format';
-import { MAX_LENGTH, maxLengthMessage } from '../../utils/validation';
+import { maxLengthMessage } from '../../utils/validation';
 import { matchesFood } from '../food/search';
 import { FlowFooter } from '../layout/FlowFooter';
 import { FlowHeader } from '../layout/FlowHeader';
@@ -70,8 +71,7 @@ export function MealForm({
 }: MealFormProps) {
   const source = meal ?? copyOf ?? null;
   const [name, setName] = useState(
-    meal?.name ??
-      (copyOf ? copyName(copyOf.name ?? '', MAX_LENGTH.mealName) : ''),
+    meal?.name ?? (copyOf ? copyName(copyOf.name ?? '', MEAL_NAME_MAX) : ''),
   );
   const [nameTouched, setNameTouched] = useState(false);
   const [nameFocused, setNameFocused] = useState(false);
@@ -94,8 +94,8 @@ export function MealForm({
   const nameError =
     trimmedName === ''
       ? 'Nom requis'
-      : trimmedName.length > MAX_LENGTH.mealName
-        ? maxLengthMessage(MAX_LENGTH.mealName)
+      : trimmedName.length > MEAL_NAME_MAX
+        ? maxLengthMessage(MEAL_NAME_MAX)
         : undefined;
   const showNameError =
     nameTouched && (nameFocused || submitAttempted) ? nameError : undefined;
@@ -206,7 +206,7 @@ export function MealForm({
             id="meal-name"
             type="text"
             placeholder="Ex : Poulet riz"
-            maxLength={MAX_LENGTH.mealName}
+            maxLength={MEAL_NAME_MAX}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onFocus={() => setNameFocused(true)}

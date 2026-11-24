@@ -1,3 +1,4 @@
+import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
 import type {
   Recipe,
@@ -10,18 +11,6 @@ import { maxLengthMessage } from '../../utils/validation';
 import { wholePortions } from '../food/portion';
 import { draftTotals, type MealItemDraft } from '../meal/draft';
 import { perServing } from './servings';
-
-/** The limits the database keeps for a recipe. */
-export const RECIPE_LIMITS = {
-  name: 120,
-  prepMinutes: 1440,
-  cooking: 500,
-  notes: 2000,
-  step: 500,
-  steps: 30,
-  ingredients: 50,
-  section: 60,
-} as const;
 
 /** A step being written; `id` is only a local key for React lists. */
 export interface StepDraft {

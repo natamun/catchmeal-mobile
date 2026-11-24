@@ -18,9 +18,21 @@ import {
 } from './validation';
 
 const GONE = "Cette recette n'existe plus.";
-const MAX_INGREDIENTS = 50;
-const MAX_STEPS = 30;
-const MAX_SECTION = 60;
+
+/** The limits the database keeps for a recipe; the recipe form checks them too. */
+export const RECIPE_LIMITS = {
+  name: 120,
+  servings: 50,
+  prepMinutes: 1440,
+  cooking: 500,
+  notes: 2000,
+  step: 500,
+  steps: 30,
+  ingredients: 50,
+  section: 60,
+  /** Of one ingredient, in the food's unit. */
+  quantity: 10000,
+} as const;
 
 interface RecipeRow {
   id: number;
@@ -70,15 +82,15 @@ function validateRecipe(input: RecipeInput) {
   if (!Array.isArray(input.steps)) {
     throw new DataError('Valeur invalide : préparation.');
   }
-  if (input.steps.length > MAX_STEPS) {
-    throw new DataError(`${MAX_STEPS} étapes maximum par recette.`);
+  if (input.steps.length > RECIPE_LIMITS.steps) {
+    throw new DataError(`${RECIPE_LIMITS.steps} étapes maximum par recette.`);
   }
   return {
-    name: checkText(input.name, 'nom', 120),
+    name: checkText(input.name, 'nom', RECIPE_LIMITS.name),
     servings: checkNumber(input.servings, 'nombre de portions', {
       min: 0,
       exclusive: true,
-      max: 50,
+      max: RECIPE_LIMITS.servings,
       integer: true,
     }),
     category:
@@ -88,11 +100,18 @@ function validateRecipe(input: RecipeInput) {
     prepMinutes: checkOptionalNumber(
       input.prepMinutes,
       'temps de préparation',
-      { min: 0, exclusive: true, max: 1440, integer: true },
+      {
+        min: 0,
+        exclusive: true,
+        max: RECIPE_LIMITS.prepMinutes,
+        integer: true,
+      },
     ),
-    cooking: checkOptionalText(input.cooking, 'cuisson', 500),
-    notes: checkOptionalText(input.notes, 'notes', 2000),
-    steps: input.steps.map((step) => checkText(step, 'étape', 500)),
+    cooking: checkOptionalText(input.cooking, 'cuisson', RECIPE_LIMITS.cooking),
+    notes: checkOptionalText(input.notes, 'notes', RECIPE_LIMITS.notes),
+    steps: input.steps.map((step) =>
+      checkText(step, 'étape', RECIPE_LIMITS.step),
+    ),
   };
 }
 
@@ -108,8 +127,10 @@ export async function checkIngredients(
   if (!Array.isArray(ingredients) || ingredients.length === 0) {
     throw new DataError('La recette doit contenir au moins un ingrédient.');
   }
-  if (ingredients.length > MAX_INGREDIENTS) {
-    throw new DataError(`${MAX_INGREDIENTS} ingrédients maximum par recette.`);
+  if (ingredients.length > RECIPE_LIMITS.ingredients) {
+    throw new DataError(
+      `${RECIPE_LIMITS.ingredients} ingrédients maximum par recette.`,
+    );
   }
   const lines = (ingredients as Ingredient[]).map((item) => ({
     foodItemId: checkNumber(item.foodItemId, 'aliment', {
@@ -120,9 +141,9 @@ export async function checkIngredients(
     quantity: checkNumber(item.quantity, 'quantité', {
       min: 0,
       exclusive: true,
-      max: 10000,
+      max: RECIPE_LIMITS.quantity,
     }),
-    section: checkOptionalText(item.section, 'section', MAX_SECTION),
+    section: checkOptionalText(item.section, 'section', RECIPE_LIMITS.section),
   }));
 
   const ids = [...new Set(lines.map(({ foodItemId }) => foodItemId))];

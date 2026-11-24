@@ -16,12 +16,16 @@ const MISSING_EXERCISE = "Un des exercices n'existe plus.";
 /** Limits of what a day can hold, far beyond a real session. */
 const MAX_ITEMS = 50;
 const MAX_SETS = 20;
-const MINUTES = { min: 0, exclusive: true, max: 600 };
-const SPEED = { min: 0, exclusive: true, max: 25 };
-const INCLINE = { min: 0, max: 30 };
-const RESISTANCE = { min: 0, max: 100 };
-const REPS = { min: 1, max: 100, integer: true };
-const LOAD = { min: 0, max: 500 };
+
+/** The values a set can hold; the session form checks the same. */
+export const SET_LIMITS = {
+  minutes: { min: 0, exclusive: true, max: 600 },
+  speed: { min: 0, exclusive: true, max: 25 },
+  incline: { min: 0, max: 30 },
+  resistance: { min: 0, max: 100 },
+  reps: { min: 1, max: 100, integer: true },
+  load: { min: 0, max: 500 },
+} as const;
 
 /** Which sessions listWorkouts returns: days from `from` to `to`, included. */
 export interface WorkoutFilter {
@@ -122,8 +126,8 @@ async function buildItems(
       return {
         exerciseId: item.exerciseId,
         sets: sets.map((set) => ({
-          reps: checkNumber(set.reps, 'répétitions', REPS),
-          weightKg: checkNumber(set.weightKg, 'charge', LOAD),
+          reps: checkNumber(set.reps, 'répétitions', SET_LIMITS.reps),
+          weightKg: checkNumber(set.weightKg, 'charge', SET_LIMITS.load),
         })),
         cardioSets: [],
       };
@@ -137,17 +141,28 @@ async function buildItems(
       exerciseId: item.exerciseId,
       sets: [],
       cardioSets: cardioSets.map((set) => ({
-        durationMinutes: checkNumber(set.durationMinutes, 'durée', MINUTES),
+        durationMinutes: checkNumber(
+          set.durationMinutes,
+          'durée',
+          SET_LIMITS.minutes,
+        ),
         speedKmh: isTreadmill
-          ? checkNumber(set.speedKmh, 'vitesse', SPEED)
+          ? checkNumber(set.speedKmh, 'vitesse', SET_LIMITS.speed)
           : null,
         inclinePercent: isTreadmill
-          ? (checkOptionalNumber(set.inclinePercent, 'inclinaison', INCLINE) ??
-            0)
+          ? (checkOptionalNumber(
+              set.inclinePercent,
+              'inclinaison',
+              SET_LIMITS.incline,
+            ) ?? 0)
           : null,
         resistance: isTreadmill
           ? null
-          : checkOptionalNumber(set.resistance, 'résistance', RESISTANCE),
+          : checkOptionalNumber(
+              set.resistance,
+              'résistance',
+              SET_LIMITS.resistance,
+            ),
       })),
     };
   });

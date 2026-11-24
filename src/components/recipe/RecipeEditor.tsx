@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Check, Plus } from 'lucide-react';
 
+import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
 import {
   RECIPE_CATEGORIES,
@@ -34,7 +35,6 @@ import {
   isSection,
   newSection,
   newStep,
-  RECIPE_LIMITS,
   type IngredientLine,
   type SectionDraft,
 } from './recipeForm';
