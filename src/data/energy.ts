@@ -1,6 +1,7 @@
 import type { Executor } from '../db/database';
-import { endOfDay, startOfDay, toDateKey } from '../utils/dateKey';
+import { DAY_MS, endOfDay, startOfDay, toDateKey } from '../utils/dateKey';
 import { slopePerDay } from '../utils/trend';
+import { KCAL_PER_KG_LOST as KCAL_PER_KG } from './goals';
 
 /** The days looked at: the last four weeks, today left out (not over yet). */
 const WINDOW_DAYS = 28;
@@ -8,8 +9,6 @@ const WINDOW_DAYS = 28;
 const MIN_LOGGED_DAYS = 14;
 const MIN_WEIGH_INS = 6;
 const MIN_WEIGH_SPAN_DAYS = 14;
-const KCAL_PER_KG = 7700;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface WeighIn {
   /** Days since the start of the period, the hour as a fraction. */

@@ -1,5 +1,6 @@
 import { ChevronDown, TriangleAlert } from 'lucide-react';
 
+import { KCAL_PER_KG_GAINED, KCAL_PER_KG_LOST } from '../../data/goals';
 import { formatKg } from '../../utils/format';
 import { formatMeasure } from './measures';
 import { ACTIVITY_OPTIONS } from './profileOptions';
@@ -28,7 +29,7 @@ function stepsOf(calc: Calculation): Step[] {
     ? {
         label: 'Dépense mesurée',
         value: formatMeasure(calc.expenditure, 'kcal'),
-        method: `Moyenne des calories loggées sur ${calc.measured.loggedDays} jours, corrigée par la tendance du poids sur ${calc.measured.weighIns} pesées (7700 kcal par kg).`,
+        method: `Moyenne des calories loggées sur ${calc.measured.loggedDays} jours, corrigée par la tendance du poids sur ${calc.measured.weighIns} pesées (${KCAL_PER_KG_LOST} kcal par kg).`,
       }
     : {
         label: 'Dépense estimée',
@@ -53,7 +54,9 @@ function stepsOf(calc: Calculation): Step[] {
           label: losing ? 'Déficit' : 'Surplus',
           value: signedKcal(calc.delta),
           method: `${number(calc.pace)} % du poids par semaine, soit ${formatKg(Math.abs(calc.weeklyKg))} kg. Un kg ${
-            losing ? 'perdu vaut 7700 kcal' : 'pris vaut 4800 kcal'
+            losing
+              ? `perdu vaut ${KCAL_PER_KG_LOST} kcal`
+              : `pris vaut ${KCAL_PER_KG_GAINED} kcal`
           }, réparties sur 7 jours.`,
         };
 

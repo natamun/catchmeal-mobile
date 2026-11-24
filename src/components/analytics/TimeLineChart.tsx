@@ -10,6 +10,7 @@ import {
   type TooltipContentProps,
 } from 'recharts';
 
+import { DAY_MS } from '../../utils/dateKey';
 import { formatKg, formatWeekday } from '../../utils/format';
 import type { DateRange } from '../ui/CalendarButton';
 import {
@@ -27,7 +28,6 @@ import { measureScale } from './measureScale';
 import { useChartTooltip } from './useChartTooltip';
 
 const MAX_DOTS = 31;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const [LINE_COLOR, , TREND_COLOR] = SERIES_COLORS;
 
 /** One point of the line: a value at a moment (ms). */

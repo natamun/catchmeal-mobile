@@ -1,3 +1,5 @@
+import { DAY_MS } from '../utils/dateKey';
+
 /** What the person aims at, as stored in the profile. */
 export type GoalType = 'LOSE_FAT' | 'LOSE_WEIGHT' | 'MAINTAIN' | 'GAIN_MUSCLE';
 
@@ -53,8 +55,8 @@ export function proteinRule(goalType: GoalType, fatFreeMass: number | null) {
 }
 
 /** Energy of one kg of body weight lost (mostly fat) or gained (with muscle). */
-const KCAL_PER_KG_LOST = 7700;
-const KCAL_PER_KG_GAINED = 4800;
+export const KCAL_PER_KG_LOST = 7700;
+export const KCAL_PER_KG_GAINED = 4800;
 
 /** Fat: a quarter of the calories, never under 0.8 g per kg of body weight. */
 const FAT_SHARE = 0.25;
@@ -178,8 +180,7 @@ export function goalStartWeighIn<T extends { loggedAt: string }>(
   const before = weighIns.find((entry) => Date.parse(entry.loggedAt) <= start);
   if (
     before &&
-    start - Date.parse(before.loggedAt) <=
-      START_WEIGH_IN_MAX_DAYS * 24 * 60 * 60 * 1000
+    start - Date.parse(before.loggedAt) <= START_WEIGH_IN_MAX_DAYS * DAY_MS
   ) {
     return before;
   }

@@ -14,6 +14,7 @@ import {
 import {
   aimedWeeklyKg,
   goalPaceOf,
+  KCAL_PER_KG_LOST,
   proteinRule,
   suggestGoalType,
   type GoalType,
@@ -21,7 +22,7 @@ import {
 import type { Workout, WorkoutItem } from '../../data/types/fitness';
 import type { Profile } from '../../data/types/profile';
 import type { DashboardDay } from '../../data/types/stats';
-import { endOfDay, startOfDay, toDateKey } from '../../utils/dateKey';
+import { DAY_MS, endOfDay, startOfDay, toDateKey } from '../../utils/dateKey';
 import { formatKg, formatMinutes } from '../../utils/format';
 import { describeCardioSet } from '../fitness/format';
 import {
@@ -40,7 +41,6 @@ const DAILY_DETAIL_MAX_DAYS = 31;
 /** The weight trend needs a few weigh-ins spread over a week at least. */
 const MIN_TREND_WEIGH_INS = 3;
 const MIN_TREND_SPAN_DAYS = 7;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const MEASURES = [
   { key: 'weight', label: 'Poids', unit: 'kg' },
@@ -291,8 +291,7 @@ function compositionLine(
 }
 
 /** How the app measures the expenditure, for the AI to check it. */
-const EXPENDITURE_METHOD =
-  "- Méthode de l'app : moyenne des calories loggées, moins la tendance du poids (régression sur les pesées) × 7700 kcal par kg, sur les 4 dernières semaines";
+const EXPENDITURE_METHOD = `- Méthode de l'app : moyenne des calories loggées, moins la tendance du poids (régression sur les pesées) × ${KCAL_PER_KG_LOST} kcal par kg, sur les 4 dernières semaines`;
 
 /**
  * The measured expenditure and how it is measured; before there is enough

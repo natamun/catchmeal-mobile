@@ -1,4 +1,4 @@
-import { startOfDay, toDateKey } from './dateKey';
+import { DAY_MS, startOfDay, toDateKey } from './dateKey';
 
 /** A number written the French way, with at most one decimal: 72,5. */
 export function formatKg(value: number) {
@@ -46,7 +46,7 @@ export function formatSince(isoDate: string, today = new Date()) {
   const days = Math.round(
     (startOfDay(toDateKey(today)).getTime() -
       startOfDay(toDateKey(date)).getTime()) /
-      86_400_000,
+      DAY_MS,
   );
   if (days <= 0) return "Aujourd'hui";
   if (days === 1) return 'Hier';

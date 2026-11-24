@@ -1,8 +1,6 @@
-import { startOfDay, toDateKey } from '../utils/dateKey';
+import { DAY_MS, startOfDay, toDateKey } from '../utils/dateKey';
 import { slopePerDay } from '../utils/trend';
 import { goalStartWeighIn, type GoalType } from './goals';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A weigh-in, with what the scale told of the body composition. */
 export interface CompositionEntry {

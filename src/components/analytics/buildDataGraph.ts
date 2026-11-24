@@ -1,5 +1,5 @@
 import type { DashboardDay } from '../../data/types/stats';
-import { startOfDay, toDateKey } from '../../utils/dateKey';
+import { DAY_MS, startOfDay, toDateKey } from '../../utils/dateKey';
 import type { DataGraph, Grain, NumericKey } from './types';
 
 /** Narrowest a bar may get, in px, before the bars are grouped. */
@@ -57,7 +57,7 @@ export function groupDays(from: string, to: string, grain: Grain) {
   const groups = new Map<number, string[]>();
   for (const day of days) {
     const week = Math.round(
-      (mondayOf(day).getTime() - firstMonday) / (7 * 24 * 60 * 60 * 1000),
+      (mondayOf(day).getTime() - firstMonday) / (7 * DAY_MS),
     );
     const index = Math.floor(week / weeks);
     groups.set(index, [...(groups.get(index) ?? []), day]);

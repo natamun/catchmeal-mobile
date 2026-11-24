@@ -1,3 +1,6 @@
+/** Milliseconds in 24 hours. */
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** Formats a date as YYYY-MM-DD in local time, the way days are stored. */
 export function toDateKey(date: Date) {
   const pad = (n: number) => String(n).padStart(2, '0');
