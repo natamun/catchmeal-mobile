@@ -4,6 +4,7 @@ import type {
   WorkoutSet,
 } from '../../data/types/fitness';
 import { startOfDay, toDateKey } from '../../utils/dateKey';
+import { byName } from '../../utils/sort';
 
 export interface TrainingSummary {
   sessions: number;
@@ -70,11 +71,7 @@ export function strengthExercisesOf(workouts: readonly Workout[]) {
         byId.set(item.exerciseId, item.exerciseName);
     }
   }
-  return [...byId]
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
-    );
+  return [...byId].map(([id, name]) => ({ id, name })).sort(byName);
 }
 
 /**

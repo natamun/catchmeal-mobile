@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { FoodUsage } from '../../data/foodItems';
 import { UNIT_LABELS, type FoodItem } from '../../data/types/food';
 import { roundDecimals } from '../../utils/decimals';
+import { byName } from '../../utils/sort';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
 import { ListStatus } from '../ui/ListStatus';
@@ -35,9 +36,6 @@ interface FoodItemListProps {
 function formatBaseQuantity(item: FoodItem) {
   return `${roundDecimals(item.baseQuantity, 1)}${UNIT_LABELS[item.baseUnit]}`;
 }
-
-const byName = (a: FoodItem, b: FoodItem) =>
-  a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
 
 /**
  * The food library: search and filters, one row per food with its calories,

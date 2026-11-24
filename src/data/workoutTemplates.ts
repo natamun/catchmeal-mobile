@@ -1,4 +1,5 @@
 import type { Database, Executor } from '../db/database';
+import { byName } from '../utils/sort';
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
 import type {
@@ -108,9 +109,7 @@ async function readTemplates(
         kind: item.kind,
       })),
     }))
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
-    );
+    .sort(byName);
 }
 
 async function readTemplate(db: Executor, id: number) {

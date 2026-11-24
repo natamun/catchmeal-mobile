@@ -6,6 +6,7 @@ import {
   type RecipeCategory,
 } from '../../data/types/recipe';
 import { roundDecimals } from '../../utils/decimals';
+import { byName } from '../../utils/sort';
 import { wholePortions } from '../food/portion';
 import type { MealItemDraft } from '../meal/draft';
 import {
@@ -87,7 +88,7 @@ export function formToJson(form: RecipeForm) {
 export function buildExportText(form: RecipeForm, foodItems: FoodItem[]) {
   const foods = foodItems
     .filter((food) => !food.archived)
-    .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
+    .sort(byName)
     .map(foodLine);
   const categories = RECIPE_CATEGORIES.map(
     (value) => `${value} (${RECIPE_CATEGORY_LABELS[value]})`,

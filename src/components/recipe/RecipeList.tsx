@@ -6,6 +6,7 @@ import {
   type Recipe,
 } from '../../data/types/recipe';
 import { formatMinutes } from '../../utils/format';
+import { byName } from '../../utils/sort';
 import { Card } from '../ui/Card';
 import { ListRow, ListRows } from '../ui/ListRow';
 import { ListStatus } from '../ui/ListStatus';
@@ -78,7 +79,7 @@ export function RecipeList({
       const dir = direction === 'asc' ? 1 : -1;
       // Neither list knows how often its items are logged: by name then.
       return field === 'name' || field === 'frequency'
-        ? a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }) * dir
+        ? byName(a, b) * dir
         : (perServing(a)[field] - perServing(b)[field]) * dir;
     });
 

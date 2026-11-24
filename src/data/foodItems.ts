@@ -1,4 +1,5 @@
 import type { Executor } from '../db/database';
+import { byName } from '../utils/sort';
 import { BARCODE_PATTERN } from './barcode';
 import { DataError } from './errors';
 import type { FoodItem, FoodItemInput, QuantityUnit } from './types/food';
@@ -121,11 +122,7 @@ async function findFoodItem(db: Executor, id: number) {
  */
 export async function listFoodItems(db: Executor) {
   const rows = await db.query<FoodItemRow>(`SELECT ${COLUMNS} FROM food_item`);
-  return rows
-    .map(toFoodItem)
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
-    );
+  return rows.map(toFoodItem).sort(byName);
 }
 
 /** Adds a food to the library. */

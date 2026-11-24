@@ -1,4 +1,5 @@
 import type { Database, Executor, SqlValue } from '../db/database';
+import { byName } from '../utils/sort';
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
 import { nutritionFor, sumNutrition } from './nutrition';
@@ -240,9 +241,7 @@ async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
         archived: recipe.archived === 1,
       };
     })
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
-    );
+    .sort(byName);
 }
 
 async function readRecipe(db: Executor, id: number) {

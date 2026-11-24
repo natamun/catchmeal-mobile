@@ -1,4 +1,5 @@
 import type { Database, Executor } from '../db/database';
+import { byName } from '../utils/sort';
 import { DataError } from './errors';
 import type { Exercise, ExerciseInput, ExerciseKind } from './types/fitness';
 import { checkChoice, checkOptionalText, checkText } from './validation';
@@ -33,9 +34,6 @@ function toExercise(row: ExerciseRow): Exercise {
     archived: row.archived === 1,
   };
 }
-
-const byName = (a: { name: string }, b: { name: string }) =>
-  a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
 
 /** Checks an exercise before saving it; the name comes back trimmed. */
 function validateExercise(input: ExerciseInput): ExerciseInput {
