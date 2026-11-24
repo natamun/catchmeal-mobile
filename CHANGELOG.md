@@ -8,6 +8,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The journal, the fitness tab and the favorite sessions read a long history of sessions about fifteen times faster.
 - After a save, each list is read once for all the tabs instead of once per tab, and a recipe, a library meal or a favorite session opens at once when its lists are already read.
+- Restoring a backup sends its rows to the database a few hundred at a time instead of one by one.
 
 ### Fixed
 

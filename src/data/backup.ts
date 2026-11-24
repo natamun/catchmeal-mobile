@@ -273,6 +273,9 @@ export interface RestoreSummary {
 
 const NOT_A_BACKUP = "Ce fichier n'est pas une sauvegarde CatCHMeal.";
 
+/** The `?` one statement may hold, as an older SQLite allows. */
+const MAX_PARAMETERS = 999;
+
 /**
  * Every row of the app, as stored, ready to be written to a file. The tables
  * are read in one turn, so a change saved meanwhile cannot leave a line
@@ -412,17 +415,23 @@ export async function restoreBackup(
 
       // Each row is inserted after the rows it points to, so a broken link is
       // refused by its own INSERT. A meal made from another meal gets that link
-      // once every meal is back.
+      // once every meal is back. Many rows go in one statement: each statement
+      // crosses from the app to SQLite.
       for (const table of tables) {
         const columns = TABLES[table];
-        const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`;
-        for (const row of backup[table] ?? []) {
+        const rows = backup[table] ?? [];
+        const perStatement = Math.floor(MAX_PARAMETERS / columns.length);
+        const marks = `(${columns.map(() => '?').join(', ')})`;
+        for (let start = 0; start < rows.length; start += perStatement) {
+          const chunk = rows.slice(start, start + perStatement);
           await tx.run(
-            sql,
-            columns.map((column) =>
-              table === 'meal' && column === 'source_meal_id'
-                ? null
-                : valueOf(row, column),
+            `INSERT INTO ${table} (${columns.join(', ')}) VALUES ${chunk.map(() => marks).join(', ')}`,
+            chunk.flatMap((row) =>
+              columns.map((column) =>
+                table === 'meal' && column === 'source_meal_id'
+                  ? null
+                  : valueOf(row, column),
+              ),
             ),
           );
         }

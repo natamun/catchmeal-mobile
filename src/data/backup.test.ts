@@ -189,6 +189,43 @@ describe('backup', () => {
     });
   });
 
+  it('restores more rows than one statement takes, all of them in order', async () => {
+    const many = await freshDatabase();
+    for (let index = 0; index < 300; index++) {
+      await logWeight(
+        many,
+        {
+          weight: 70 + index / 100,
+          bodyFat: null,
+          fatFreeMass: null,
+          bodyWater: null,
+          muscleMass: null,
+        },
+        new Date(NOW.getTime() + index * 60_000),
+      );
+    }
+    const saved = await exportBackup(many, NOW);
+    const target = await freshDatabase();
+
+    await restoreBackup(target, parseBackup(asText(saved)));
+
+    expect(await exportBackup(target, NOW)).toEqual(saved);
+  });
+
+  it('refuses a whole restore when one row of a large table breaks a rule', async () => {
+    const rows = Array.from({ length: 300 }, (_, index) => ({
+      ...backup.weight_log[0],
+      id: index + 1,
+      weight: index === 250 ? -1 : 70,
+    }));
+    const target = await freshDatabase();
+
+    await expect(
+      restoreBackup(target, { ...backup, weight_log: rows }),
+    ).rejects.toThrow(DataError);
+    expect((await exportBackup(target, NOW)).weight_log).toEqual([]);
+  });
+
   it('restores a meal that points to another one, whatever their order', async () => {
     const [source, copy] = backup.meal;
     const linked = structuredClone(backup);
