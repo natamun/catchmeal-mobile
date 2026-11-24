@@ -15,6 +15,7 @@ import {
   fatFreeMassOf,
   latestComposition,
 } from '../data/composition';
+import { sumNutrition } from '../data/nutrition';
 import { mealTotals } from '../data/types/meal';
 import type { WeightEntry } from '../data/types/profile';
 import { useDailyMeals } from '../hooks/useDailyMeals';
@@ -65,18 +66,7 @@ export default function HomePage() {
     return () => controller.abort();
   }, [version]);
 
-  const dayTotals = meals.reduce(
-    (acc, meal) => {
-      const t = mealTotals(meal);
-      return {
-        kcal: acc.kcal + t.kcal,
-        protein: acc.protein + t.protein,
-        carbs: acc.carbs + t.carbs,
-        fat: acc.fat + t.fat,
-      };
-    },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
-  );
+  const dayTotals = sumNutrition(meals.map(mealTotals));
   const quickAddDialogRef = useRef<HTMLDialogElement>(null);
 
   const measured = weightHistory ? latestComposition(weightHistory) : null;

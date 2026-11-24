@@ -1,3 +1,4 @@
+import { sumNutrition } from '../nutrition';
 import type { CookInput } from './recipe';
 
 export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
@@ -75,13 +76,5 @@ export interface MealInput {
 
 /** Calories and macros of a meal: the sum of its items. */
 export function mealTotals(meal: Meal) {
-  return meal.items.reduce(
-    (acc, item) => ({
-      kcal: acc.kcal + item.kcal,
-      protein: acc.protein + item.protein,
-      carbs: acc.carbs + item.carbs,
-      fat: acc.fat + item.fat,
-    }),
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
-  );
+  return sumNutrition(meal.items);
 }

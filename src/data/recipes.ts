@@ -1,6 +1,7 @@
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
+import { nutritionFor, sumNutrition } from './nutrition';
 import {
   RECIPE_CATEGORIES,
   type Nutrition,
@@ -160,17 +161,10 @@ async function insertParts(
 
 /** The values of each food scaled to its quantity, added up. */
 export function totalsOf(ingredients: ScaledFood[]): Nutrition {
-  return ingredients.reduce(
-    (acc, item) => {
-      const scale = item.quantity / item.base_quantity;
-      return {
-        kcal: acc.kcal + item.kcal * scale,
-        protein: acc.protein + item.protein * scale,
-        carbs: acc.carbs + item.carbs * scale,
-        fat: acc.fat + item.fat * scale,
-      };
-    },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  return sumNutrition(
+    ingredients.map((item) =>
+      nutritionFor(item, item.quantity, item.base_quantity),
+    ),
   );
 }
 

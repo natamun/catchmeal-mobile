@@ -7,6 +7,7 @@ import {
 } from './batches';
 import { DataError } from './errors';
 import { groupBy } from './groupBy';
+import { nutritionFor } from './nutrition';
 import { loggableRecipes } from './recipes';
 import {
   MEAL_TYPES,
@@ -240,16 +241,12 @@ async function buildItems(
         values.push(batchLine(batch, item.quantity));
         continue;
       }
-      const scale = item.quantity / recipe.servings;
       values.push({
         foodItemId: null,
         recipeId: item.recipeId,
         batchId: null,
         quantity: item.quantity,
-        kcal: recipe.totals.kcal * scale,
-        protein: recipe.totals.protein * scale,
-        carbs: recipe.totals.carbs * scale,
-        fat: recipe.totals.fat * scale,
+        ...nutritionFor(recipe.totals, item.quantity, recipe.servings),
       });
       continue;
     }
@@ -271,16 +268,12 @@ async function buildItems(
       continue;
     }
     const food = foodById.get(item.foodItemId)!;
-    const scale = item.quantity / food.base_quantity;
     values.push({
       foodItemId: item.foodItemId,
       recipeId: null,
       batchId: null,
       quantity: item.quantity,
-      kcal: food.kcal * scale,
-      protein: food.protein * scale,
-      carbs: food.carbs * scale,
-      fat: food.fat * scale,
+      ...nutritionFor(food, item.quantity, food.base_quantity),
     });
   }
   return values;
@@ -288,16 +281,12 @@ async function buildItems(
 
 /** Servings of a batch: its totals scaled to them. */
 function batchLine(batch: Batch, quantity: number): ItemValues {
-  const scale = quantity / batch.servings;
   return {
     foodItemId: null,
     recipeId: batch.recipeId,
     batchId: batch.id,
     quantity,
-    kcal: batch.totals.kcal * scale,
-    protein: batch.totals.protein * scale,
-    carbs: batch.totals.carbs * scale,
-    fat: batch.totals.fat * scale,
+    ...nutritionFor(batch.totals, quantity, batch.servings),
   };
 }
 

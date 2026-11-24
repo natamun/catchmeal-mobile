@@ -1,3 +1,4 @@
+import { nutritionFor, sumNutrition } from '../../data/nutrition';
 import type { FoodItem } from '../../data/types/food';
 import type { Meal, MealItemInput } from '../../data/types/meal';
 import type {
@@ -338,42 +339,29 @@ export function buildDrafts(
  * adapted), a quick add counts as typed.
  */
 export function draftTotals(items: MealItemDraft[]) {
-  return items.reduce(
-    (acc, item) => {
-      if (item.kind === 'recipe') {
-        const { totals, servings } =
-          item.batch ??
-          (item.adapted && {
-            totals: item.adapted.totals,
-            servings: item.adapted.cook.servings,
-          }) ??
-          item.recipe;
-        const scale = item.quantity / servings;
-        return {
-          kcal: acc.kcal + totals.kcal * scale,
-          protein: acc.protein + totals.protein * scale,
-          carbs: acc.carbs + totals.carbs * scale,
-          fat: acc.fat + totals.fat * scale,
-        };
-      }
-      if (item.kind === 'food') {
-        const scale = item.quantity / item.foodItem.baseQuantity;
-        return {
-          kcal: acc.kcal + item.foodItem.kcal * scale,
-          protein: acc.protein + item.foodItem.protein * scale,
-          carbs: acc.carbs + item.foodItem.carbs * scale,
-          fat: acc.fat + item.foodItem.fat * scale,
-        };
-      }
-      return {
-        kcal: acc.kcal + item.kcal,
-        protein: acc.protein + item.protein,
-        carbs: acc.carbs + item.carbs,
-        fat: acc.fat + item.fat,
-      };
-    },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
-  );
+  return sumNutrition(items.map(draftNutrition));
+}
+
+/** Calories and macros of one draft, as draftTotals counts them. */
+function draftNutrition(item: MealItemDraft): Nutrition {
+  if (item.kind === 'recipe') {
+    const { totals, servings } =
+      item.batch ??
+      (item.adapted && {
+        totals: item.adapted.totals,
+        servings: item.adapted.cook.servings,
+      }) ??
+      item.recipe;
+    return nutritionFor(totals, item.quantity, servings);
+  }
+  if (item.kind === 'food') {
+    return nutritionFor(
+      item.foodItem,
+      item.quantity,
+      item.foodItem.baseQuantity,
+    );
+  }
+  return item;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { sumNutrition } from '../../data/nutrition';
 import type { FoodItem } from '../../data/types/food';
 import {
   MEAL_TYPE_LABELS,
@@ -147,15 +148,7 @@ export function DailyMealList({
             .filter((meal) => meal.typeMeal === mealType)
             .sort((a, b) => a.id - b.id);
           const rows = rowsOf(sectionMeals, foodItems, recipes);
-          const totals = sectionMeals.map(mealTotals).reduce(
-            (sum, meal) => ({
-              kcal: sum.kcal + meal.kcal,
-              protein: sum.protein + meal.protein,
-              carbs: sum.carbs + meal.carbs,
-              fat: sum.fat + meal.fat,
-            }),
-            { kcal: 0, protein: 0, carbs: 0, fat: 0 },
-          );
+          const totals = sumNutrition(sectionMeals.map(mealTotals));
 
           return (
             <div key={mealType}>
