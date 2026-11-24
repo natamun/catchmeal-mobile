@@ -47,7 +47,6 @@ export default function HomePage() {
     isReady,
     isLoading,
     loadError,
-    reload,
     retry,
   } = useDailyMeals(selectedDate);
   const unavailable = !isReady && !isLoading;
@@ -136,10 +135,7 @@ export default function HomePage() {
       <QuickAddDialog
         dialogRef={quickAddDialogRef}
         date={selectedDate}
-        onSaved={() => {
-          showToast('Ajouté au journal');
-          reload();
-        }}
+        onSaved={() => showToast('Ajouté au journal')}
       />
     </>
   );

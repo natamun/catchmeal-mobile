@@ -135,7 +135,6 @@ export function useDailyMeals(date: Date) {
     isReady: meals !== undefined,
     isLoading: meals === undefined && dayError === undefined,
     loadError: dayError ?? foodsError,
-    reload: () => loadDay(dateKey),
     retry: () => {
       if (foodsError !== null) {
         setFoodsError(null);
