@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode, type RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { X } from 'lucide-react';
 
 import { ActionMenu, type MenuAction } from './ActionMenu';
@@ -24,7 +24,6 @@ interface BaseDialogProps {
   /** Other actions of the "⋯" sheet, such as duplicating. */
   menuActions?: MenuAction[];
   onClose?: () => void;
-  onDialogNode?: (node: HTMLDialogElement | null) => void;
   children: ReactNode;
 }
 
@@ -35,9 +34,6 @@ interface BaseDialogProps {
  * itself). With `onDelete`, a "⋯" button next to the close button opens a
  * sheet from the bottom with the delete action in red: the header stays calm,
  * and a rare action is never one tap away from the close button.
- *
- * `onDialogNode` hands the <dialog> element to the dropdowns, which must render
- * inside it to stay usable above the modal.
  */
 export function BaseDialog({
   dialogRef,
@@ -47,17 +43,8 @@ export function BaseDialog({
   deleteLabel = 'Supprimer',
   menuActions = [],
   onClose,
-  onDialogNode,
   children,
 }: BaseDialogProps) {
-  const setRefs = useCallback(
-    (node: HTMLDialogElement | null) => {
-      dialogRef.current = node;
-      onDialogNode?.(node);
-    },
-    [dialogRef, onDialogNode],
-  );
-
   const closeDialog = () => {
     dialogRef.current?.close();
   };
@@ -66,7 +53,7 @@ export function BaseDialog({
 
   return (
     <dialog
-      ref={setRefs}
+      ref={dialogRef}
       onClose={(e) => {
         // React bubbles a nested sheet's close up to here; only this dialog's
         // own close counts, or picking an option would reset the form.
