@@ -1,12 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
 import { latestItems } from '../components/fitness/records';
 import { TemplateForm } from '../components/fitness/TemplateForm';
 import { useFlow } from '../components/layout/flowContext';
-import { FlowHeader } from '../components/layout/FlowHeader';
-import { PageLoading } from '../components/ui/Card';
-import type { WorkoutTemplate } from '../data/types/fitness';
+import { LibraryItemPage } from '../components/layout/LibraryItemPage';
 import { STORED } from '../hooks/stored';
 import { useListQuery } from '../hooks/useQuery';
 import { useGoBack } from '../routing/navigation';
@@ -39,62 +37,38 @@ function TemplateScreen() {
   const latest = useMemo(() => latestItems(workouts.items), [workouts.items]);
   const backToFitness = useGoBack(PATHS.fitness);
   const close = () => flow.close(backToFitness);
-  const isNew = templateId === 'new';
-  const isReady = !templates.isLoading && !exercises.isLoading;
-
-  // The favorite as the page opened on it: it stays while the page slides
-  // away once deleted.
-  const [opened, setOpened] = useState<WorkoutTemplate | null | undefined>(
-    undefined,
-  );
   const copyOf =
-    (isNew && templates.items.find(({ id }) => id === state?.copyOf)) || null;
-  if (isReady && opened === undefined) {
-    setOpened(
-      isNew
-        ? null
-        : (templates.items.find(({ id }) => id === Number(templateId)) ?? null),
-    );
-  }
+    (templateId === 'new' &&
+      templates.items.find(({ id }) => id === state?.copyOf)) ||
+    null;
 
-  let content;
-  if (templates.hasError || exercises.hasError) {
-    content = (
-      <>
-        <FlowHeader title="Séance" subtitle="Séance favorite" onClose={close} />
-        <p className="py-8 text-center text-sm text-theme-600">
-          Impossible de charger la séance. Réessayez.
-        </p>
-      </>
-    );
-  } else if (opened === undefined) {
-    content = <PageLoading />;
-  } else if (!isNew && opened === null) {
-    content = (
-      <>
-        <FlowHeader title="Séance" subtitle="Séance favorite" onClose={close} />
-        <p className="py-8 text-center text-sm text-theme-600">
-          Cette séance n'existe plus.
-        </p>
-      </>
-    );
-  } else {
-    content = (
-      <TemplateForm
-        template={opened}
-        copyOf={copyOf}
-        exercises={exercises.items}
-        latest={latest}
-        onClose={close}
-        onCopy={() =>
-          void navigate(templatePath('new'), {
-            state: { copyOf: opened?.id } satisfies TemplateState,
-          })
-        }
-        onDone={close}
-      />
-    );
-  }
-
-  return <div className="flex flex-1 flex-col gap-4">{content}</div>;
+  return (
+    <LibraryItemPage
+      id={templateId}
+      items={templates.items}
+      isReady={!templates.isLoading && !exercises.isLoading}
+      hasError={templates.hasError || exercises.hasError}
+      title="Séance"
+      subtitle="Séance favorite"
+      loadError="Impossible de charger la séance. Réessayez."
+      gone="Cette séance n'existe plus."
+      onClose={close}
+    >
+      {(opened) => (
+        <TemplateForm
+          template={opened}
+          copyOf={copyOf}
+          exercises={exercises.items}
+          latest={latest}
+          onClose={close}
+          onCopy={() =>
+            void navigate(templatePath('new'), {
+              state: { copyOf: opened?.id } satisfies TemplateState,
+            })
+          }
+          onDone={close}
+        />
+      )}
+    </LibraryItemPage>
+  );
 }

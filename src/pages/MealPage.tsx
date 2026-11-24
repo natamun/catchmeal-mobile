@@ -1,11 +1,8 @@
-import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
 import { useFlow } from '../components/layout/flowContext';
-import { FlowHeader } from '../components/layout/FlowHeader';
+import { LibraryItemPage } from '../components/layout/LibraryItemPage';
 import { MealForm } from '../components/meal/MealForm';
-import { PageLoading } from '../components/ui/Card';
-import type { Meal } from '../data/types/meal';
 import { STORED } from '../hooks/stored';
 import { useListQuery } from '../hooks/useQuery';
 import { useGoBack } from '../routing/navigation';
@@ -35,59 +32,37 @@ function MealScreen() {
   const foods = useListQuery(STORED.foods);
   const backToFood = useGoBack(PATHS.food);
   const close = () => flow.close(backToFood);
-  const isNew = mealId === 'new';
-  const isReady = !meals.isLoading && !foods.isLoading;
-
-  // The meal as the page opened on it: it stays while the page slides away
-  // once deleted.
-  const [opened, setOpened] = useState<Meal | null | undefined>(undefined);
   const copyOf =
-    (isNew && meals.items.find((meal) => meal.id === state?.copyOf)) || null;
-  if (isReady && opened === undefined) {
-    setOpened(
-      isNew
-        ? null
-        : (meals.items.find((meal) => meal.id === Number(mealId)) ?? null),
-    );
-  }
+    (mealId === 'new' &&
+      meals.items.find((meal) => meal.id === state?.copyOf)) ||
+    null;
 
-  let content;
-  if (meals.hasError || foods.hasError) {
-    content = (
-      <>
-        <FlowHeader title="Repas" subtitle="Bibliothèque" onClose={close} />
-        <p className="py-8 text-center text-sm text-theme-600">
-          Impossible de charger le repas. Réessayez.
-        </p>
-      </>
-    );
-  } else if (opened === undefined) {
-    content = <PageLoading />;
-  } else if (!isNew && opened === null) {
-    content = (
-      <>
-        <FlowHeader title="Repas" subtitle="Bibliothèque" onClose={close} />
-        <p className="py-8 text-center text-sm text-theme-600">
-          Ce repas n'existe plus.
-        </p>
-      </>
-    );
-  } else {
-    content = (
-      <MealForm
-        meal={opened}
-        copyOf={copyOf}
-        foodItems={foods.items}
-        onClose={close}
-        onCopy={() =>
-          void navigate(mealPath('new'), {
-            state: { copyOf: opened?.id } satisfies MealState,
-          })
-        }
-        onDone={close}
-      />
-    );
-  }
-
-  return <div className="flex flex-1 flex-col gap-4">{content}</div>;
+  return (
+    <LibraryItemPage
+      id={mealId}
+      items={meals.items}
+      isReady={!meals.isLoading && !foods.isLoading}
+      hasError={meals.hasError || foods.hasError}
+      title="Repas"
+      subtitle="Bibliothèque"
+      loadError="Impossible de charger le repas. Réessayez."
+      gone="Ce repas n'existe plus."
+      onClose={close}
+    >
+      {(opened) => (
+        <MealForm
+          meal={opened}
+          copyOf={copyOf}
+          foodItems={foods.items}
+          onClose={close}
+          onCopy={() =>
+            void navigate(mealPath('new'), {
+              state: { copyOf: opened?.id } satisfies MealState,
+            })
+          }
+          onDone={close}
+        />
+      )}
+    </LibraryItemPage>
+  );
 }

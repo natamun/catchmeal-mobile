@@ -28,7 +28,7 @@ src/data/<feature>.ts   business rules + SQL, pure, each with a .test.ts on real
 src/data/changes.ts     change bus: changing() / notifyDataChanged()
 src/data/types/         shapes of the stored data, shared by src/data and the screens
 src/components/<feat>/  screens' pieces; api.ts = UI entry to src/data (wraps changing())
-src/components/layout/  AppLayout (swipeable tabs, always mounted), Nav, FlowLayer, FlowHeader, FlowFooter
+src/components/layout/  AppLayout (swipeable tabs, always mounted), Nav, FlowLayer, FlowHeader, FlowFooter, LibraryItemPage
 src/components/ui/      shared UI pieces (BaseDialog, Input, FieldError, Toast, PillTabs...)
 src/components/theme/   theme picker and apply; the 12 themes are listed in src/data/types/theme.ts, tokens in src/index.css
 src/pages/              one file per tab or flow page (Home, Food, Fitness, Stats, Profile, *Add, Meal, Template, Recipe)
