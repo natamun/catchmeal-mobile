@@ -91,7 +91,7 @@ In `components/ui/`:
 
 ## Tests
 
-- Colocated `*.test.ts`, about 640 tests in 40 files, default Node environment (no vitest config).
+- Colocated `*.test.ts`, default Node environment (no vitest config); `make test` gives their number.
 - `src/test/nodeDatabase.ts` wraps Node's `node:sqlite` (`:memory:`) in the same `createDatabase`, so `src/data` runs its real SQL in tests.
 - Not tested: the Capacitor driver, most of `src/native`, the `api.ts` files, the React hooks (their pure parts are: swipe, the two-tap button, the day loader, the shared reads), and no React component tests. UI is checked by hand on the phone.
 
@@ -108,8 +108,6 @@ The launcher icon is an adaptive icon (`mipmap-anydpi-v26/ic_launcher*.xml`): a 
 ## Known debt
 
 - **Inverted imports**: some hooks of `src/hooks` import from `components/*` (their `api.ts`).
-- **`api.ts` bypassed**: `useGoals` (profile), `MeasureChart`, `aiContext`, `BarcodeField`, `BackupCard` and `HomePage` call `src/data` directly, so a write made there must notify the change bus by itself.
 - **Decimals handled in four places** (`data/validation.ts`, `utils/decimals.ts`, `meal/draft.ts`, `recipe/recipeForm.ts`), all from the one `MAX_DECIMALS` of `utils/decimals.ts`. The forms take their other limits from `src/data` (`FOOD_LIMITS`, `RECIPE_LIMITS`, `SET_LIMITS`, the name lengths), where the same numbers refuse a bad save.
 - **Hooks split** between `src/hooks` and feature folders (`recipe/useRecipeEditor.ts`, `analytics/useChartTooltip.ts`).
-- **Large files**: `analytics/aiContext.ts` (812 lines), `food/FoodItemForm.tsx` (626).
-- **Possibly dead columns**: check whether `profile.lean_loss_alert` and `goal_type` are still read.
+- **Large files**: `analytics/aiContext.ts` and `food/FoodItemForm.tsx`.

@@ -7,7 +7,7 @@ import { ToastContext, type ShowToast } from './toastContext';
 const TOAST_DURATION_MS = 3000;
 
 /**
- * Displays one toast at a time for the logged-in part of the app; a new message
+ * Displays one toast at a time for the whole app; a new message
  * replaces the current one, with its own 3 seconds. It vanishes after them, or
  * at once when swiped away.
  */
