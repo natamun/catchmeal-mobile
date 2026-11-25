@@ -121,12 +121,7 @@ export function CalorieChart({ days, from, to, isLoading = false }: Props) {
   }
 
   return (
-    <Card
-      title={TITLE}
-      action={
-        <span className="text-sm text-theme-600">{GRAIN_CAPTION[grain]}</span>
-      }
-    >
+    <Card title={TITLE}>
       <StackedBarChart
         data={kcalData}
         labelKey="from"
@@ -136,6 +131,11 @@ export function CalorieChart({ days, from, to, isLoading = false }: Props) {
         tooltip={(props) => <MacroTooltip {...props} averaged={averaged} />}
         onPlotWidth={setPlotWidth}
       />
+      {/* Under the legend rather than beside the title, which it would push
+          onto a second line on a phone. */}
+      <p className="-mt-2 text-center text-xs text-theme-600">
+        {GRAIN_CAPTION[grain]}
+      </p>
     </Card>
   );
 }

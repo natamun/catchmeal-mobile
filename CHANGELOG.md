@@ -12,6 +12,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 - The calorie and protein bars fill in one movement, the part past the goal gliding with the rest instead of appearing at once.
 - Changing the day in the journal crossfades the meals and the session while their cards glide to their new height, instead of flashing the whole day.
 - Changing the period of the stats keeps the summary and the charts in place: the figures change and the bars glide to their new height, without a skeleton or a flash.
+- The calorie chart says « Par jour » or « Moyenne par semaine » under its legend, so its title stays on one line.
 
 ### Fixed
 
