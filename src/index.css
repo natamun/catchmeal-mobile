@@ -422,6 +422,37 @@ body {
   }
 }
 
+/*
+ * GoalBar: one fill, the accent up to the goal and the second accent beyond
+ * it, a line of the surface between them. Its end (--bar-reached) and the
+ * goal (--bar-goal) are registered properties, so both glide together when
+ * the value changes; the fill is shown up to its end by the clip.
+ */
+@property --bar-reached {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --bar-goal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+.goal-bar-fill {
+  background: linear-gradient(
+    to right,
+    var(--color-theme-500) var(--bar-goal),
+    var(--color-surface) var(--bar-goal) calc(var(--bar-goal) + 2px),
+    var(--color-accent-2) calc(var(--bar-goal) + 2px)
+  );
+  clip-path: inset(0 calc(100% - var(--bar-reached)) 0 0 round 9999px);
+  transition:
+    --bar-reached 0.5s ease-out,
+    --bar-goal 0.5s ease-out;
+}
+
 /* BottomSheet: slides up from the bottom edge, the backdrop fades in. */
 .sheet-slide {
   transform: translateY(100%);

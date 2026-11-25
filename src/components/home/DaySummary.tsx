@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 
 import { formatKg } from '../../utils/format';
@@ -32,6 +33,8 @@ const formatNumber = (value: number) => value.toLocaleString('fr-FR');
 /**
  * Progress against a goal in the accent. Beyond the goal, the bar is the value:
  * the accent stops square at the goal and the excess takes the second accent.
+ * It is one fill (`.goal-bar-fill` in index.css): when the value changes, its
+ * end and the goal glide together, so the excess shows as the fill passes it.
  */
 export function GoalBar({
   value,
@@ -43,21 +46,19 @@ export function GoalBar({
   height: string;
 }) {
   const { reached, goalAt } = progressScale(value, goal);
-  const over = value > goal;
   return (
     <div
       className={`relative ${height} overflow-hidden rounded-full bg-theme-100`}
     >
       <div
-        className={`h-full bg-theme-500 transition-[width] duration-500 ease-out ${over ? '' : 'rounded-full'}`}
-        style={{ width: `${Math.min(reached, goalAt) * 100}%` }}
+        className="goal-bar-fill h-full"
+        style={
+          {
+            '--bar-reached': `${reached * 100}%`,
+            '--bar-goal': `${goalAt * 100}%`,
+          } as CSSProperties
+        }
       />
-      {over && (
-        <div
-          className="absolute inset-y-0 right-0 border-l-2 border-surface bg-accent-2"
-          style={{ left: `${goalAt * 100}%` }}
-        />
-      )}
     </div>
   );
 }
