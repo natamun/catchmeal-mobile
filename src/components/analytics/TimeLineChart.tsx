@@ -148,6 +148,9 @@ export function TimeLineChart({ points, name, unit, period, trend }: Props) {
                 : false
             }
             activeDot={{ r: 5 }}
+            // Another period moves the points sideways: they are redrawn at
+            // once rather than flying across.
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>

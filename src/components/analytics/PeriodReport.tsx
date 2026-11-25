@@ -83,18 +83,19 @@ export function PeriodReport({ summary, isLoading }: Props) {
             {kcal.goal !== null && (
               <GoalBar value={kcal.average} goal={kcal.goal} height="h-3" />
             )}
-            {weekSplit && (
-              <p className="text-sm text-theme-600 tabular-nums">
-                Semaine{' '}
-                <span className="font-semibold text-theme-800">
-                  {formatNumber(weekSplit.week)}
-                </span>
-                {' · '}Week-end{' '}
-                <span className="font-semibold text-theme-800">
-                  {formatNumber(weekSplit.weekend)}
-                </span>
-              </p>
-            )}
+            {/* Always there, with dashes until the period holds enough
+                weekdays and weekend days: the card keeps its height when
+                the period changes. */}
+            <p className="text-sm text-theme-600 tabular-nums">
+              Semaine{' '}
+              <span className="font-semibold text-theme-800">
+                {weekSplit ? formatNumber(weekSplit.week) : '–'}
+              </span>
+              {' · '}Week-end{' '}
+              <span className="font-semibold text-theme-800">
+                {weekSplit ? formatNumber(weekSplit.weekend) : '–'}
+              </span>
+            </p>
             {loggedDays < countableDays * THIN_TRACKING && (
               <Note>
                 Seulement {loggedDays} jours notés sur {countableDays} : la

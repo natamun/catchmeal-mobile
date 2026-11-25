@@ -9,11 +9,17 @@ import {
 import { lastDays } from '../components/analytics/period';
 import { PeriodReport } from '../components/analytics/PeriodReport';
 import { PeriodSelector } from '../components/analytics/PeriodSelector';
-import { summarizePeriod } from '../components/analytics/periodSummary';
+import {
+  summarizePeriod,
+  type PeriodSummary,
+} from '../components/analytics/periodSummary';
 import { WeeklySessionsChart } from '../components/analytics/WeeklySessionsChart';
 import { useProfile } from '../components/profile/profileContext';
+import type { DateRange } from '../components/ui/CalendarButton';
 import { Card } from '../components/ui/Card';
 import { LoadError } from '../components/ui/LoadError';
+import type { Workout } from '../data/types/fitness';
+import type { DashboardDay } from '../data/types/stats';
 import { useDashboard } from '../hooks/useDashboard';
 import { useFirstDataDay } from '../hooks/useFirstDataDay';
 import { useTraining } from '../hooks/useTraining';
@@ -21,6 +27,16 @@ import { startOfDay, toDateKey } from '../utils/dateKey';
 
 /** Under three weeks, the sessions chart holds one or two bars: the count says it all. */
 const MIN_SESSIONS_CHART_DAYS = 21;
+
+/** What the page shows of a period, kept while the next one is read. */
+interface PeriodView {
+  days: DashboardDay[];
+  workouts: Workout[];
+  from: string;
+  to: string;
+  period: DateRange;
+  summary: PeriodSummary;
+}
 
 /**
  * Stats page: a period, the summary of it in one block, then the calorie,
@@ -51,6 +67,27 @@ export default function StatsPage() {
     () => summarizePeriod(days, training.workouts, from, to, profile),
     [days, training.workouts, from, to, profile],
   );
+  // While another period is read, the page keeps the one shown, which then
+  // changes in place: the skeletons are only for the very first reading.
+  const isReading = isLoading || training.isLoading;
+  const view = useMemo(
+    () => ({
+      days,
+      workouts: training.workouts,
+      from,
+      to,
+      period: shownPeriod,
+      summary,
+    }),
+    [days, training.workouts, from, to, shownPeriod, summary],
+  );
+  const [lastView, setLastView] = useState<PeriodView | null>(null);
+  if (!isReading && lastView !== view) {
+    setLastView(view);
+  }
+  const kept = isReading ? lastView : view;
+  const isFirstReading = kept === null;
+  const shown = kept ?? view;
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -68,28 +105,29 @@ export default function StatsPage() {
           />
         </Card>
       ) : (
-        <div
-          key={`${from}:${to}`}
-          className="flex animate-fade-in-up flex-col gap-4 md:gap-6"
-        >
-          <PeriodReport
-            summary={summary}
-            isLoading={isLoading || training.isLoading}
+        // Kept from one period to the next: the figures change in place and
+        // the bars glide to their new height.
+        <div className="flex flex-col gap-4 md:gap-6">
+          <PeriodReport summary={shown.summary} isLoading={isFirstReading} />
+          <CalorieChart
+            days={shown.days}
+            from={shown.from}
+            to={shown.to}
+            isLoading={isFirstReading}
           />
-          <CalorieChart days={days} from={from} to={to} isLoading={isLoading} />
           <MeasureChart
             measure={measure}
             onMeasureChange={setMeasure}
-            days={days}
-            period={shownPeriod}
-            isLoading={isLoading}
+            days={shown.days}
+            period={shown.period}
+            isLoading={isFirstReading}
           />
-          {summary.periodDays >= MIN_SESSIONS_CHART_DAYS && (
+          {shown.summary.periodDays >= MIN_SESSIONS_CHART_DAYS && (
             <WeeklySessionsChart
-              workouts={training.workouts}
-              from={from}
-              to={to}
-              isLoading={training.isLoading}
+              workouts={shown.workouts}
+              from={shown.from}
+              to={shown.to}
+              isLoading={isFirstReading}
             />
           )}
           <AiContextCard
