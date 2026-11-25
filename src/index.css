@@ -453,6 +453,33 @@ body {
     --bar-goal 0.5s ease-out;
 }
 
+/* The journal's day crossfades (HomePage). The page itself does not fade;
+   the cards glide to their new height, their frame stretched and their rows
+   clipped, and the tab bar, named in Nav, stays above them. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.2s;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(journal-meals),
+::view-transition-new(journal-meals),
+::view-transition-old(journal-training),
+::view-transition-new(journal-training) {
+  block-size: 100%;
+}
+::view-transition-image-pair(journal-BREAKFAST),
+::view-transition-image-pair(journal-LUNCH),
+::view-transition-image-pair(journal-DINNER),
+::view-transition-image-pair(journal-SNACK),
+::view-transition-image-pair(journal-training-rows) {
+  overflow: clip;
+}
+
 /* BottomSheet: slides up from the bottom edge, the backdrop fades in. */
 .sheet-slide {
   transform: translateY(100%);

@@ -49,14 +49,10 @@ export function DaySection({
         </div>
       )}
 
-      {hasRows && (
-        <ul className="animate-fade-in-up divide-y divide-theme-100 px-5">
-          {rows}
-        </ul>
-      )}
+      {hasRows && <ul className="divide-y divide-theme-100 px-5">{rows}</ul>}
 
       {shownTotals && (
-        <div className="flex h-9 animate-fade-in-up items-center justify-between gap-3 border-t border-dashed border-theme-200 px-5">
+        <div className="flex h-9 items-center justify-between gap-3 border-t border-dashed border-theme-200 px-5">
           <MacroBadges totals={shownTotals} size="sm" />
           <span className="text-sm font-bold text-theme-800 tabular-nums">
             {kcalText(shownTotals.kcal)}

@@ -108,7 +108,7 @@ export function Nav() {
         </div>
       </header>
 
-      <footer className="fixed right-0 bottom-0 left-0 z-10 hidden border-t border-theme-200 bg-theme-100 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(0.5rem,env(safe-area-inset-left))] pointer-coarse:block list-search:hidden!">
+      <footer className="fixed right-0 bottom-0 left-0 z-10 hidden border-t border-theme-200 bg-theme-100 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(0.5rem,env(safe-area-inset-left))] [view-transition-name:tab-bar] pointer-coarse:block list-search:hidden!">
         <nav>
           <ul className="flex h-bottom-nav">
             {TABS.map((tab) => (

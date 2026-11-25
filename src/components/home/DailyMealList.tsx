@@ -139,7 +139,8 @@ export function DailyMealList({
   };
 
   return (
-    <Card flush>
+    // Named, like each section, for the crossfade of the day (index.css).
+    <Card flush className="[view-transition-name:journal-meals]">
       {loadError && <LoadError message={loadError} onRetry={onRetry} />}
 
       <div className={`divide-y divide-theme-200 ${loadError ? 'hidden' : ''}`}>
@@ -151,7 +152,10 @@ export function DailyMealList({
           const totals = sumNutrition(sectionMeals.map(mealTotals));
 
           return (
-            <div key={mealType}>
+            <div
+              key={mealType}
+              style={{ viewTransitionName: `journal-${mealType}` }}
+            >
               <DaySection
                 title={MEAL_TYPE_LABELS[mealType]}
                 onAdd={() => onAdd(mealType)}

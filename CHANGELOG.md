@@ -10,6 +10,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 - After a save, each list is read once for all the tabs instead of once per tab, and a recipe, a library meal or a favorite session opens at once when its lists are already read.
 - Restoring a backup sends its rows to the database a few hundred at a time instead of one by one.
 - The calorie and protein bars fill in one movement, the part past the goal gliding with the rest instead of appearing at once.
+- Changing the day in the journal crossfades the meals and the session while their cards glide to their new height, instead of flashing the whole day.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Zap } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -24,6 +24,10 @@ import {
   journalPath,
   parseDateParam,
 } from '../routing/journal';
+import { toDateKey } from '../utils/dateKey';
+
+/** The longest the screen waits for the new day. */
+const CROSSFADE_WAIT_MS = 500;
 
 /**
  * The journal of a day (?date= in the URL): calorie and macro progress with
@@ -55,6 +59,35 @@ export default function HomePage() {
   const dayTotals = sumNutrition(meals.map(mealTotals));
   const quickAddDialogRef = useRef<HTMLDialogElement>(null);
 
+  // The crossfade captures the new day once it is drawn with its meals, not
+  // while it is still read.
+  const pendingDay = useRef<{ dateKey: string; drawn: () => void } | null>(
+    null,
+  );
+  useLayoutEffect(() => {
+    const pending = pendingDay.current;
+    if (pending && !isLoading && pending.dateKey === toDateKey(selectedDate)) {
+      pendingDay.current = null;
+      pending.drawn();
+    }
+  });
+  const changeDay = (date: Date) => {
+    const go = () => void navigate(journalPath(date), { replace: true });
+    if (!('startViewTransition' in document)) {
+      go();
+      return;
+    }
+    document.startViewTransition(
+      () =>
+        new Promise<void>((drawn) => {
+          pendingDay.current?.drawn();
+          pendingDay.current = { dateKey: toDateKey(date), drawn };
+          setTimeout(drawn, CROSSFADE_WAIT_MS);
+          go();
+        }),
+    );
+  };
+
   const measured = weightHistory ? latestComposition(weightHistory) : null;
   const goalWeight = effectiveTargetWeight(
     profile,
@@ -66,12 +99,7 @@ export default function HomePage() {
       <div className="animate-fade-in-up">
         <div className="flex flex-col gap-4 md:gap-6">
           <div className="flex flex-wrap justify-between gap-3">
-            <DateNavigator
-              value={selectedDate}
-              onChange={(date) =>
-                void navigate(journalPath(date), { replace: true })
-              }
-            />
+            <DateNavigator value={selectedDate} onChange={changeDay} />
             <button
               type="button"
               onClick={() => quickAddDialogRef.current?.showModal()}
@@ -84,10 +112,9 @@ export default function HomePage() {
               </span>
             </button>
           </div>
-          <div
-            key={selectedDate.toDateString()}
-            className="flex animate-fade-in-up flex-col gap-4 md:gap-6"
-          >
+          {/* Kept from one day to the next: the bars glide to the new day,
+              the meals and the session crossfade (changeDay). */}
+          <div className="flex flex-col gap-4 md:gap-6">
             <DaySummary
               consumed={Math.round(dayTotals.kcal)}
               goal={profile.dailyCalorieGoal ?? 2000}

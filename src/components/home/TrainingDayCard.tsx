@@ -57,39 +57,43 @@ export function TrainingDayCard({ date }: Props) {
 
   return (
     <>
-      <Card flush>
-        <DaySection
-          title="Séance"
-          onAdd={() => void navigate(trainingAddPath(date))}
-          isLoading={workouts === null}
-          rows={(session?.items ?? []).map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => openSheet(item.exerciseId)}
-                className={`${INSET_ROW_CLASS} flex-col py-1.5`}
-              >
-                <span className="max-w-full truncate text-sm font-semibold text-theme-800">
-                  {item.exerciseName}
-                </span>
-                <span className="max-w-full truncate text-xs text-theme-500">
-                  {describeValues(item)}
-                </span>
-              </button>
-            </li>
-          ))}
-        />
+      {/* The frame and the rows named apart for the crossfade of the day
+          (index.css): the frame stretches, the rows are clipped. */}
+      <Card flush className="[view-transition-name:journal-training]">
+        <div className="[view-transition-name:journal-training-rows]">
+          <DaySection
+            title="Séance"
+            onAdd={() => void navigate(trainingAddPath(date))}
+            isLoading={workouts === null}
+            rows={(session?.items ?? []).map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => openSheet(item.exerciseId)}
+                  className={`${INSET_ROW_CLASS} flex-col py-1.5`}
+                >
+                  <span className="max-w-full truncate text-sm font-semibold text-theme-800">
+                    {item.exerciseName}
+                  </span>
+                  <span className="max-w-full truncate text-xs text-theme-500">
+                    {describeValues(item)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          />
 
-        {workouts !== null && !session && lastBefore && (
-          <p className="-mt-1 px-5 pb-4 text-sm text-theme-600">
-            Dernière séance :{' '}
-            {formatSince(
-              startOfDay(lastBefore.performedOn).toISOString(),
-              startOfDay(day),
-            ).toLowerCase()}
-            .
-          </p>
-        )}
+          {workouts !== null && !session && lastBefore && (
+            <p className="-mt-1 px-5 pb-4 text-sm text-theme-600">
+              Dernière séance :{' '}
+              {formatSince(
+                startOfDay(lastBefore.performedOn).toISOString(),
+                startOfDay(day),
+              ).toLowerCase()}
+              .
+            </p>
+          )}
+        </div>
       </Card>
       <ExerciseGymSheet
         key={sheet.openCount}
