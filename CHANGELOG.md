@@ -4,6 +4,8 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-11-25
+
 ### Changed
 
 - The journal, the fitness tab and the favorite sessions read a long history of sessions about fifteen times faster.
