@@ -12,6 +12,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The back button that puts the keyboard away after typing a quantity in a sheet closes the sheet too, the value kept.
 - A row of the journal is saved as soon as its sheet closes, however it closes, without an « Enregistrer » button.
+- The tabs of the food page hide while a list scrolls down and come back as soon as it scrolls up, and another tab opens at the top of its list.
 
 ### Fixed
 

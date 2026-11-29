@@ -11,6 +11,7 @@ import { AddCircleButton } from '../components/ui/AddCircleButton';
 import { PillTabs } from '../components/ui/PillTabs';
 import type { FoodItem } from '../data/types/food';
 import { STORED } from '../hooks/stored';
+import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { useListQuery } from '../hooks/useQuery';
 import { prepareBarcodeScanner } from '../native/barcodeScanner';
 import { mealPath, recipePath } from '../routing/recipes';
@@ -27,10 +28,13 @@ const TAB_OPTIONS: { value: Tab; label: string }[] = [
 /**
  * Food page with four tabs: the food library, the library meals and the
  * recipes, each with its create and edit dialog or page, and the shopping
- * list.
+ * list. The tabs hide while a list scrolls down and come back as soon as it
+ * scrolls up; another tab starts at the top of its list.
  */
 export default function FoodPage() {
   const [activeTab, setActiveTab] = useState<Tab>('food');
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useHideOnScroll(tabsRef);
   const foods = useListQuery(STORED.foods);
   const foodUsage = useListQuery(STORED.foodUsage);
   const meals = useListQuery(STORED.libraryMeals);
@@ -60,15 +64,28 @@ export default function FoodPage() {
     sheetRef.current?.showModal();
   };
 
+  const changeTab = (tab: Tab) => {
+    setActiveTab(tab);
+    tabsRef.current?.closest('[data-tab-scroller]')?.scrollTo({ top: 0 });
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      <PillTabs
-        name="foodPageTab"
-        options={TAB_OPTIONS}
-        value={activeTab}
-        onChange={setActiveTab}
-        fill
-      />
+      {/* Laid out as before at rest; once scrolled, it sticks with 8 px of
+          the page above the tabs, its top padding gone under the edge, and
+          slides up out of sight while the list goes down. */}
+      <div
+        ref={tabsRef}
+        className="sticky -top-4 z-10 -mx-6 -mt-6 -mb-2 bg-theme-50 px-6 pt-6 pb-2 transition-transform duration-200 ease-out data-[hidden=true]:-translate-y-full"
+      >
+        <PillTabs
+          name="foodPageTab"
+          options={TAB_OPTIONS}
+          value={activeTab}
+          onChange={changeTab}
+          fill
+        />
+      </div>
 
       <FoodItemForm
         dialogRef={dialogRef}

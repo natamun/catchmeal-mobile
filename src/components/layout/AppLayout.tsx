@@ -86,6 +86,8 @@ export function AppLayout() {
               <div
                 key={path}
                 inert={index !== activeIndex}
+                // Found by the tab bar, to bring the page back to its top.
+                data-tab-scroller={path}
                 className={`${SCROLLER} w-full shrink-0`}
               >
                 <div className={PAGE}>
