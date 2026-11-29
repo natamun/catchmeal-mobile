@@ -157,6 +157,7 @@ describe('backup', () => {
     expect(backup.food_item).toHaveLength(2);
     expect(backup.recipe).toHaveLength(1);
     expect(backup.recipe_ingredient).toMatchObject([{ section: 'Fruits' }]);
+    expect(backup.batch).toMatchObject([{ kcal: 416 }]);
     expect(backup.recipe_step).toHaveLength(2);
     expect(backup.exercise).toContainEqual(
       expect.objectContaining({ notes: 'Siège cran 4' }),
@@ -320,6 +321,25 @@ describe('backup', () => {
         'SELECT batch_id FROM meal_item WHERE recipe_id IS NOT NULL',
       ),
     ).toEqual([{ batch_id: null }]);
+  });
+
+  it('gives the batches of a file from before their totals the values of their foods', async () => {
+    const old = structuredClone(backup);
+    old.format = 12;
+    for (const batch of old.batch!) {
+      delete batch.kcal;
+      delete batch.protein;
+      delete batch.carbs;
+      delete batch.fat;
+    }
+    const target = await freshDatabase();
+
+    await restoreBackup(target, parseBackup(asText(old)));
+
+    // The compote: 800 g of apples at 52 kcal and 14 g of carbs per 100 g.
+    const [leftover] = await listLeftovers(target);
+    expect(leftover.totals.kcal).toBeCloseTo(416);
+    expect(leftover.totals.carbs).toBeCloseTo(112);
   });
 
   it('turns the lean mass alert on when restoring a file from before it', async () => {

@@ -400,6 +400,19 @@ ALTER TABLE meal_item ADD COLUMN batch_id INTEGER REFERENCES batch (id) CHECK (b
 CREATE INDEX meal_item_batch ON meal_item (batch_id);
 `;
 
+/**
+ * A batch keeps the calories and macros of the day it was cooked, so editing
+ * a food later leaves its leftovers as they were. The batches cooked so far
+ * take the values their foods have now.
+ */
+const BATCH_TOTALS_V17 = `
+ALTER TABLE batch ADD COLUMN kcal REAL CHECK (kcal >= 0);
+ALTER TABLE batch ADD COLUMN protein REAL CHECK (protein >= 0);
+ALTER TABLE batch ADD COLUMN carbs REAL CHECK (carbs >= 0);
+ALTER TABLE batch ADD COLUMN fat REAL CHECK (fat >= 0);
+UPDATE batch SET kcal = (SELECT COALESCE(SUM(f.kcal * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), protein = (SELECT COALESCE(SUM(f.protein * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), carbs = (SELECT COALESCE(SUM(f.carbs * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), fat = (SELECT COALESCE(SUM(f.fat * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id);
+`;
+
 /** Every schema step, oldest first. A new step is added at the end. */
 export const MIGRATIONS: Migration[] = [
   { version: 1, sql: SCHEMA_V1 },
@@ -418,6 +431,7 @@ export const MIGRATIONS: Migration[] = [
   { version: 14, sql: RECIPE_SECTIONS_V14 },
   { version: 15, sql: EXERCISE_NOTES_V15 },
   { version: 16, sql: BATCHES_V16 },
+  { version: 17, sql: BATCH_TOTALS_V17 },
 ];
 
 /**

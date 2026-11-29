@@ -191,6 +191,29 @@ export function totalsOf(ingredients: ScaledFood[]): Nutrition {
 }
 
 /**
+ * The calories and macros of ingredients, from the values their foods have
+ * now.
+ */
+export async function ingredientTotals(
+  tx: Executor,
+  ingredients: Ingredient[],
+): Promise<Nutrition> {
+  const ids = [...new Set(ingredients.map(({ foodItemId }) => foodItemId))];
+  const values = await tx.query<Omit<ScaledFood, 'quantity'> & { id: number }>(
+    `SELECT id, base_quantity, kcal, protein, carbs, fat FROM food_item
+     WHERE id IN (${ids.map(() => '?').join(', ')})`,
+    ids,
+  );
+  const foodById = new Map(values.map((food) => [food.id, food]));
+  return totalsOf(
+    ingredients.map((item) => ({
+      ...foodById.get(item.foodItemId)!,
+      quantity: item.quantity,
+    })),
+  );
+}
+
+/**
  * Reads recipes with their ingredients and steps, sorted by name, the three
  * queries in one turn.
  */

@@ -1,13 +1,11 @@
 import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
-import { groupBy } from './groupBy';
 import {
   checkIngredients,
+  ingredientTotals,
   loggableRecipes,
   RECIPE_LIMITS,
-  totalsOf,
   type Ingredient,
-  type ScaledFood,
 } from './recipes';
 import type { Batch, CookInput } from './types/recipe';
 import { checkDateOnly, checkNumber } from './validation';
@@ -24,38 +22,25 @@ interface BatchRow {
   servings: number;
   adapted: number;
   discarded: number;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
   logged: number;
-}
-
-interface BatchIngredientRow extends ScaledFood {
-  batch_id: number;
 }
 
 const LOGGED = `(SELECT COALESCE(SUM(quantity), 0) FROM meal_item WHERE batch_id = b.id)`;
 const FROM = 'FROM batch b JOIN recipe r ON r.id = b.recipe_id';
 
-/**
- * Reads batches with their totals, the newest cooked first, both queries in
- * one turn.
- */
+/** Reads batches with their totals, the newest cooked first. */
 async function readBatches(db: Executor, where: string, params: SqlValue[]) {
-  const { batches, ingredients } = await db.read(async (tx) => ({
-    batches: await tx.query<BatchRow>(
-      `SELECT b.id, b.recipe_id, r.name, b.cooked_on, b.servings, b.adapted, b.discarded,
-              ${LOGGED} AS logged
-       ${FROM} WHERE ${where}
-       ORDER BY b.cooked_on DESC, b.id DESC`,
-      params,
-    ),
-    ingredients: await tx.query<BatchIngredientRow>(
-      `SELECT i.batch_id, i.quantity, f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
-       FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id
-       WHERE i.batch_id IN (SELECT b.id ${FROM} WHERE ${where})`,
-      params,
-    ),
-  }));
-
-  const ingredientsOf = groupBy(ingredients, (item) => item.batch_id);
+  const batches = await db.query<BatchRow>(
+    `SELECT b.id, b.recipe_id, r.name, b.cooked_on, b.servings, b.adapted, b.discarded,
+            b.kcal, b.protein, b.carbs, b.fat, ${LOGGED} AS logged
+     ${FROM} WHERE ${where}
+     ORDER BY b.cooked_on DESC, b.id DESC`,
+    params,
+  );
   return batches.map((batch): Batch => ({
     id: batch.id,
     recipeId: batch.recipe_id,
@@ -65,7 +50,12 @@ async function readBatches(db: Executor, where: string, params: SqlValue[]) {
     remaining: Math.max(0, batch.servings - batch.logged),
     adapted: batch.adapted === 1,
     discarded: batch.discarded === 1,
-    totals: totalsOf(ingredientsOf.get(batch.id) ?? []),
+    totals: {
+      kcal: batch.kcal,
+      protein: batch.protein,
+      carbs: batch.carbs,
+      fat: batch.fat,
+    },
   }));
 }
 
@@ -112,8 +102,9 @@ function sameIngredients(a: Ingredient[], b: Ingredient[]) {
 
 /**
  * Stores a batch of a recipe cooked on `cookedOn`: a copy of the recipe, or
- * `cook`, its servings and ingredients changed for this time. Returns its id.
- * The recipe must be one a journal line can take.
+ * `cook`, its servings and ingredients changed for this time, with the
+ * calories and macros its foods have today. Returns its id. The recipe must
+ * be one a journal line can take.
  */
 export async function createBatch(
   tx: Executor,
@@ -142,10 +133,21 @@ export async function createBatch(
   }
   const adapted =
     servings !== recipe.servings || !sameIngredients(ingredients, own);
+  const totals = await ingredientTotals(tx, ingredients);
 
   const { lastId } = await tx.run(
-    'INSERT INTO batch (recipe_id, cooked_on, servings, adapted) VALUES (?, ?, ?, ?)',
-    [recipeId, cookedOn, servings, adapted ? 1 : 0],
+    `INSERT INTO batch (recipe_id, cooked_on, servings, adapted, kcal, protein, carbs, fat)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      recipeId,
+      cookedOn,
+      servings,
+      adapted ? 1 : 0,
+      totals.kcal,
+      totals.protein,
+      totals.carbs,
+      totals.fat,
+    ],
   );
   for (const [position, item] of ingredients.entries()) {
     await tx.run(

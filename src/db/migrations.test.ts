@@ -583,6 +583,37 @@ describe('migration 16', () => {
   });
 });
 
+describe('migration 17', () => {
+  it('gives the batches cooked so far the values of their foods', async () => {
+    const old = openMemoryDatabase();
+    await migrate(old, MIGRATIONS.slice(0, 16));
+    await old.run(
+      "INSERT INTO food_item (name, base_quantity, base_unit, kcal, protein, carbs, fat) VALUES ('Pâte', 100, 'GRAM', 200, 8, 40, 2)",
+    );
+    await old.run("INSERT INTO recipe (name, servings) VALUES ('Pizza', 4)");
+    await old.run(
+      "INSERT INTO batch (recipe_id, cooked_on, servings) VALUES (1, '2026-11-18', 4)",
+    );
+    await old.run(
+      'INSERT INTO batch_ingredient (batch_id, food_item_id, position, quantity) VALUES (1, 1, 0, 800)',
+    );
+    await old.run(
+      "INSERT INTO batch (recipe_id, cooked_on, servings) VALUES (1, '2026-11-19', 4)",
+    );
+
+    await migrate(old);
+
+    expect(
+      await old.query(
+        'SELECT kcal, protein, carbs, fat FROM batch ORDER BY id',
+      ),
+    ).toEqual([
+      { kcal: 1600, protein: 64, carbs: 320, fat: 16 },
+      { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+    ]);
+  });
+});
+
 describe('shopping_item', () => {
   it('refuses a line that is not one food with its quantity, once, or one text', async () => {
     const { lastId: foodId } = await insert('food_item', FOOD);

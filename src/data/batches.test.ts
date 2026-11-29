@@ -4,7 +4,7 @@ import type { Database } from '../db/database';
 import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { cookRecipe, discardBatch, listLeftovers } from './batches';
-import { createFoodItem } from './foodItems';
+import { createFoodItem, updateFoodItem } from './foodItems';
 import { createMeal, listMeals, replaceLoggedLines } from './meals';
 import { createRecipe, updateRecipe } from './recipes';
 import type { FoodItem } from './types/food';
@@ -141,6 +141,32 @@ describe('a recipe logged in the journal', () => {
       remaining: 3,
       totals: { kcal: 1600 },
     });
+  });
+});
+
+describe('a batch', () => {
+  it('keeps the values its foods had the day it was cooked', async () => {
+    await cookRecipe(db, pizza.id, withHam(), '2026-11-18');
+    await updateFoodItem(db, dough.id, food('Pâte à pizza', 300));
+
+    expect((await onlyLeftover()).totals).toEqual({
+      kcal: 1800,
+      protein: 100,
+      carbs: 0,
+      fat: 0,
+    });
+  });
+
+  it('gives a journal line from it the values of that day', async () => {
+    const leftover = await cookRecipe(db, pizza.id, withHam(), '2026-11-18');
+    await updateFoodItem(db, dough.id, food('Pâte à pizza', 300));
+
+    const meal = await createMeal(
+      db,
+      dinner([{ batchId: leftover.id, quantity: 1 }]),
+    );
+
+    expect(meal.items[0].kcal).toBe(450);
   });
 });
 

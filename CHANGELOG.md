@@ -8,6 +8,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - The journal shows the goals of the day shown, as they were that day, instead of today's goals.
 - A protein, carbs or fat goal changed alone is kept in the goal history.
+- A leftover keeps the calories of the day it was cooked when one of its foods is edited later.
 
 ## [0.15.1] - 2026-11-25
 

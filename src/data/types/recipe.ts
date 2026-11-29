@@ -115,6 +115,9 @@ export interface Batch {
   /** Its ingredients or servings differ from the recipe's. */
   adapted: boolean;
   discarded: boolean;
-  /** Calories and macros of the whole batch. */
+  /**
+   * Calories and macros of the whole batch, from the values its foods had
+   * the day it was cooked.
+   */
   totals: Nutrition;
 }

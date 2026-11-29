@@ -7,7 +7,7 @@ const APP = 'CatCHMeal';
  * Version of the file layout. A newer app keeps reading older files; an older
  * app refuses a newer file instead of guessing.
  */
-export const BACKUP_FORMAT = 12;
+export const BACKUP_FORMAT = 13;
 
 /** The format that added the fitness tables. */
 const FITNESS_FORMAT = 2;
@@ -24,6 +24,8 @@ const CARDIO_SETS_FORMAT = 9;
 // in an older file.
 /** The format that added the batches of a recipe and the leftovers. */
 const BATCHES_FORMAT = 12;
+/** The format that keeps the calories and macros of each batch. */
+const BATCH_TOTALS_FORMAT = 13;
 
 /** The stored columns of each table, in the order rows are restored. */
 const TABLES = {
@@ -77,7 +79,18 @@ const TABLES = {
     'section',
   ],
   recipe_step: ['id', 'recipe_id', 'position', 'instruction'],
-  batch: ['id', 'recipe_id', 'cooked_on', 'servings', 'adapted', 'discarded'],
+  batch: [
+    'id',
+    'recipe_id',
+    'cooked_on',
+    'servings',
+    'adapted',
+    'discarded',
+    'kcal',
+    'protein',
+    'carbs',
+    'fat',
+  ],
   batch_ingredient: [
     'id',
     'batch_id',
@@ -389,6 +402,21 @@ async function cardioIntoSets(tx: Executor) {
 }
 
 /**
+ * The totals of the batches of a file from before they were kept, as
+ * migration 17 does: from the values their foods have now.
+ */
+async function batchTotalsFromFoods(tx: Executor) {
+  const sum = (column: string) =>
+    `(SELECT COALESCE(SUM(f.${column} * (i.quantity / f.base_quantity)), 0)
+      FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id
+      WHERE i.batch_id = batch.id)`;
+  await tx.run(
+    `UPDATE batch SET kcal = ${sum('kcal')}, protein = ${sum('protein')},
+       carbs = ${sum('carbs')}, fat = ${sum('fat')}`,
+  );
+}
+
+/**
  * Replaces all the data of the app with the backup, in one transaction: when
  * one row breaks a rule of the database, nothing changes. A file from before
  * the fitness tab leaves the exercises and sessions as they are.
@@ -441,6 +469,12 @@ export async function restoreBackup(
         backup.format < CARDIO_SETS_FORMAT
       ) {
         await cardioIntoSets(tx);
+      }
+      if (
+        backup.format >= BATCHES_FORMAT &&
+        backup.format < BATCH_TOTALS_FORMAT
+      ) {
+        await batchTotalsFromFoods(tx);
       }
       for (const meal of backup.meal) {
         if (valueOf(meal, 'source_meal_id') !== null) {
