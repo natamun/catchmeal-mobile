@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode, type TouchEvent } from 'react';
 import { X } from 'lucide-react';
 
 import { IconButton } from './IconButton';
+import { SheetCloseContext } from './sheetContext';
 
 /** Pixels down before a touch becomes a drag of the sheet. */
 const SWIPE_START = 10;
@@ -28,7 +29,8 @@ interface BottomSheetProps {
  * button) stays in place and is the only part that drags the sheet; the content
  * under it only scrolls, so a long list never fights with the swipe. The
  * backdrop is only dimmed, like the dialogs': a blur under a sliding sheet
- * made the opening stutter on the phone.
+ * made the opening stutter on the phone. The content can close it too, as
+ * its × does, through SheetCloseContext.
  */
 export function BottomSheet({
   open,
@@ -125,7 +127,7 @@ export function BottomSheet({
           </div>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          {children}
+          <SheetCloseContext value={onClose}>{children}</SheetCloseContext>
         </div>
       </div>
     </dialog>

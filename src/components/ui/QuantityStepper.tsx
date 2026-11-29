@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useBlurOnKeyboardClose } from '../../hooks/useBlurOnKeyboardClose';
 import { parseDecimal, roundDecimals } from '../../utils/decimals';
 import { STEP_BUTTON_CLASS } from './buttonStyle';
+import { useSheetClose } from './sheetContext';
 
 /** The quantity as a number to type, in the unit it is shown in. */
 interface Typing {
@@ -26,7 +27,9 @@ interface QuantityStepperProps {
  * Buttons that change a quantity by -10, -1, +1 or +10 of its unit, around
  * its value, across the whole width. With `typing`, a tap on the value opens
  * the keyboard to type a large quantity at once: the field takes the whole
- * width meanwhile, and the buttons come back once it is done.
+ * width meanwhile, and the buttons come back once it is done. In a sheet,
+ * the back button that puts the keyboard away keeps the value typed and
+ * closes the sheet at once; the keyboard's enter key keeps the sheet open.
  */
 export function QuantityStepper({
   text,
@@ -36,7 +39,7 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  useBlurOnKeyboardClose(inputRef);
+  useBlurOnKeyboardClose(inputRef, useSheetClose());
 
   const stepButton = (delta: number, label: string) => (
     <button

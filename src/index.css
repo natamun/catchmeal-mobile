@@ -362,6 +362,17 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+/*
+ * After typing, the browser rings what gets the focus back, such as a row
+ * once its sheet closes with the back button. A finger needs no ring, and
+ * the fields show their focus with their own border.
+ */
+@media (pointer: coarse) {
+  :focus-visible {
+    outline: none;
+  }
+}
+
 .dialog-fade {
   opacity: 0;
   transition:
