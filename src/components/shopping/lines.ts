@@ -1,5 +1,5 @@
 import type { FoodItem } from '../../data/types/food';
-import type { Recipe } from '../../data/types/recipe';
+import { isTextIngredient, type Recipe } from '../../data/types/recipe';
 import type {
   ShoppingFoodInput,
   ShoppingItem,
@@ -65,19 +65,29 @@ export function shoppingText(lines: ShoppingLine[]) {
   ].join('\n');
 }
 
-/** The foods of a recipe to buy for `servings` servings. */
+/**
+ * The foods of a recipe to buy for `servings` servings, and its texts as
+ * they are written.
+ */
 export function recipeToShopping(
   recipe: Recipe,
   servings: number,
 ): ShoppingFoodInput[] {
-  return recipe.ingredients.map(({ foodItemId, quantity }) => ({
-    foodItemId,
-    // The smallest quantity kept, so a pinch never rounds down to nothing.
-    quantity: Math.max(
-      0.01,
-      roundDecimals(scaledQuantity(quantity, recipe.servings, servings), 2),
-    ),
-  }));
+  return recipe.ingredients.map((item) =>
+    isTextIngredient(item)
+      ? { label: item.label }
+      : {
+          foodItemId: item.foodItemId,
+          // The smallest quantity kept, so a pinch never rounds down to nothing.
+          quantity: Math.max(
+            0.01,
+            roundDecimals(
+              scaledQuantity(item.quantity, recipe.servings, servings),
+              2,
+            ),
+          ),
+        },
+  );
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   formToInput,
   newSection,
   newStep,
+  newTextLine,
   recipeToForm,
   validateRecipeForm,
   type RecipeForm,
@@ -70,6 +71,21 @@ describe('validateRecipeForm', () => {
       'ingredients',
     ],
     [
+      'texts without any food',
+      { ingredients: [newTextLine('Sel'), newTextLine('Poivre')] },
+      'ingredients',
+    ],
+    [
+      'over 50 ingredients, the texts counted',
+      {
+        ingredients: [
+          newFoodDraft(BISCUIT),
+          ...Array.from({ length: 50 }, () => newTextLine('Sel')),
+        ],
+      },
+      'ingredients',
+    ],
+    [
       'a section with no food under it, at the end',
       { ingredients: [newFoodDraft(BISCUIT), newSection('Crème')] },
       'sections',
@@ -87,6 +103,21 @@ describe('validateRecipeForm', () => {
     ],
   ])('refuses %s', (_, override, field) => {
     expect(validateRecipeForm(filled(override))).toHaveProperty(field);
+  });
+
+  it('accepts a section that holds only a text, and blank texts', () => {
+    expect(
+      validateRecipeForm(
+        filled({
+          ingredients: [
+            newFoodDraft(BISCUIT),
+            newTextLine('  '),
+            newSection('Garniture'),
+            newTextLine('Cacao'),
+          ],
+        }),
+      ),
+    ).toEqual({});
   });
 
   it('accepts named sections that each hold a food', () => {
@@ -152,6 +183,28 @@ describe('formToInput', () => {
   });
 });
 
+describe('formToInput with texts', () => {
+  it('keeps the texts trimmed in their section, the blank ones left out', () => {
+    const input = formToInput(
+      filled({
+        ingredients: [
+          newFoodDraft(BISCUIT),
+          newTextLine(' Sel '),
+          newTextLine('  '),
+          newSection('Garniture'),
+          newTextLine('Cacao'),
+        ],
+      }),
+    );
+
+    expect(input.ingredients).toEqual([
+      { foodItemId: 1, quantity: 12, section: null },
+      { label: 'Sel', section: null },
+      { label: 'Cacao', section: 'Garniture' },
+    ]);
+  });
+});
+
 describe('recipeToForm', () => {
   it('shows whole portions in portions and refills every field', () => {
     const recipe: Recipe = {
@@ -211,9 +264,52 @@ describe('recipeToForm', () => {
 
     expect(
       lines.map((line) =>
-        line.kind === 'section' ? line.name : line.quantity,
+        line.kind === 'section'
+          ? line.name
+          : line.kind === 'text'
+            ? line.text
+            : line.quantity,
       ),
     ).toEqual([12, 'Crème', 24, 36, 'Café', 48]);
+  });
+});
+
+const copyBase = (): Recipe => ({
+  id: 3,
+  name: 'Tiramisu',
+  servings: 6,
+  category: 'DESSERT',
+  prepMinutes: 30,
+  cooking: null,
+  notes: null,
+  ingredients: [],
+  steps: [],
+  totals: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  archived: false,
+});
+
+describe('recipeToForm with texts', () => {
+  it('gives each text its line, under its section', () => {
+    const lines = recipeToForm(
+      {
+        ...copyBase(),
+        ingredients: [
+          { id: 1, foodItemId: 1, quantity: 12, section: null },
+          { id: 2, label: 'Cacao', section: 'Garniture' },
+        ],
+      },
+      [BISCUIT],
+    ).ingredients;
+
+    expect(
+      lines.map((line) =>
+        line.kind === 'section'
+          ? line.name
+          : line.kind === 'text'
+            ? { text: line.text }
+            : line.quantity,
+      ),
+    ).toEqual([12, 'Garniture', { text: 'Cacao' }]);
   });
 });
 

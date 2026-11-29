@@ -11,8 +11,9 @@ export interface ShoppingItem {
   checked: boolean;
 }
 
-/** A food to buy. */
-export interface ShoppingFoodInput {
-  foodItemId: number;
-  quantity: number;
-}
+/**
+ * Something to buy: a food with its quantity, or a text such as a line of a
+ * recipe written freely ("sel, poivre").
+ */
+export type ShoppingFoodInput =
+  { foodItemId: number; quantity: number } | { label: string };

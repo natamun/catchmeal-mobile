@@ -91,8 +91,34 @@ describe('addFoodsToShopping', () => {
     ]);
   });
 
+  it('adds the texts in place, once each, back to buy if checked', async () => {
+    await addLabelToShopping(db, 'Sel');
+    const [salt] = await listShopping(db);
+    await setShoppingChecked(db, [salt.id], true);
+
+    const list = await addFoodsToShopping(db, [
+      line(rice.id, 300),
+      { label: ' sel ' },
+      { label: 'Coriandre' },
+      { label: 'coriandre' },
+    ]);
+
+    expect(
+      list.map(({ foodItemId, label, checked }) => [
+        foodItemId ?? label,
+        checked,
+      ]),
+    ).toEqual([
+      ['Sel', false],
+      [rice.id, false],
+      ['Coriandre', false],
+    ]);
+  });
+
   it.each([
     ['nothing', []],
+    ['a blank text', [{ label: '  ' }]],
+    ['a text over 120 characters', [{ label: 'a'.repeat(121) }]],
     ['a zero quantity', [{ foodItemId: 1, quantity: 0 }]],
     ['a quantity with 3 decimals', [{ foodItemId: 1, quantity: 1.234 }]],
     ['an unknown food', [{ foodItemId: 999, quantity: 10 }]],

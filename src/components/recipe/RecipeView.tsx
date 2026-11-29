@@ -2,7 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 
 import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
-import type { Recipe } from '../../data/types/recipe';
+import { isTextIngredient, type Recipe } from '../../data/types/recipe';
 import { STEP_BUTTON_CLASS } from '../ui/buttonStyle';
 import { Card } from '../ui/Card';
 import { KcalPill, MacroBadges } from '../ui/MacroSummary';
@@ -101,6 +101,15 @@ export function IngredientRows({
           )}
           <ul className="divide-y divide-theme-100">
             {items.map((item) => {
+              if (isTextIngredient(item)) {
+                return (
+                  <li key={item.id} className="py-2">
+                    <span className="text-sm font-medium text-theme-800">
+                      {item.label}
+                    </span>
+                  </li>
+                );
+              }
               const food = foodItems.find(({ id }) => id === item.foodItemId);
               return (
                 <li key={item.id} className="flex items-center gap-3 py-2">

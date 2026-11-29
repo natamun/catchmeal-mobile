@@ -4,6 +4,7 @@ import { DataError } from './errors';
 import { groupBy } from './groupBy';
 import { nutritionFor, sumNutrition } from './nutrition';
 import {
+  isTextIngredient,
   RECIPE_CATEGORIES,
   type Nutrition,
   type Recipe,
@@ -31,6 +32,8 @@ export const RECIPE_LIMITS = {
   steps: 30,
   ingredients: 50,
   section: 60,
+  /** Of a line written freely, such as "sel, poivre". */
+  label: 120,
   /** Of one ingredient, in the food's unit. */
   quantity: 10000,
 } as const;
@@ -56,27 +59,43 @@ export interface ScaledFood {
   fat: number;
 }
 
-/** An ingredient with the values of its food, to compute the totals. */
+/**
+ * A line of a recipe with the values of its food, to compute the totals; a
+ * text has no food, so no quantity and no values.
+ */
 interface IngredientRow {
   id: number;
   recipe_id: number;
-  food_item_id: number;
-  quantity: number;
+  food_item_id: number | null;
+  label: string | null;
+  quantity: number | null;
   section: string | null;
-  base_quantity: number;
-  kcal: number;
-  protein: number;
-  carbs: number;
-  fat: number;
+  base_quantity: number | null;
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
 }
+
+/** A row of a food line: a text has no values. */
+const isFoodRow = (row: IngredientRow): row is IngredientRow & ScaledFood =>
+  row.food_item_id !== null;
 
 interface StepRow {
   recipe_id: number;
   instruction: string;
 }
 
-/** An ingredient checked and cleaned. */
-export type Ingredient = Required<RecipeInput['ingredients'][number]>;
+/** A line of a recipe checked and cleaned: a food or a text. */
+export type Ingredient =
+  | { foodItemId: number; quantity: number; section: string | null }
+  | { label: string; section: string | null };
+
+/** The lines that are foods, the texts left out. */
+export const foodIngredients = <T extends object>(items: readonly T[]) =>
+  items.filter(
+    (item): item is Exclude<T, { label: string }> => !isTextIngredient(item),
+  );
 
 /** The fields of a recipe checked and cleaned, its ingredients apart. */
 function validateRecipe(input: RecipeInput) {
@@ -116,48 +135,92 @@ function validateRecipe(input: RecipeInput) {
   };
 }
 
+/** A line checked and cleaned: a text, or a food with its quantity. */
+function checkIngredient(item: unknown): Ingredient {
+  if (typeof item !== 'object' || item === null) {
+    throw new DataError('Valeur invalide : ingrédient.');
+  }
+  const line = item as Partial<
+    Record<'foodItemId' | 'quantity' | 'label' | 'section', unknown>
+  >;
+  const section = checkOptionalText(
+    line.section,
+    'section',
+    RECIPE_LIMITS.section,
+  );
+  if (line.label !== undefined) {
+    if (line.foodItemId !== undefined || line.quantity !== undefined) {
+      throw new DataError(
+        'Un ingrédient est un aliment ou un texte, pas les deux.',
+      );
+    }
+    return {
+      label: checkText(line.label, 'ingrédient', RECIPE_LIMITS.label),
+      section,
+    };
+  }
+  return {
+    foodItemId: checkNumber(line.foodItemId, 'aliment', {
+      min: 0,
+      exclusive: true,
+      integer: true,
+    }),
+    quantity: checkNumber(line.quantity, 'quantité', {
+      min: 0,
+      exclusive: true,
+      max: RECIPE_LIMITS.quantity,
+    }),
+    section,
+  };
+}
+
 /**
- * Checks the ingredients: foods of the library, not archived, unless this
- * recipe already holds them (editing it, or cooking it, must keep working).
+ * Checks the ingredients: at least one food, the foods of the library and
+ * not archived, unless this recipe already holds them (editing it, or cooking
+ * it, must keep working), and any texts beside them.
  */
 export async function checkIngredients(
   tx: Executor,
   ingredients: unknown,
   recipeId: number | null,
 ): Promise<Ingredient[]> {
-  if (!Array.isArray(ingredients) || ingredients.length === 0) {
-    throw new DataError('La recette doit contenir au moins un ingrédient.');
+  if (!Array.isArray(ingredients)) {
+    throw new DataError('Valeur invalide : ingrédients.');
   }
   if (ingredients.length > RECIPE_LIMITS.ingredients) {
     throw new DataError(
       `${RECIPE_LIMITS.ingredients} ingrédients maximum par recette.`,
     );
   }
-  const lines = (ingredients as Ingredient[]).map((item) => ({
-    foodItemId: checkNumber(item.foodItemId, 'aliment', {
-      min: 0,
-      exclusive: true,
-      integer: true,
-    }),
-    quantity: checkNumber(item.quantity, 'quantité', {
-      min: 0,
-      exclusive: true,
-      max: RECIPE_LIMITS.quantity,
-    }),
-    section: checkOptionalText(item.section, 'section', RECIPE_LIMITS.section),
-  }));
+  const lines = ingredients.map(checkIngredient);
+  const foods = foodIngredients(lines);
+  if (foods.length === 0) {
+    throw new DataError(
+      'La recette doit contenir au moins un aliment de la bibliothèque.',
+    );
+  }
 
-  const ids = [...new Set(lines.map(({ foodItemId }) => foodItemId))];
-  const foods = await tx.query<{ id: number }>(
+  const ids = [...new Set(foods.map(({ foodItemId }) => foodItemId))];
+  const found = await tx.query<{ id: number }>(
     `SELECT id FROM food_item
      WHERE id IN (${ids.map(() => '?').join(', ')})
        AND (archived = 0 OR EXISTS (SELECT 1 FROM recipe_ingredient WHERE food_item_id = food_item.id AND recipe_id = ?))`,
     [...ids, recipeId],
   );
-  if (foods.length !== ids.length) {
+  if (found.length !== ids.length) {
     throw new DataError("Un des aliments n'existe plus.");
   }
   return lines;
+}
+
+/**
+ * The food, label and quantity columns of a line, in this order: a food has
+ * no label, a text no food and no quantity.
+ */
+export function ingredientColumns(item: Ingredient) {
+  return isTextIngredient(item)
+    ? ([null, item.label, null] as const)
+    : ([item.foodItemId, null, item.quantity] as const);
 }
 
 async function insertParts(
@@ -168,9 +231,9 @@ async function insertParts(
 ) {
   for (const [position, item] of ingredients.entries()) {
     await tx.run(
-      `INSERT INTO recipe_ingredient (recipe_id, food_item_id, position, quantity, section)
-       VALUES (?, ?, ?, ?, ?)`,
-      [recipeId, item.foodItemId, position, item.quantity, item.section],
+      `INSERT INTO recipe_ingredient (recipe_id, food_item_id, label, quantity, position, section)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [recipeId, ...ingredientColumns(item), position, item.section],
     );
   }
   for (const [position, instruction] of steps.entries()) {
@@ -192,13 +255,14 @@ export function totalsOf(ingredients: ScaledFood[]): Nutrition {
 
 /**
  * The calories and macros of ingredients, from the values their foods have
- * now.
+ * now; a text counts for nothing.
  */
 export async function ingredientTotals(
   tx: Executor,
   ingredients: Ingredient[],
 ): Promise<Nutrition> {
-  const ids = [...new Set(ingredients.map(({ foodItemId }) => foodItemId))];
+  const foods = foodIngredients(ingredients);
+  const ids = [...new Set(foods.map(({ foodItemId }) => foodItemId))];
   const values = await tx.query<Omit<ScaledFood, 'quantity'> & { id: number }>(
     `SELECT id, base_quantity, kcal, protein, carbs, fat FROM food_item
      WHERE id IN (${ids.map(() => '?').join(', ')})`,
@@ -206,7 +270,7 @@ export async function ingredientTotals(
   );
   const foodById = new Map(values.map((food) => [food.id, food]));
   return totalsOf(
-    ingredients.map((item) => ({
+    foods.map((item) => ({
       ...foodById.get(item.foodItemId)!,
       quantity: item.quantity,
     })),
@@ -225,9 +289,9 @@ async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
       params,
     ),
     ingredients: await tx.query<IngredientRow>(
-      `SELECT i.id, i.recipe_id, i.food_item_id, i.quantity, i.section,
+      `SELECT i.id, i.recipe_id, i.food_item_id, i.label, i.quantity, i.section,
               f.base_quantity, f.kcal, f.protein, f.carbs, f.fat
-       FROM recipe_ingredient i JOIN food_item f ON f.id = i.food_item_id
+       FROM recipe_ingredient i LEFT JOIN food_item f ON f.id = i.food_item_id
        WHERE i.recipe_id IN (SELECT id FROM recipe WHERE ${where})
        ORDER BY i.position, i.id`,
       params,
@@ -253,14 +317,18 @@ async function readRecipes(db: Executor, where: string, params: SqlValue[]) {
         prepMinutes: recipe.prep_minutes,
         cooking: recipe.cooking,
         notes: recipe.notes,
-        ingredients: own.map((item) => ({
-          id: item.id,
-          foodItemId: item.food_item_id,
-          quantity: item.quantity,
-          section: item.section,
-        })),
+        ingredients: own.map((item) =>
+          item.label !== null
+            ? { id: item.id, label: item.label, section: item.section }
+            : {
+                id: item.id,
+                foodItemId: item.food_item_id!,
+                quantity: item.quantity!,
+                section: item.section,
+              },
+        ),
         steps: (stepsOf.get(recipe.id) ?? []).map((step) => step.instruction),
-        totals: totalsOf(own),
+        totals: totalsOf(own.filter(isFoodRow)),
         archived: recipe.archived === 1,
       };
     })

@@ -413,6 +413,47 @@ ALTER TABLE batch ADD COLUMN fat REAL CHECK (fat >= 0);
 UPDATE batch SET kcal = (SELECT COALESCE(SUM(f.kcal * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), protein = (SELECT COALESCE(SUM(f.protein * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), carbs = (SELECT COALESCE(SUM(f.carbs * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id), fat = (SELECT COALESCE(SUM(f.fat * (i.quantity / f.base_quantity)), 0) FROM batch_ingredient i JOIN food_item f ON f.id = i.food_item_id WHERE i.batch_id = batch.id);
 `;
 
+/**
+ * A line of a recipe, or of a batch, can be a text written freely ("sel,
+ * poivre") instead of a food: a label without a quantity, counted for no
+ * calories. Both tables are rebuilt, as SQLite cannot loosen a NOT NULL.
+ */
+const TEXT_INGREDIENTS_V18 = `
+CREATE TABLE recipe_ingredient_v18 (
+  id INTEGER PRIMARY KEY,
+  recipe_id INTEGER NOT NULL REFERENCES recipe (id) ON DELETE CASCADE,
+  food_item_id INTEGER REFERENCES food_item (id),
+  label TEXT CHECK (label IS NULL OR length(trim(label)) BETWEEN 1 AND 120),
+  position INTEGER NOT NULL CHECK (position >= 0),
+  quantity REAL CHECK (quantity > 0),
+  section TEXT CHECK (section IS NULL OR length(trim(section)) BETWEEN 1 AND 60),
+  CHECK ((food_item_id IS NULL) <> (label IS NULL)),
+  CHECK ((food_item_id IS NULL) = (quantity IS NULL))
+) STRICT;
+INSERT INTO recipe_ingredient_v18 (id, recipe_id, food_item_id, position, quantity, section) SELECT id, recipe_id, food_item_id, position, quantity, section FROM recipe_ingredient;
+DROP TABLE recipe_ingredient;
+ALTER TABLE recipe_ingredient_v18 RENAME TO recipe_ingredient;
+CREATE INDEX recipe_ingredient_recipe ON recipe_ingredient (recipe_id);
+CREATE INDEX recipe_ingredient_food_item ON recipe_ingredient (food_item_id);
+
+CREATE TABLE batch_ingredient_v18 (
+  id INTEGER PRIMARY KEY,
+  batch_id INTEGER NOT NULL REFERENCES batch (id) ON DELETE CASCADE,
+  food_item_id INTEGER REFERENCES food_item (id),
+  label TEXT CHECK (label IS NULL OR length(trim(label)) BETWEEN 1 AND 120),
+  position INTEGER NOT NULL CHECK (position >= 0),
+  quantity REAL CHECK (quantity > 0),
+  section TEXT CHECK (section IS NULL OR length(trim(section)) BETWEEN 1 AND 60),
+  CHECK ((food_item_id IS NULL) <> (label IS NULL)),
+  CHECK ((food_item_id IS NULL) = (quantity IS NULL))
+) STRICT;
+INSERT INTO batch_ingredient_v18 (id, batch_id, food_item_id, position, quantity, section) SELECT id, batch_id, food_item_id, position, quantity, section FROM batch_ingredient;
+DROP TABLE batch_ingredient;
+ALTER TABLE batch_ingredient_v18 RENAME TO batch_ingredient;
+CREATE INDEX batch_ingredient_batch ON batch_ingredient (batch_id);
+CREATE INDEX batch_ingredient_food_item ON batch_ingredient (food_item_id);
+`;
+
 /** Every schema step, oldest first. A new step is added at the end. */
 export const MIGRATIONS: Migration[] = [
   { version: 1, sql: SCHEMA_V1 },
@@ -432,6 +473,7 @@ export const MIGRATIONS: Migration[] = [
   { version: 15, sql: EXERCISE_NOTES_V15 },
   { version: 16, sql: BATCHES_V16 },
   { version: 17, sql: BATCH_TOTALS_V17 },
+  { version: 18, sql: TEXT_INGREDIENTS_V18 },
 ];
 
 /**

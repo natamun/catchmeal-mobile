@@ -208,6 +208,46 @@ describe('a recipe adapted this time', () => {
     expect((await onlyLeftover()).adapted).toBe(false);
   });
 
+  it('keeps the texts of the recipe and is marked adapted when one changed', async () => {
+    const salted = await updateRecipe(db, pizza.id, {
+      name: 'Pizza',
+      servings: 4,
+      category: 'MAIN',
+      prepMinutes: null,
+      cooking: null,
+      notes: null,
+      ingredients: [
+        { foodItemId: dough.id, quantity: 800 },
+        { label: 'Origan' },
+      ],
+      steps: [],
+    });
+    const cook = (label: string) => ({
+      servings: 4,
+      ingredients: [{ foodItemId: dough.id, quantity: 800 }, { label }],
+    });
+
+    const same = await cookRecipe(db, salted.id, cook('Origan'), '2026-11-18');
+    const other = await cookRecipe(
+      db,
+      salted.id,
+      cook('Basilic'),
+      '2026-11-18',
+    );
+
+    expect([same.adapted, other.adapted]).toEqual([false, true]);
+    expect(same.totals.kcal).toBe(1600);
+    expect(
+      await db.query(
+        'SELECT food_item_id, label, quantity FROM batch_ingredient WHERE batch_id = ? ORDER BY position',
+        [same.id],
+      ),
+    ).toEqual([
+      { food_item_id: dough.id, label: null, quantity: 800 },
+      { food_item_id: null, label: 'Origan', quantity: null },
+    ]);
+  });
+
   it('is marked adapted when only its servings changed', async () => {
     await createMeal(
       db,

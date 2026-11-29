@@ -13,8 +13,10 @@ import {
   emptyRecipeForm,
   linesOf,
   newStep,
+  newTextLine,
   withSections,
   type RecipeForm,
+  type SectionedItem,
 } from './recipeForm';
 
 const UNIT_WORDS = { GRAM: 'g', MILLILITER: 'ml', PIECE: 'pièces' } as const;
@@ -34,8 +36,8 @@ const INGREDIENTS_SLOT = '\u0000ingredients';
 
 /**
  * The recipe being written as the JSON the import reads back: each
- * ingredient by its number in the library, with its name to stay readable.
- * A new recipe gives the same fields, empty.
+ * ingredient by its number in the library, with its name to stay readable,
+ * or as a text. A new recipe gives the same fields, empty.
  */
 export function formToJson(form: RecipeForm) {
   const prep = form.prepMinutes.trim();
@@ -46,17 +48,22 @@ export function formToJson(form: RecipeForm) {
     prepMinutes: /^\d+$/.test(prep) ? Number(prep) : null,
     cooking: form.cooking.trim() || null,
     notes: form.notes.trim() || null,
-    ingredients: withSections(form.ingredients).flatMap(({ item, section }) =>
-      item.kind === 'food'
-        ? [
-            {
-              foodId: item.foodItem.id,
-              name: item.foodItem.name,
-              quantity: item.quantity,
-              section,
-            },
-          ]
-        : [],
+    ingredients: withSections(form.ingredients).flatMap(
+      ({ item, section }): Record<string, unknown>[] => {
+        if (item.kind === 'text') {
+          const text = item.text.trim();
+          return text === '' ? [] : [{ text, section }];
+        }
+        if (item.kind !== 'food') return [];
+        return [
+          {
+            foodId: item.foodItem.id,
+            name: item.foodItem.name,
+            quantity: item.quantity,
+            section,
+          },
+        ];
+      },
     ),
     steps: form.steps.map(({ text }) => text.trim()).filter(Boolean),
   };
@@ -102,6 +109,7 @@ export function buildExportText(form: RecipeForm, foodItems: FoodItem[]) {
       '- Chaque ingrédient prend un aliment de ma liste ci-dessous : son numéro dans "foodId", son nom dans "name".',
       `- "quantity" : la quantité pour toute la recette, dans l'unité de l'aliment (g, ml ou nombre de pièces), au plus ${RECIPE_LIMITS.quantity}.`,
       '- Un ingrédient absent de ma liste : "foodId": null, avec son nom. Je l\'ajouterai moi-même.',
+      `- Ce qui ne compte pas dans les calories (sel, poivre, épices, eau) peut s'écrire en texte, sans aliment ni quantité : { "text": "sel, poivre", "section": null } (${RECIPE_LIMITS.label} caractères au plus).`,
       `- "section" : la partie de la recette où va l'ingrédient, par exemple "Poulet" ou "Sauce" (${RECIPE_LIMITS.section} caractères au plus), ou null si la recette n'a pas de parties. Les ingrédients d'une même section se suivent.`,
       `- "servings" : nombre entier de portions, de 1 à ${RECIPE_LIMITS.servings}.`,
       `- "category" : une valeur parmi ${categories}, ou null.`,
@@ -150,13 +158,16 @@ function readObject(text: string): unknown {
   }
 }
 
+/** The ingredients of one section as read: foods by number, and texts. */
+type ReadLine = { foodId: number; total: number } | { text: string };
+
 /**
  * Reads the JSON an AI wrote from buildExportText into a recipe form, to be
  * reviewed and saved like a typed one (validateRecipeForm still applies).
  * Ingredients are matched by their number in the library; an unknown one is
- * listed in `missing`, a bad quantity in `warnings`. Lines of the same food
- * in the same section are added up; the foods of a section are gathered
- * where it first appears.
+ * listed in `missing`, a bad quantity in `warnings`; a text is kept as it is
+ * written. Lines of the same food in the same section are added up; the
+ * ingredients of a section are gathered where it first appears.
  */
 export function parseRecipeImport(
   text: string,
@@ -219,11 +230,22 @@ export function parseRecipeImport(
   const active = new Map(
     foodItems.filter((food) => !food.archived).map((food) => [food.id, food]),
   );
-  // Keyed by section, then by food, both in the order they first appear.
-  const sections = new Map<string | null, Map<number, number>>();
+  // Keyed by section, in the order they first appear.
+  const sections = new Map<string | null, ReadLine[]>();
+  const sectionOf = (value: unknown) => {
+    const section = cut(value, RECIPE_LIMITS.section, 'Une section') || null;
+    const read = sections.get(section) ?? [];
+    sections.set(section, read);
+    return read;
+  };
   const lines = Array.isArray(data.ingredients) ? data.ingredients : [];
   for (const line of lines) {
     if (!isRecord(line)) continue;
+    if (line.text !== undefined && line.foodId === undefined) {
+      const written = cut(line.text, RECIPE_LIMITS.label, 'Un texte');
+      if (written !== '') sectionOf(line.section).push({ text: written });
+      continue;
+    }
     const name = textOf(line.name);
     const food =
       typeof line.foodId === 'number' ? active.get(line.foodId) : undefined;
@@ -240,19 +262,22 @@ export function parseRecipeImport(
       warnings.push(`Quantité invalide pour ${food.name}, ingrédient ignoré`);
       continue;
     }
-    const section =
-      cut(line.section, RECIPE_LIMITS.section, 'Une section') || null;
-    const foods = sections.get(section) ?? new Map<number, number>();
-    sections.set(section, foods);
-    foods.set(food.id, (foods.get(food.id) ?? 0) + quantity);
+    const read = sectionOf(line.section);
+    const same = read.find(
+      (item): item is Extract<ReadLine, { foodId: number }> =>
+        'foodId' in item && item.foodId === food.id,
+    );
+    if (same) same.total += quantity;
+    else read.push({ foodId: food.id, total: quantity });
   }
 
   form.ingredients = linesOf(
-    [...sections].flatMap(([section, foods]) =>
-      [...foods].map(([id, total]) => {
-        const foodItem = active.get(id)!;
+    [...sections].flatMap(([section, read]) =>
+      read.map((line): SectionedItem => {
+        if ('text' in line) return { item: newTextLine(line.text), section };
+        const foodItem = active.get(line.foodId)!;
         const quantity = roundDecimals(
-          Math.min(total, RECIPE_LIMITS.quantity),
+          Math.min(line.total, RECIPE_LIMITS.quantity),
           2,
         );
         const item: MealItemDraft = {

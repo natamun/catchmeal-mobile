@@ -15,6 +15,7 @@ import { FlowFooter } from '../layout/FlowFooter';
 import { newFoodDraft } from '../meal/draft';
 import { draftRow } from '../meal/draftRow';
 import {
+  INSET_ROW_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from '../ui/buttonStyle';
@@ -24,6 +25,7 @@ import { LABEL_CLASS } from '../ui/fieldStyle';
 import { Input } from '../ui/Input';
 import { MacroSummary } from '../ui/MacroSummary';
 import { RemoveIconButton } from '../ui/RemoveIconButton';
+import { isSameName } from '../ui/search';
 import { SearchPicker } from '../ui/SearchPicker';
 import { SelectDropdown } from '../ui/SelectDropdown';
 import { SortableList } from '../ui/SortableList';
@@ -33,8 +35,10 @@ import {
   formPerServing,
   isEmptySection,
   isSection,
+  isTextLine,
   newSection,
   newStep,
+  newTextLine,
   type IngredientLine,
   type SectionDraft,
 } from './recipeForm';
@@ -130,46 +134,57 @@ export function InfoFields({ editor }: PartProps) {
   );
 }
 
-const SECTION_INPUT_CLASS =
-  'h-11 min-w-0 flex-1 rounded-none border-b border-transparent bg-transparent px-1 text-base font-semibold text-theme-500 outline-none placeholder:font-normal placeholder:text-theme-400 focus:border-theme-400 data-[invalid=true]:border-red-400';
+const LINE_INPUT_CLASS =
+  'h-11 min-w-0 flex-1 rounded-none border-b border-transparent bg-transparent px-1 text-base outline-none placeholder:font-normal placeholder:text-theme-400 focus:border-theme-400 data-[invalid=true]:border-red-400';
 
-interface SectionTitleProps {
-  section: SectionDraft;
-  invalid: boolean;
-  autoFocus: boolean;
-  onRename: (name: string) => void;
+interface LineInputProps {
+  value: string;
+  /** What the field is, for screen readers: "Nom de la section". */
+  label: string;
+  placeholder: string;
+  maxLength: number;
+  /** The look of the text: a section title or an ingredient. */
+  className: string;
+  /** What the cross removes: "la section". */
+  removeLabel: string;
+  invalid?: boolean;
+  autoFocus?: boolean;
+  onChange: (value: string) => void;
   onRemove: () => void;
 }
 
 /**
- * A section title among the ingredients, written as plain text in the
- * accent colour. While it is typed, a check (or the keyboard's enter key)
- * ends the typing; otherwise a cross removes the title, its foods joining
- * the section above.
+ * A line of the ingredients typed in place, as plain text: a section title
+ * or an ingredient written freely. While it is typed, a check (or the
+ * keyboard's enter key) ends the typing; otherwise a cross removes the line.
  */
-function SectionTitle({
-  section,
-  invalid,
-  autoFocus,
-  onRename,
+function LineInput({
+  value,
+  label,
+  placeholder,
+  maxLength,
+  className,
+  removeLabel,
+  invalid = false,
+  autoFocus = false,
+  onChange,
   onRemove,
-}: SectionTitleProps) {
+}: LineInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isTyping, setIsTyping] = useState(false);
-  const label = section.name.trim() || 'la section';
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <input
         ref={inputRef}
         type="text"
-        aria-label="Nom de la section"
-        placeholder="Nom de la section, ex : Sauce"
-        maxLength={RECIPE_LIMITS.section}
-        value={section.name}
+        aria-label={label}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        value={value}
         autoFocus={autoFocus}
         enterKeyHint="done"
-        onChange={(e) => onRename(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         onFocus={() => setIsTyping(true)}
         onBlur={() => setIsTyping(false)}
         onKeyDown={(e) => {
@@ -177,7 +192,7 @@ function SectionTitle({
         }}
         data-invalid={invalid}
         autoComplete="off"
-        className={SECTION_INPUT_CLASS}
+        className={`${LINE_INPUT_CLASS} ${className}`}
       />
       {isTyping ? (
         <button
@@ -192,18 +207,55 @@ function SectionTitle({
           <Check className="h-4 w-4" />
         </button>
       ) : (
-        <RemoveIconButton label={`Retirer ${label}`} onClick={onRemove} />
+        <RemoveIconButton label={`Retirer ${removeLabel}`} onClick={onRemove} />
       )}
     </div>
   );
 }
 
+interface SectionTitleProps {
+  section: SectionDraft;
+  invalid: boolean;
+  autoFocus: boolean;
+  onRename: (name: string) => void;
+  onRemove: () => void;
+}
+
+/**
+ * A section title among the ingredients, in the accent colour. Removing it
+ * moves its ingredients to the section above.
+ */
+function SectionTitle({
+  section,
+  invalid,
+  autoFocus,
+  onRename,
+  onRemove,
+}: SectionTitleProps) {
+  return (
+    <LineInput
+      value={section.name}
+      label="Nom de la section"
+      placeholder="Nom de la section, ex : Sauce"
+      maxLength={RECIPE_LIMITS.section}
+      className="font-semibold text-theme-500"
+      removeLabel={section.name.trim() || 'la section'}
+      invalid={invalid}
+      autoFocus={autoFocus}
+      onChange={onRename}
+      onRemove={onRemove}
+    />
+  );
+}
+
 /**
  * The ingredients: foods searched in the library with their quantity, or a
- * new food added on the way (barcode scan included), and section titles
- * such as "Sauce" for the foods below them. Each line is dragged by its
- * handle; a new food goes to the end, in the last section, and a food
- * already there can be added again for another section.
+ * new food added on the way (barcode scan included), texts written freely
+ * for what counts for no calories ("sel, poivre"), offered as soon as a
+ * search is typed, and section titles such as "Sauce" for the ingredients
+ * below them. Each line is dragged by its handle; a new one goes to the end,
+ * in the last section, and a food already there can be added again for
+ * another section.
  */
 export function IngredientsEditor({ editor }: { editor: IngredientsState }) {
   const { form, update, errors, foodItems } = editor;
@@ -214,6 +266,9 @@ export function IngredientsEditor({ editor }: { editor: IngredientsState }) {
 
   const add = (food: FoodItem) =>
     update({ ingredients: [...lines, newFoodDraft(food)] });
+
+  const addText = (text: string) =>
+    update({ ingredients: [...lines, newTextLine(text)] });
 
   const replace = (updated: IngredientLine) =>
     update({
@@ -236,6 +291,27 @@ export function IngredientsEditor({ editor }: { editor: IngredientsState }) {
       .length;
 
   const rows = lines.map((line): EditableRow => {
+    if (isTextLine(line)) {
+      const name = line.text.trim() || 'le texte';
+      return {
+        id: line.id,
+        name,
+        value: '',
+        onRemove: () => remove(line.id),
+        custom: (
+          <LineInput
+            value={line.text}
+            label="Ingrédient sans calories"
+            placeholder="Ex : sel, poivre"
+            maxLength={RECIPE_LIMITS.label}
+            className="font-medium text-theme-800"
+            removeLabel={name}
+            onChange={(text) => replace({ ...line, text })}
+            onRemove={() => remove(line.id)}
+          />
+        ),
+      };
+    }
     if (!isSection(line)) return draftRow(line, replace, remove, true);
     return {
       id: line.id,
@@ -283,6 +359,25 @@ export function IngredientsEditor({ editor }: { editor: IngredientsState }) {
         countOf={countOf}
         onPick={add}
         labelAction={newFoodButton}
+        renderExtra={(typed, close) =>
+          !foodItems.some(
+            (food) => !food.archived && isSameName(food.name, typed),
+          ) && (
+            <button
+              type="button"
+              onClick={() => {
+                addText(typed);
+                close();
+              }}
+              className={`${INSET_ROW_CLASS} h-12 items-center gap-3 border-b border-theme-100`}
+            >
+              <Plus className="h-5 w-5 shrink-0 text-theme-500" />
+              <span className="min-w-0 flex-1 truncate text-base text-theme-800">
+                Ajouter « {typed} » en texte
+              </span>
+            </button>
+          )
+        }
         renderEmpty={() => (
           <button
             type="button"

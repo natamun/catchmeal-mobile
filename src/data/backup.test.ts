@@ -59,7 +59,10 @@ async function filledDatabase() {
     prepMinutes: 30,
     cooking: '20 min à couvert.',
     notes: 'Sans sucre ajouté.',
-    ingredients: [{ foodItemId: apple.id, quantity: 800, section: 'Fruits' }],
+    ingredients: [
+      { foodItemId: apple.id, quantity: 800, section: 'Fruits' },
+      { label: 'Cannelle', section: 'Fruits' },
+    ],
     steps: ['Couper les pommes.', 'Cuire 20 minutes.'],
   });
   await createMeal(db, {
@@ -156,8 +159,15 @@ describe('backup', () => {
     });
     expect(backup.food_item).toHaveLength(2);
     expect(backup.recipe).toHaveLength(1);
-    expect(backup.recipe_ingredient).toMatchObject([{ section: 'Fruits' }]);
+    expect(backup.recipe_ingredient).toMatchObject([
+      { section: 'Fruits', label: null },
+      { section: 'Fruits', label: 'Cannelle' },
+    ]);
     expect(backup.batch).toMatchObject([{ kcal: 416 }]);
+    expect(backup.batch_ingredient).toMatchObject([
+      { label: null },
+      { label: 'Cannelle' },
+    ]);
     expect(backup.recipe_step).toHaveLength(2);
     expect(backup.exercise).toContainEqual(
       expect.objectContaining({ notes: 'Siège cran 4' }),

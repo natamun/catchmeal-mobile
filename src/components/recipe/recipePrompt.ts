@@ -1,6 +1,10 @@
 import type { FoodItem } from '../../data/types/food';
 import type { Profile } from '../../data/types/profile';
-import { RECIPE_CATEGORY_LABELS, type Recipe } from '../../data/types/recipe';
+import {
+  isTextIngredient,
+  RECIPE_CATEGORY_LABELS,
+  type Recipe,
+} from '../../data/types/recipe';
 import { formatKg, formatMinutes } from '../../utils/format';
 import { GOAL_TYPE_OPTIONS } from '../profile/goalTypes';
 import { amountText, perServing, servingsLabel } from './servings';
@@ -29,22 +33,26 @@ function goalLines(profile: Profile) {
 
 /**
  * Each ingredient with its quantity and its calories, under the name of its
- * section when it has one.
+ * section when it has one; a text as written, counted for nothing.
  */
 function ingredientLines(recipe: Recipe, foodItems: FoodItem[]) {
   let current: string | null = null;
-  return recipe.ingredients.flatMap(({ foodItemId, quantity, section }) => {
-    const food = foodItems.find(({ id }) => id === foodItemId);
-    if (!food) return [];
-    const kcal = Math.round((food.kcal * quantity) / food.baseQuantity);
-    const brand = food.brand ? ` (${food.brand})` : '';
+  return recipe.ingredients.flatMap((item) => {
+    const { section } = item;
+    let line: string;
+    if (isTextIngredient(item)) {
+      line = `- ${item.label} (non compté dans les calories)`;
+    } else {
+      const food = foodItems.find(({ id }) => id === item.foodItemId);
+      if (!food) return [];
+      const kcal = Math.round((food.kcal * item.quantity) / food.baseQuantity);
+      const brand = food.brand ? ` (${food.brand})` : '';
+      line = `- ${food.name}${brand} : ${amountText(food, item.quantity)}, ${kcal} kcal`;
+    }
     const title =
       section !== null && section !== current ? [`${section} :`] : [];
     current = section;
-    return [
-      ...title,
-      `- ${food.name}${brand} : ${amountText(food, quantity)}, ${kcal} kcal`,
-    ];
+    return [...title, line];
   });
 }
 

@@ -154,6 +154,35 @@ describe('createRecipe', () => {
     ]);
   });
 
+  it('keeps the lines written as a text, trimmed, counted for nothing', async () => {
+    const recipe = await createRecipe(
+      db,
+      curry({
+        ingredients: [
+          { foodItemId: chicken.id, quantity: 800 },
+          { label: '  sel, poivre ' },
+          { label: 'Coriandre fraîche', section: 'Garniture' },
+        ],
+      }),
+    );
+
+    expect(recipe.ingredients).toEqual([
+      {
+        id: expect.any(Number) as number,
+        foodItemId: chicken.id,
+        quantity: 800,
+        section: null,
+      },
+      { id: expect.any(Number) as number, label: 'sel, poivre', section: null },
+      {
+        id: expect.any(Number) as number,
+        label: 'Coriandre fraîche',
+        section: 'Garniture',
+      },
+    ]);
+    expect(recipe.totals.kcal).toBe(880);
+  });
+
   it.each<[string, Partial<RecipeInput>]>([
     ['a blank name', { name: '   ' }],
     ['a name over 120 characters', { name: 'a'.repeat(121) }],
@@ -170,6 +199,44 @@ describe('createRecipe', () => {
     ['a cooking over 500 characters', { cooking: 'a'.repeat(501) }],
     ['notes over 2000 characters', { notes: 'a'.repeat(2001) }],
     ['no ingredient', { ingredients: [] }],
+    ['texts without any food', { ingredients: [{ label: 'Sel' }] }],
+    [
+      'a blank text',
+      { ingredients: [{ foodItemId: 1, quantity: 10 }, { label: '  ' }] },
+    ],
+    [
+      'a text over 120 characters',
+      {
+        ingredients: [
+          { foodItemId: 1, quantity: 10 },
+          { label: 'a'.repeat(121) },
+        ],
+      },
+    ],
+    [
+      'a line both a food and a text',
+      {
+        ingredients: [{ foodItemId: 1, quantity: 10, label: 'Sel' }],
+      },
+    ],
+    [
+      'a text that is not a text',
+      {
+        ingredients: [
+          { foodItemId: 1, quantity: 10 },
+          { label: 3 as unknown as string },
+        ],
+      },
+    ],
+    [
+      'an ingredient that is not an object',
+      {
+        ingredients: [
+          { foodItemId: 1, quantity: 10 },
+          'Sel' as unknown as { label: string },
+        ],
+      },
+    ],
     [
       'over 50 ingredients',
       {

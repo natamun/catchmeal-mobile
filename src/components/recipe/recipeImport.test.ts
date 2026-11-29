@@ -56,13 +56,16 @@ const VALID = {
   steps: ['Couper le poulet.', 'Cuire.'],
 };
 
-/** The ingredient lines: a section by its name, a food as [id, quantity]. */
+/**
+ * The ingredient lines: a section by its name, a text as { text }, a food as
+ * [id, quantity].
+ */
 const rows = ({ ingredients }: RecipeForm) =>
-  ingredients.map((line) =>
-    line.kind === 'section'
-      ? line.name
-      : [line.kind === 'food' && line.foodItem.id, line.quantity],
-  );
+  ingredients.map((line) => {
+    if (line.kind === 'section') return line.name;
+    if (line.kind === 'text') return { text: line.text };
+    return [line.kind === 'food' && line.foodItem.id, line.quantity];
+  });
 
 const parse = (data: unknown) => parseRecipeImport(JSON.stringify(data), FOODS);
 
@@ -139,6 +142,19 @@ describe('formToJson', () => {
     expect(JSON.parse(formToJson(parsed(withSections).form))).toEqual(
       withSections,
     );
+  });
+
+  it('writes the texts back as texts, in their place', () => {
+    const seasoned = {
+      ...VALID,
+      ingredients: [
+        { foodId: 12, name: 'Blanc de poulet', quantity: 600, section: null },
+        { text: 'Sel, poivre', section: null },
+        { foodId: 5, name: 'Œuf', quantity: 2, section: 'Sauce' },
+        { text: 'Ciboulette', section: 'Sauce' },
+      ],
+    };
+    expect(JSON.parse(formToJson(parsed(seasoned).form))).toEqual(seasoned);
   });
 
   it('leaves out a preparation time that is not whole minutes', () => {
@@ -256,6 +272,37 @@ describe('parseRecipeImport', () => {
       [5, 3],
       [12, 100],
     ]);
+  });
+
+  it('keeps a text among the foods of its section, a blank one left out', () => {
+    const result = parsed({
+      ...VALID,
+      ingredients: [
+        { foodId: 12, name: 'Blanc de poulet', quantity: 600, section: null },
+        { text: ' Sel ', section: null },
+        { text: '  ', section: null },
+        { text: 'Ciboulette', section: 'Sauce' },
+        { foodId: 12, name: 'Blanc de poulet', quantity: 100, section: null },
+      ],
+    });
+
+    expect(rows(result.form)).toEqual([
+      [12, 700],
+      { text: 'Sel' },
+      'Sauce',
+      { text: 'Ciboulette' },
+    ]);
+    expect(result.missing).toEqual([]);
+  });
+
+  it('cuts a text to 120 characters', () => {
+    const result = parsed({
+      ...VALID,
+      ingredients: [...VALID.ingredients, { text: 'a'.repeat(130) }],
+    });
+
+    expect(rows(result.form).at(-1)).toEqual({ text: 'a'.repeat(120) });
+    expect(result.warnings).toEqual(['Un texte coupé à 120 caractères']);
   });
 
   it('cuts a section name to 60 characters', () => {

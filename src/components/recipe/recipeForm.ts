@@ -1,9 +1,10 @@
 import { RECIPE_LIMITS } from '../../data/recipes';
 import type { FoodItem } from '../../data/types/food';
-import type {
-  Recipe,
-  RecipeCategory,
-  RecipeInput,
+import {
+  isTextIngredient,
+  type Recipe,
+  type RecipeCategory,
+  type RecipeInput,
 } from '../../data/types/recipe';
 import { MAX_DECIMALS, roundDecimals } from '../../utils/decimals';
 import { copyName } from '../../utils/format';
@@ -28,8 +29,27 @@ export interface SectionDraft {
   name: string;
 }
 
-/** A line of the ingredients being written: a food, or a section title. */
-export type IngredientLine = MealItemDraft | SectionDraft;
+/**
+ * An ingredient written freely, such as "sel, poivre": no food of the
+ * library, so no quantity and no calories.
+ */
+export interface TextDraft {
+  id: string;
+  kind: 'text';
+  text: string;
+}
+
+/** An ingredient being written: a food of the library or a text. */
+export type IngredientItem = MealItemDraft | TextDraft;
+
+/** A line of the ingredients being written: an ingredient, or a section title. */
+export type IngredientLine = IngredientItem | SectionDraft;
+
+/** An ingredient with the section it falls under, or null. */
+export interface SectionedItem {
+  item: IngredientItem;
+  section: string | null;
+}
 
 export const newSection = (name = ''): SectionDraft => ({
   id: crypto.randomUUID(),
@@ -37,34 +57,43 @@ export const newSection = (name = ''): SectionDraft => ({
   name,
 });
 
+export const newTextLine = (text = ''): TextDraft => ({
+  id: crypto.randomUUID(),
+  kind: 'text',
+  text,
+});
+
 export const isSection = (line: IngredientLine): line is SectionDraft =>
   line.kind === 'section';
 
-/** The foods among the lines, section titles left out. */
+export const isTextLine = (line: IngredientLine): line is TextDraft =>
+  line.kind === 'text';
+
+/** The foods among the lines, texts and section titles left out. */
 export const foodLines = (lines: IngredientLine[]) =>
-  lines.filter((line): line is MealItemDraft => !isSection(line));
+  lines.filter(
+    (line): line is MealItemDraft => !isSection(line) && !isTextLine(line),
+  );
 
 /**
- * Each food with the section it falls under: the last title above it, or
- * null before the first title.
+ * Each ingredient with the section it falls under: the last title above it,
+ * or null before the first title.
  */
 export function withSections(lines: IngredientLine[]) {
   let section: string | null = null;
-  const foods: { item: MealItemDraft; section: string | null }[] = [];
+  const items: SectionedItem[] = [];
   for (const line of lines) {
     if (isSection(line)) section = line.name.trim() || null;
-    else foods.push({ item: line, section });
+    else items.push({ item: line, section });
   }
-  return foods;
+  return items;
 }
 
 /**
- * The lines of foods with their section: a title before each run of foods
- * that share a section, none before those without.
+ * The lines of ingredients with their section: a title before each run of
+ * ingredients that share a section, none before those without.
  */
-export function linesOf(
-  foods: { item: MealItemDraft; section: string | null }[],
-): IngredientLine[] {
+export function linesOf(foods: SectionedItem[]): IngredientLine[] {
   const lines: IngredientLine[] = [];
   let current: string | null = null;
   for (const { item, section } of foods) {
@@ -77,8 +106,8 @@ export function linesOf(
 }
 
 /**
- * Whether the title `id` has no food under it: the next line is another
- * title, or there is none. Such a section would save nothing.
+ * Whether the title `id` has no ingredient under it: the next line is
+ * another title, or there is none. Such a section would save nothing.
  */
 export function isEmptySection(lines: IngredientLine[], id: string) {
   const index = lines.findIndex((line) => line.id === id);
@@ -94,7 +123,7 @@ export interface RecipeForm {
   prepMinutes: string;
   cooking: string;
   notes: string;
-  /** Foods of the library only, with the section titles between them. */
+  /** Foods of the library and texts, with the section titles between them. */
   ingredients: IngredientLine[];
   steps: StepDraft[];
 }
@@ -130,8 +159,14 @@ export function recipeToForm(
   recipe: Recipe,
   foodItems: FoodItem[],
 ): RecipeForm {
-  const foods: { item: MealItemDraft; section: string | null }[] = [];
-  for (const { foodItemId, quantity, section } of recipe.ingredients) {
+  const foods: SectionedItem[] = [];
+  for (const ingredient of recipe.ingredients) {
+    const { section } = ingredient;
+    if (isTextIngredient(ingredient)) {
+      foods.push({ item: newTextLine(ingredient.label), section });
+      continue;
+    }
+    const { foodItemId, quantity } = ingredient;
     const foodItem = foodItems.find((food) => food.id === foodItemId);
     if (!foodItem) continue;
     foods.push({
@@ -168,10 +203,14 @@ export function copyToForm(recipe: Recipe, foodItems: FoodItem[]): RecipeForm {
 const writtenSteps = (steps: StepDraft[]) =>
   steps.map(({ text }) => text.trim()).filter((text) => text !== '');
 
+/** The texts written, trimmed; blank ones are left out, not refused. */
+const writtenTexts = (lines: IngredientLine[]) =>
+  lines.filter(isTextLine).filter(({ text }) => text.trim() !== '');
+
 /**
- * Name required, at least one ingredient, each section named and holding a
- * food, a preparation time in whole minutes when given, and the counts the
- * database keeps. Empty steps are left out, not refused.
+ * Name required, at least one food, each section named and holding an
+ * ingredient, a preparation time in whole minutes when given, and the counts
+ * the database keeps. Empty steps and texts are left out, not refused.
  */
 export function validateRecipeForm(form: RecipeForm): RecipeFormErrors {
   const errors: RecipeFormErrors = {};
@@ -194,9 +233,10 @@ export function validateRecipeForm(form: RecipeForm): RecipeFormErrors {
   }
 
   const foods = foodLines(form.ingredients);
+  const count = foods.length + writtenTexts(form.ingredients).length;
   if (foods.length === 0) {
-    errors.ingredients = 'Minimum un ingrédient';
-  } else if (foods.length > RECIPE_LIMITS.ingredients) {
+    errors.ingredients = 'Minimum un aliment';
+  } else if (count > RECIPE_LIMITS.ingredients) {
     errors.ingredients = `${RECIPE_LIMITS.ingredients} ingrédients maximum`;
   }
 
@@ -224,16 +264,21 @@ export function formToInput(form: RecipeForm): RecipeInput {
     prepMinutes: prep === '' ? null : Number(prep),
     cooking: form.cooking.trim() || null,
     notes: form.notes.trim() || null,
-    ingredients: withSections(form.ingredients).flatMap(({ item, section }) =>
-      item.kind === 'food'
-        ? [
-            {
-              foodItemId: item.foodItem.id,
-              quantity: roundDecimals(item.quantity, MAX_DECIMALS),
-              section,
-            },
-          ]
-        : [],
+    ingredients: withSections(form.ingredients).flatMap(
+      ({ item, section }): RecipeInput['ingredients'] => {
+        if (item.kind === 'text') {
+          const label = item.text.trim();
+          return label === '' ? [] : [{ label, section }];
+        }
+        if (item.kind !== 'food') return [];
+        return [
+          {
+            foodItemId: item.foodItem.id,
+            quantity: roundDecimals(item.quantity, MAX_DECIMALS),
+            section,
+          },
+        ];
+      },
     ),
     steps: writtenSteps(form.steps),
   };

@@ -39,14 +39,24 @@ export interface Nutrition {
   fat: number;
 }
 
-/** A food of the library in a recipe, its quantity in the food's base unit. */
-interface RecipeIngredient {
-  id: number;
-  foodItemId: number;
-  quantity: number;
-  /** The part of the recipe it belongs to, such as "Sauce", or null. */
-  section: string | null;
-}
+/**
+ * A line of a recipe to save: a food of the library with its quantity in the
+ * food's base unit, or a text written freely ("sel, poivre") that counts for
+ * no calories. `section` is the part of the recipe it belongs to.
+ */
+export type IngredientInput =
+  | { foodItemId: number; quantity: number; section?: string | null }
+  | { label: string; section?: string | null };
+
+/** A line of a saved recipe, a food or a text, with its section or null. */
+export type RecipeIngredient = { id: number; section: string | null } & (
+  { foodItemId: number; quantity: number } | { label: string }
+);
+
+/** Whether a line is a text rather than a food. */
+export const isTextIngredient = <T extends object>(
+  item: T,
+): item is Extract<T, { label: string }> => 'label' in item;
 
 /**
  * A recipe of the user's library, made for `servings` servings. Its totals
@@ -83,11 +93,7 @@ export interface RecipeInput {
    * In order. A section is a name its ingredients share; those of one
    * section follow each other.
    */
-  ingredients: {
-    foodItemId: number;
-    quantity: number;
-    section?: string | null;
-  }[];
+  ingredients: IngredientInput[];
   steps: string[];
 }
 

@@ -105,6 +105,20 @@ describe('recipeToShopping', () => {
     ]);
   });
 
+  it('buys the texts as they are written', () => {
+    const seasoned = {
+      ...CURRY,
+      ingredients: [
+        ...CURRY.ingredients,
+        { id: 9, label: 'Sel, poivre', section: null },
+      ],
+    };
+
+    expect(recipeToShopping(seasoned, 4).at(-1)).toEqual({
+      label: 'Sel, poivre',
+    });
+  });
+
   it('keeps a tiny quantity above nothing', () => {
     const pinch = {
       ...CURRY,
@@ -112,7 +126,9 @@ describe('recipeToShopping', () => {
       ingredients: [{ id: 1, foodItemId: 1, quantity: 0.1, section: null }],
     };
 
-    expect(recipeToShopping(pinch, 1)[0].quantity).toBe(0.01);
+    expect(recipeToShopping(pinch, 1)).toEqual([
+      { foodItemId: 1, quantity: 0.01 },
+    ]);
   });
 });
 

@@ -7,7 +7,7 @@ const APP = 'CatCHMeal';
  * Version of the file layout. A newer app keeps reading older files; an older
  * app refuses a newer file instead of guessing.
  */
-export const BACKUP_FORMAT = 13;
+export const BACKUP_FORMAT = 14;
 
 /** The format that added the fitness tables. */
 const FITNESS_FORMAT = 2;
@@ -26,6 +26,8 @@ const CARDIO_SETS_FORMAT = 9;
 const BATCHES_FORMAT = 12;
 /** The format that keeps the calories and macros of each batch. */
 const BATCH_TOTALS_FORMAT = 13;
+// Format 14 added the lines of a recipe or a batch written as a text: an
+// older file has only foods, whose label restores as null.
 
 /** The stored columns of each table, in the order rows are restored. */
 const TABLES = {
@@ -74,6 +76,7 @@ const TABLES = {
     'id',
     'recipe_id',
     'food_item_id',
+    'label',
     'position',
     'quantity',
     'section',
@@ -95,6 +98,7 @@ const TABLES = {
     'id',
     'batch_id',
     'food_item_id',
+    'label',
     'position',
     'quantity',
     'section',

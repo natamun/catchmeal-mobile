@@ -28,8 +28,11 @@ interface SearchPickerProps<T> {
   onPick: (item: T) => void;
   /** A link beside the label, such as "Ajout rapide". */
   labelAction?: ReactNode;
-  /** Shown above the results of a search, such as creating what was typed. */
-  renderExtra?: (query: string) => ReactNode;
+  /**
+   * Shown above the results of a search, such as creating what was typed,
+   * given a way to close the search.
+   */
+  renderExtra?: (query: string, close: () => void) => ReactNode;
   /** The way out when nothing matches, given a way to close the search. */
   renderEmpty?: (query: string, close: () => void) => ReactNode;
   error?: string;
@@ -131,7 +134,7 @@ export function SearchPicker<T>({
             />
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            {typed && renderExtra?.(query.trim())}
+            {typed && renderExtra?.(typed, close)}
             {results.length > 0 ? (
               <ul className="flex flex-col divide-y divide-theme-100">
                 {results.map((item) => {

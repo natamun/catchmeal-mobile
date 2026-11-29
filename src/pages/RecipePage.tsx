@@ -38,7 +38,11 @@ import { Card, PageLoading } from '../components/ui/Card';
 import { EditIconButton } from '../components/ui/EditIconButton';
 import { useToast } from '../components/ui/toastContext';
 import type { FoodItem } from '../data/types/food';
-import type { CookInput, Recipe } from '../data/types/recipe';
+import {
+  isTextIngredient,
+  type CookInput,
+  type Recipe,
+} from '../data/types/recipe';
 import { STORED } from '../hooks/stored';
 import { useKeepAwake } from '../hooks/useKeepAwake';
 import { useListQuery } from '../hooks/useQuery';
@@ -199,14 +203,18 @@ interface CookProps {
 function scaledCook(recipe: Recipe, servings: number): CookInput {
   return {
     servings,
-    ingredients: recipe.ingredients.map((item) => ({
-      foodItemId: item.foodItemId,
-      quantity: roundDecimals(
-        scaledQuantity(item.quantity, recipe.servings, servings),
-        MAX_DECIMALS,
-      ),
-      section: item.section,
-    })),
+    ingredients: recipe.ingredients.map((item) =>
+      isTextIngredient(item)
+        ? { label: item.label, section: item.section }
+        : {
+            foodItemId: item.foodItemId,
+            quantity: roundDecimals(
+              scaledQuantity(item.quantity, recipe.servings, servings),
+              MAX_DECIMALS,
+            ),
+            section: item.section,
+          },
+    ),
   };
 }
 

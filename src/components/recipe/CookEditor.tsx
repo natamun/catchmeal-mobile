@@ -41,9 +41,8 @@ function startForm(recipe: Recipe, foodItems: FoodItem[], initial?: CookInput) {
       ...recipe,
       servings: initial.servings,
       ingredients: initial.ingredients.map((item, index) => ({
+        ...item,
         id: index,
-        foodItemId: item.foodItemId,
-        quantity: item.quantity,
         section: item.section ?? null,
       })),
     },

@@ -145,4 +145,22 @@ describe('buildRecipePrompt', () => {
       '### Ingrédients (pour 4 portions)\nPoulet :\n- Blanc de poulet (Migros) : 800 g, 880 kcal\nSauce :\n- Œuf : 2 pièces, 140 kcal',
     );
   });
+
+  it('gives a text as written, counted for no calories', () => {
+    const text = buildRecipePrompt(
+      {
+        ...CURRY,
+        ingredients: [
+          { id: 1, foodItemId: 1, quantity: 800, section: null },
+          { id: 2, label: 'Sel, poivre', section: null },
+        ],
+      },
+      [CHICKEN, EGG],
+      PROFILE,
+    );
+
+    expect(text).toContain(
+      '- Blanc de poulet (Migros) : 800 g, 880 kcal\n- Sel, poivre (non compté dans les calories)',
+    );
+  });
 });

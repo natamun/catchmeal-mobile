@@ -2,12 +2,13 @@ import type { Database, Executor, SqlValue } from '../db/database';
 import { DataError } from './errors';
 import {
   checkIngredients,
+  ingredientColumns,
   ingredientTotals,
   loggableRecipes,
   RECIPE_LIMITS,
   type Ingredient,
 } from './recipes';
-import type { Batch, CookInput } from './types/recipe';
+import { isTextIngredient, type Batch, type CookInput } from './types/recipe';
 import { checkDateOnly, checkNumber } from './validation';
 
 const GONE = "Ces portions préparées n'existent plus.";
@@ -87,16 +88,19 @@ export async function listLeftovers(db: Executor) {
   );
 }
 
-/** Same foods, quantities and sections in the same order. */
+/** Same foods, quantities, texts and sections in the same order. */
 function sameIngredients(a: Ingredient[], b: Ingredient[]) {
   return (
     a.length === b.length &&
-    a.every(
-      (item, index) =>
-        item.foodItemId === b[index].foodItemId &&
-        item.quantity === b[index].quantity &&
-        item.section === b[index].section,
-    )
+    a.every((item, index) => {
+      const other = b[index];
+      return (
+        item.section === other.section &&
+        ingredientColumns(item).every(
+          (value, column) => value === ingredientColumns(other)[column],
+        )
+      );
+    })
   );
 }
 
@@ -114,11 +118,15 @@ export async function createBatch(
 ) {
   const recipe = (await loggableRecipes(tx, [recipeId])).get(recipeId);
   if (!recipe) throw new DataError("Cette recette n'existe plus.");
-  const own: Ingredient[] = recipe.ingredients.map((item) => ({
-    foodItemId: item.foodItemId,
-    quantity: item.quantity,
-    section: item.section,
-  }));
+  const own: Ingredient[] = recipe.ingredients.map((item) =>
+    isTextIngredient(item)
+      ? { label: item.label, section: item.section }
+      : {
+          foodItemId: item.foodItemId,
+          quantity: item.quantity,
+          section: item.section,
+        },
+  );
 
   let servings = recipe.servings;
   let ingredients = own;
@@ -151,9 +159,9 @@ export async function createBatch(
   );
   for (const [position, item] of ingredients.entries()) {
     await tx.run(
-      `INSERT INTO batch_ingredient (batch_id, food_item_id, position, quantity, section)
-       VALUES (?, ?, ?, ?, ?)`,
-      [lastId, item.foodItemId, position, item.quantity, item.section],
+      `INSERT INTO batch_ingredient (batch_id, food_item_id, label, quantity, position, section)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [lastId, ...ingredientColumns(item), position, item.section],
     );
   }
   return lastId;

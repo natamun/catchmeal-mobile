@@ -614,6 +614,85 @@ describe('migration 17', () => {
   });
 });
 
+describe('migration 18', () => {
+  it('keeps the lines of the recipes and batches as foods', async () => {
+    const old = openMemoryDatabase();
+    await migrate(old, MIGRATIONS.slice(0, 17));
+    await old.run(
+      "INSERT INTO food_item (name, base_quantity, base_unit, kcal, protein, carbs, fat) VALUES ('Pâte', 100, 'GRAM', 200, 8, 40, 2)",
+    );
+    await old.run("INSERT INTO recipe (name, servings) VALUES ('Pizza', 4)");
+    await old.run(
+      "INSERT INTO recipe_ingredient (recipe_id, food_item_id, position, quantity, section) VALUES (1, 1, 0, 800, 'Pâte')",
+    );
+    await old.run(
+      "INSERT INTO batch (recipe_id, cooked_on, servings, kcal, protein, carbs, fat) VALUES (1, '2026-11-18', 4, 1600, 64, 320, 16)",
+    );
+    await old.run(
+      'INSERT INTO batch_ingredient (batch_id, food_item_id, position, quantity) VALUES (1, 1, 0, 800)',
+    );
+
+    await migrate(old);
+
+    expect(
+      await old.query(
+        'SELECT recipe_id, food_item_id, label, position, quantity, section FROM recipe_ingredient',
+      ),
+    ).toEqual([
+      {
+        recipe_id: 1,
+        food_item_id: 1,
+        label: null,
+        position: 0,
+        quantity: 800,
+        section: 'Pâte',
+      },
+    ]);
+    expect(
+      await old.query(
+        'SELECT batch_id, food_item_id, label, quantity FROM batch_ingredient',
+      ),
+    ).toEqual([{ batch_id: 1, food_item_id: 1, label: null, quantity: 800 }]);
+  });
+
+  it.each(['recipe_ingredient', 'batch_ingredient'])(
+    'refuses a line of %s that is not one food with its quantity, or one text',
+    async (table) => {
+      const { lastId: foodId } = await insert('food_item', FOOD);
+      await insert('recipe', { name: 'Pizza', servings: 4 });
+      await insert('batch', {
+        recipe_id: 1,
+        cooked_on: '2026-11-18',
+        servings: 4,
+      });
+      const owner: Row =
+        table === 'recipe_ingredient' ? { recipe_id: 1 } : { batch_id: 1 };
+      const rows: Row[] = [
+        { position: 0 },
+        { food_item_id: foodId, position: 0 },
+        { label: 'Sel', quantity: 2, position: 0 },
+        { food_item_id: foodId, quantity: 100, label: 'Sel', position: 0 },
+        { label: ' ', position: 0 },
+        { label: 'a'.repeat(121), position: 0 },
+      ];
+
+      for (const row of rows) {
+        await expect(insert(table, { ...owner, ...row })).rejects.toThrow(
+          REFUSED,
+        );
+      }
+      await insert(table, { ...owner, label: 'Sel', position: 0 });
+      await insert(table, {
+        ...owner,
+        food_item_id: foodId,
+        quantity: 100,
+        position: 1,
+      });
+      expect(await count(table)).toBe(2);
+    },
+  );
+});
+
 describe('shopping_item', () => {
   it('refuses a line that is not one food with its quantity, once, or one text', async () => {
     const { lastId: foodId } = await insert('food_item', FOOD);
