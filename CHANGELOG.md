@@ -8,6 +8,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 - A recipe can hold a line written as a text, such as « sel, poivre », counted for no calories: type it in the ingredient search, then « Ajouter en texte ». It goes to the shopping list as a free text, and to the AI with the recipe.
 
+### Changed
+
+- A row of the journal is saved as soon as its sheet closes, however it closes, without an « Enregistrer » button.
+
 ### Fixed
 
 - The journal shows the goals of the day shown, as they were that day, instead of today's goals.

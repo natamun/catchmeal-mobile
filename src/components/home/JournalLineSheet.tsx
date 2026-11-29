@@ -4,7 +4,6 @@ import { failureMessage } from '../../utils/failureMessage';
 import { replaceLoggedLines } from '../meal/api';
 import { draftsToInput, type MealItemDraft } from '../meal/draft';
 import { draftRow } from '../meal/draftRow';
-import { PRIMARY_BUTTON_CLASS } from '../ui/buttonStyle';
 import { ItemSheet } from '../ui/ItemSheet';
 import { useToast } from '../ui/toastContext';
 
@@ -22,64 +21,55 @@ interface Props {
 }
 
 /**
- * The sheet of a journal row: its quantity to change then save, or the row
- * to remove. Closing it without saving leaves the journal as it was. Remount
- * it (key) at each opening to start again from the row.
+ * The sheet of a journal row: its quantity to change, or the row to remove.
+ * Like the sheet of a meal being logged, closing it keeps the change, however
+ * it closes (×, back button, swipe, a tap outside): the journal is saved
+ * then, and a toast says so. Remount it (key) at each opening to start again
+ * from the row.
  */
 export function JournalLineSheet({ open, onClose, line }: Props) {
   const showToast = useToast();
   const [draft, setDraft] = useState(line?.draft ?? null);
-  const [error, setError] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
-  const save = async (next: MealItemDraft | null) => {
+  const write = async (next: MealItemDraft | null) => {
     if (!line) return;
-    setError(null);
-    setIsSaving(true);
     try {
       await replaceLoggedLines(
         line.itemIds,
         next ? draftsToInput([next])[0] : null,
       );
       showToast(next ? 'Journal mis à jour' : 'Retiré du journal');
-      onClose();
     } catch (err: unknown) {
-      setError(failureMessage(err, 'Une erreur est survenue, réessayez.'));
-    } finally {
-      setIsSaving(false);
+      showToast(failureMessage(err, 'Modification impossible, réessayez.'));
     }
   };
 
-  const row = draft && draftRow(draft, setDraft, () => void save(null), true);
-  const isChanged = draft !== null && draft.quantity !== line?.draft.quantity;
+  /**
+   * Closes the sheet, then removes the row or saves its new quantity. The
+   * sheet tells its closing again once its dialog closes: only the first
+   * time counts, while it is still open.
+   */
+  const close = (remove: boolean) => {
+    if (!open) return;
+    onClose();
+    if (remove) void write(null);
+    else if (draft && draft.quantity !== line?.draft.quantity) {
+      void write(draft);
+    }
+  };
+
+  const row = draft && draftRow(draft, setDraft, () => close(true), true);
 
   return (
     <ItemSheet
       open={open && row !== null}
-      onClose={onClose}
+      onClose={() => close(false)}
       title={row?.name ?? ''}
-      onRemove={() => void save(null)}
+      onRemove={() => close(true)}
       detail={row?.detail}
       aside={row?.aside}
     >
       {row?.editor}
-      {row?.editor && (
-        <div className="relative mt-2">
-          {error && (
-            <p className="absolute right-0 bottom-full left-0 mb-2 bg-surface text-sm text-red-500">
-              {error}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => void save(draft)}
-            disabled={isSaving || !isChanged}
-            className={PRIMARY_BUTTON_CLASS}
-          >
-            {isSaving ? 'Enregistrement...' : 'Enregistrer'}
-          </button>
-        </div>
-      )}
     </ItemSheet>
   );
 }
