@@ -198,10 +198,11 @@ export async function getGoalStart(db: Executor) {
 }
 
 /**
- * Saves the fields that changed. A new daily calorie goal is also added to the
- * goal history, with the objective of that moment: lose or gain weight, from
- * the latest weigh-in and the target weight, the one the target body fat
- * sets when the scale tells the fat-free mass.
+ * Saves the fields that changed. New daily goals (a calorie goal set, and
+ * any of the four changed) are also added to the goal history, with the
+ * objective of that moment: lose or gain weight, from the latest weigh-in
+ * and the target weight, the one the target body fat sets when the scale
+ * tells the fat-free mass.
  */
 export async function updateProfile(
   db: Database,
@@ -222,7 +223,10 @@ export async function updateProfile(
 
     if (
       after.dailyCalorieGoal !== null &&
-      after.dailyCalorieGoal !== before.dailyCalorieGoal
+      (after.dailyCalorieGoal !== before.dailyCalorieGoal ||
+        after.dailyProteinGoal !== before.dailyProteinGoal ||
+        after.dailyCarbsGoal !== before.dailyCarbsGoal ||
+        after.dailyFatGoal !== before.dailyFatGoal)
     ) {
       const [latest] = await tx.query<{ weight: number }>(
         'SELECT weight FROM weight_log ORDER BY logged_at DESC, id DESC LIMIT 1',

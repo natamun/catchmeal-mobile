@@ -4,6 +4,10 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+### Fixed
+
+- A protein, carbs or fat goal changed alone is kept in the goal history.
+
 ## [0.15.1] - 2026-11-25
 
 ### Changed

@@ -198,15 +198,63 @@ describe('goal history', () => {
     expect(await goals()).toEqual([{ daily_calories: 2000, objective: null }]);
   });
 
-  it('adds an entry only when the calorie goal changes', async () => {
+  it('adds an entry when any of the daily goals changes', async () => {
     await updateProfile(db, { dailyCalorieGoal: 2000 });
-    await updateProfile(db, { dailyCalorieGoal: 2000, height: 170 });
     await updateProfile(db, { dailyProteinGoal: 120 });
+    await updateProfile(db, { dailyCarbsGoal: 250 });
+    await updateProfile(db, { dailyFatGoal: 70 });
     await updateProfile(db, { dailyCalorieGoal: 2100 });
 
-    expect((await goals()).map(({ daily_calories }) => daily_calories)).toEqual(
-      [2000, 2100],
-    );
+    expect(
+      await db.query(
+        'SELECT daily_calories, daily_protein, daily_carbs, daily_fat FROM goal_setting ORDER BY id',
+      ),
+    ).toEqual([
+      {
+        daily_calories: 2000,
+        daily_protein: null,
+        daily_carbs: null,
+        daily_fat: null,
+      },
+      {
+        daily_calories: 2000,
+        daily_protein: 120,
+        daily_carbs: null,
+        daily_fat: null,
+      },
+      {
+        daily_calories: 2000,
+        daily_protein: 120,
+        daily_carbs: 250,
+        daily_fat: null,
+      },
+      {
+        daily_calories: 2000,
+        daily_protein: 120,
+        daily_carbs: 250,
+        daily_fat: 70,
+      },
+      {
+        daily_calories: 2100,
+        daily_protein: 120,
+        daily_carbs: 250,
+        daily_fat: 70,
+      },
+    ]);
+  });
+
+  it('adds no entry when the goals stay the same', async () => {
+    await updateProfile(db, { dailyCalorieGoal: 2000, dailyProteinGoal: 120 });
+    await updateProfile(db, { dailyCalorieGoal: 2000, height: 170 });
+    await updateProfile(db, { dailyProteinGoal: 120, targetWeight: 70 });
+
+    expect(await goals()).toHaveLength(1);
+  });
+
+  it('adds no entry for a macro set without a calorie goal', async () => {
+    await updateProfile(db, { dailyProteinGoal: 120 });
+
+    expect(await goals()).toHaveLength(0);
   });
 
   it('records nothing when the calorie goal is cleared', async () => {
