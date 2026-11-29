@@ -4,6 +4,8 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-29
+
 ### Added
 
 - A recipe can hold a line written as a text, such as « sel, poivre », counted for no calories: type it in the ingredient search, then « Ajouter en texte ». It goes to the shopping list as a free text, and to the AI with the recipe.
