@@ -23,6 +23,11 @@ export async function getGoalStart() {
   return profileData.getGoalStart(await getDatabase());
 }
 
+/** Every change of the daily goals, the oldest first. */
+export async function listGoalHistory() {
+  return profileData.listGoalHistory(await getDatabase());
+}
+
 /** Corrects a weigh-in. */
 export async function updateWeight(entryId: number, input: LogWeightInput) {
   return changing(weights.updateWeight(await getDatabase(), entryId, input));

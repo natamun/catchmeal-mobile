@@ -5,7 +5,12 @@ import { migrate } from '../db/migrations';
 import { openMemoryDatabase } from '../test/nodeDatabase';
 import { DataError } from './errors';
 import type { GoalType } from './goals';
-import { getGoalStart, getProfile, updateProfile } from './profile';
+import {
+  getGoalStart,
+  getProfile,
+  listGoalHistory,
+  updateProfile,
+} from './profile';
 import type { UpdateProfileInput } from './types/profile';
 import { logWeight } from './weights';
 
@@ -262,6 +267,38 @@ describe('goal history', () => {
     await updateProfile(db, { dailyCalorieGoal: null });
 
     expect(await goals()).toHaveLength(1);
+  });
+});
+
+describe('listGoalHistory', () => {
+  it('gives every change of the goals, the oldest first', async () => {
+    await updateProfile(
+      db,
+      { dailyCalorieGoal: 1800, dailyProteinGoal: 140 },
+      new Date('2026-11-20T08:00:00.000Z'),
+    );
+    await updateProfile(
+      db,
+      { dailyCalorieGoal: 2000, dailyFatGoal: 70 },
+      new Date('2026-11-25T08:00:00.000Z'),
+    );
+
+    expect(await listGoalHistory(db)).toEqual([
+      {
+        kcal: 1800,
+        protein: 140,
+        carbs: null,
+        fat: null,
+        startDate: '2026-11-20T08:00:00.000Z',
+      },
+      {
+        kcal: 2000,
+        protein: 140,
+        carbs: null,
+        fat: 70,
+        startDate: '2026-11-25T08:00:00.000Z',
+      },
+    ]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { DAY_MS } from '../utils/dateKey';
+import { DAY_MS, endOfDay } from '../utils/dateKey';
 
 /** What the person aims at, as stored in the profile, in the order offered. */
 export const GOAL_TYPES = [
@@ -169,6 +169,50 @@ export function goalStartOf(changes: readonly GoalChange[]): string | null {
     start = change;
   }
   return start?.startDate ?? null;
+}
+
+/** The daily calories and macros aimed at, each null when not set. */
+export interface DailyGoals {
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}
+
+/** One change of the daily goals, set at `startDate` (ISO). */
+export interface GoalEntry extends DailyGoals {
+  startDate: string;
+}
+
+/**
+ * The daily goals of a day (YYYY-MM-DD): those in force at its end, as the
+ * stats count them, from the history given oldest first. A day before the
+ * first change takes the first goal. The latest change gives way to the
+ * current goals, since a macro changed alone was at first not kept in the
+ * history; for the same reason, a macro left empty in a change takes the
+ * next value the history knows, or the current goal.
+ */
+export function goalsOn(
+  history: readonly GoalEntry[],
+  day: string,
+  current: DailyGoals,
+): DailyGoals {
+  const end = endOfDay(day).toISOString();
+  const index = history.findLastIndex((entry) => entry.startDate < end);
+  if (history.length === 0 || index === history.length - 1) return current;
+  const from = Math.max(index, 0);
+  const entry = history[from];
+  const later = history.slice(from + 1);
+  const known = (macro: 'protein' | 'carbs' | 'fat') =>
+    entry[macro] ??
+    later.find((next) => next[macro] !== null)?.[macro] ??
+    current[macro];
+  return {
+    kcal: entry.kcal,
+    protein: known('protein'),
+    carbs: known('carbs'),
+    fat: known('fat'),
+  };
 }
 
 /** How old a weigh-in made before a goal can be to still be its start. */

@@ -1,6 +1,11 @@
 import type { Database, Executor, SqlValue } from '../db/database';
 import { effectiveTargetWeight, fatFreeMassOf } from './composition';
-import { GOAL_TYPES, goalStartOf, type GoalType } from './goals';
+import {
+  GOAL_TYPES,
+  goalStartOf,
+  type GoalEntry,
+  type GoalType,
+} from './goals';
 import type { Profile, UpdateProfileInput } from './types/profile';
 import { THEME_IDS } from './types/theme';
 import {
@@ -195,6 +200,27 @@ export async function getGoalStart(db: Executor) {
       startDate: row.start_date,
     })),
   );
+}
+
+/** Every change of the daily goals, the oldest first. */
+export async function listGoalHistory(db: Executor): Promise<GoalEntry[]> {
+  const rows = await db.query<{
+    daily_calories: number;
+    daily_protein: number | null;
+    daily_carbs: number | null;
+    daily_fat: number | null;
+    start_date: string;
+  }>(
+    `SELECT daily_calories, daily_protein, daily_carbs, daily_fat, start_date
+     FROM goal_setting ORDER BY start_date, id`,
+  );
+  return rows.map((row) => ({
+    kcal: row.daily_calories,
+    protein: row.daily_protein,
+    carbs: row.daily_carbs,
+    fat: row.daily_fat,
+    startDate: row.start_date,
+  }));
 }
 
 /**

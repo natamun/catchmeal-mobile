@@ -6,7 +6,7 @@ import {
 } from '../components/fitness/api';
 import { listFoodItems, listFoodUsage } from '../components/food/api';
 import { listMeals } from '../components/meal/api';
-import { getWeightHistory } from '../components/profile/api';
+import { getWeightHistory, listGoalHistory } from '../components/profile/api';
 import {
   listBatches,
   listLeftovers,
@@ -35,6 +35,7 @@ export const STORED = {
   templates: stored('templates', listTemplates),
   workouts: stored('workouts', listWorkouts),
   weighIns: stored('weighIns', getWeightHistory),
+  goalHistory: stored('goalHistory', listGoalHistory),
   shopping: stored('shopping', listShopping),
   firstDataDay: stored('firstDataDay', getFirstDataDay),
 };

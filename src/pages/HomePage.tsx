@@ -14,11 +14,12 @@ import {
   fatFreeMassOf,
   latestComposition,
 } from '../data/composition';
+import { goalsOn } from '../data/goals';
 import { sumNutrition } from '../data/nutrition';
 import { mealTotals } from '../data/types/meal';
 import { STORED } from '../hooks/stored';
 import { useDailyMeals } from '../hooks/useDailyMeals';
-import { useQuery } from '../hooks/useQuery';
+import { useListQuery, useQuery } from '../hooks/useQuery';
 import {
   journalAddPath,
   journalPath,
@@ -55,6 +56,14 @@ export default function HomePage() {
   const weighIns = useQuery(STORED.weighIns);
   const weightHistory = weighIns.data ?? null;
   const weightError = weighIns.hasError;
+  // The goals of the day shown, not today's: a past day keeps its own.
+  const goalHistory = useListQuery(STORED.goalHistory);
+  const goals = goalsOn(goalHistory.items, toDateKey(selectedDate), {
+    kcal: profile.dailyCalorieGoal,
+    protein: profile.dailyProteinGoal,
+    carbs: profile.dailyCarbsGoal,
+    fat: profile.dailyFatGoal,
+  });
 
   const dayTotals = sumNutrition(meals.map(mealTotals));
   const quickAddDialogRef = useRef<HTMLDialogElement>(null);
@@ -117,13 +126,13 @@ export default function HomePage() {
           <div className="flex flex-col gap-4 md:gap-6">
             <DaySummary
               consumed={Math.round(dayTotals.kcal)}
-              goal={profile.dailyCalorieGoal ?? 2000}
+              goal={goals.kcal ?? 2000}
               protein={Math.round(dayTotals.protein)}
-              proteinGoal={profile.dailyProteinGoal ?? 150}
+              proteinGoal={goals.protein ?? 150}
               carbs={Math.round(dayTotals.carbs)}
-              carbsGoal={profile.dailyCarbsGoal ?? 250}
+              carbsGoal={goals.carbs ?? 250}
               fat={Math.round(dayTotals.fat)}
-              fatGoal={profile.dailyFatGoal ?? 65}
+              fatGoal={goals.fat ?? 65}
               isLoading={isLoading}
               unavailable={unavailable}
               weightHistory={weightHistory}

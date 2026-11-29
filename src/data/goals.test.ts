@@ -4,10 +4,12 @@ import {
   aimedWeeklyKg,
   estimateReachDate,
   goalPaceOf,
+  goalsOn,
   goalStartOf,
   goalStartWeighIn,
   recommendGoals,
   suggestGoalType,
+  type GoalEntry,
   type GoalInput,
 } from './goals';
 
@@ -193,5 +195,69 @@ describe('aimedWeeklyKg', () => {
     expect(aimedWeeklyKg('LOSE_FAT', 0.5, 80)).toBeCloseTo(-0.4);
     expect(aimedWeeklyKg('GAIN_MUSCLE', 0.25, 80)).toBeCloseTo(0.2);
     expect(aimedWeeklyKg('MAINTAIN', 0, 80)).toBe(0);
+  });
+});
+
+describe('goalsOn', () => {
+  const entry = (
+    day: number,
+    hour: number,
+    kcal: number,
+    protein: number | null = null,
+  ): GoalEntry => ({
+    kcal,
+    protein,
+    carbs: null,
+    fat: null,
+    startDate: new Date(2026, 10, day, hour).toISOString(),
+  });
+  const goals = (kcal: number, protein: number | null = null) => ({
+    kcal,
+    protein,
+    carbs: null,
+    fat: null,
+  });
+  const CURRENT = goals(1800, 160);
+  const HISTORY = [
+    entry(1, 8, 2000, 150),
+    entry(10, 20, 2200, 150),
+    entry(20, 8, 1800, 150),
+  ];
+
+  it('gives the goals in force on a past day', () => {
+    expect(goalsOn(HISTORY, '2026-11-05', CURRENT)).toEqual(goals(2000, 150));
+    expect(goalsOn(HISTORY, '2026-11-09', CURRENT)).toEqual(goals(2000, 150));
+  });
+
+  it('counts a goal changed during a day for that whole day', () => {
+    expect(goalsOn(HISTORY, '2026-11-10', CURRENT)).toEqual(goals(2200, 150));
+  });
+
+  it('gives the current goals from the latest change on', () => {
+    expect(goalsOn(HISTORY, '2026-11-20', CURRENT)).toEqual(CURRENT);
+    expect(goalsOn(HISTORY, '2026-11-29', CURRENT)).toEqual(CURRENT);
+  });
+
+  it('gives the first goal to a day before any change', () => {
+    expect(goalsOn(HISTORY, '2026-10-15', CURRENT)).toEqual(goals(2000, 150));
+  });
+
+  it('fills a macro left empty with the next one known, else the current one', () => {
+    const history = [
+      { ...entry(1, 8, 2000), carbs: null },
+      { ...entry(10, 8, 2200), carbs: 250 },
+      entry(20, 8, 1800, 150),
+    ];
+
+    expect(goalsOn(history, '2026-11-05', CURRENT)).toEqual({
+      kcal: 2000,
+      protein: 150,
+      carbs: 250,
+      fat: null,
+    });
+  });
+
+  it('gives the current goals without any history', () => {
+    expect(goalsOn([], '2026-11-05', CURRENT)).toEqual(CURRENT);
   });
 });
