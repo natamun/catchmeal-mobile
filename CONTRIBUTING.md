@@ -176,9 +176,10 @@ erDiagram
     recipe_ingredient {
         int id PK
         int recipe_id FK
-        int food_item_id FK
+        int food_item_id FK "null for a text line"
+        text label "text line, no food"
         int position
-        real quantity "in the food's unit"
+        real quantity "in the food's unit, null for a text line"
         text section "title of the group it belongs to, null if none"
     }
     recipe_step {
@@ -194,13 +195,15 @@ erDiagram
         int servings "cooked, adapted or not"
         int adapted
         int discarded "out of the leftovers"
+        real kcal "with protein, carbs and fat: the totals when cooked"
     }
     batch_ingredient {
         int id PK
         int batch_id FK
-        int food_item_id FK
+        int food_item_id FK "null for a text line"
+        text label "text line, no food"
         int position
-        real quantity "in the food's unit"
+        real quantity "in the food's unit, null for a text line"
         text section
     }
     shopping_item {
@@ -287,8 +290,9 @@ erDiagram
 
 - A meal line stores the calories and macros computed when the meal is saved, so editing or archiving a food or a recipe later leaves past meals unchanged.
 - A recipe's calories and macros are not stored: they come from the current values of its foods. A deleted recipe is archived, like a food, so the meals that logged it keep its name.
-- A batch is a recipe cooked once: a copy of its ingredients and servings, adapted or not, so later edits of the recipe leave it unchanged. What is left of it is its servings minus the servings logged in `meal_item.batch_id`, never stored. Discarding a batch nothing was logged from deletes it; otherwise it is only marked `discarded`, for the journal lines that point to it.
-- The backup file is format 12: it adds `batch`, `batch_ingredient` and `meal_item.batch_id`. An older file restores with no batches.
+- A batch is a recipe cooked once: a copy of its ingredients and servings, adapted or not, with its calories and macros stored when it is cooked, so later edits of the recipe or of a food leave it unchanged. What is left of it is its servings minus the servings logged in `meal_item.batch_id`, never stored. Discarding a batch nothing was logged from deletes it; otherwise it is only marked `discarded`, for the journal lines that point to it.
+- A line of a recipe or of a batch is a food with a quantity, or a free text (`label`, no food, no quantity) counted for no calories. A recipe holds at least one food.
+- The backup file is format 14: 12 added `batch`, `batch_ingredient` and `meal_item.batch_id`, 13 the totals of a batch, 14 the text lines. An older file restores with no batches, or with the batch totals computed from its foods.
 - The shopping list holds each food once: adding it again adds up the quantity, whatever recipe it is for.
 - Training sessions are a logbook: their calories are neither estimated nor added to the goals, because the measured expenditure already holds the training.
 - Some columns are left from earlier versions, empty and no longer read: `met` in `exercise`, the effort once used to estimate those calories; `name` and `duration_minutes` in `workout`, since the sessions became one a day; and `duration_minutes`, `speed_kmh` and `incline_percent` in `workout_exercise` and `workout_template_exercise`, since cardio is logged in sets. A favorite holds no values: a session started from it begins with the sets of the last time.
