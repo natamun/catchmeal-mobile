@@ -6,7 +6,7 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { NavLink, useMatch } from 'react-router';
 
 import { PATHS } from '../../routing/paths';
 import { Brand } from '../ui/Brand';
@@ -40,14 +40,30 @@ const TABS: TabDef[] = [
 
 const NAV_ITEM_CLASS = 'cursor-pointer transition-colors';
 
-/** A tab link, in the top bar or in the bottom bar. */
+/** Brings the page of a tab back to its top (see AppLayout). */
+function scrollTabToTop(path: string) {
+  document
+    .querySelector(`[data-tab-scroller="${path}"]`)
+    ?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/**
+ * A tab link, in the top bar or in the bottom bar. A tap on the tab already
+ * shown brings its page back to the top.
+ */
 function NavItem({ tab, variant }: NavItemProps) {
   const Icon = tab.icon;
+  const path = PATHS[tab.id];
+  const isShown = useMatch(path) !== null;
+  const onClick = () => {
+    if (isShown) scrollTabToTop(path);
+  };
 
   if (variant === 'top') {
     return (
       <NavLink
-        to={PATHS[tab.id]}
+        to={path}
+        onClick={onClick}
         title={tab.label}
         className={({ isActive }) =>
           `${NAV_ITEM_CLASS} flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${
@@ -65,7 +81,8 @@ function NavItem({ tab, variant }: NavItemProps) {
 
   return (
     <NavLink
-      to={PATHS[tab.id]}
+      to={path}
+      onClick={onClick}
       className={({ isActive }) =>
         `${NAV_ITEM_CLASS} block w-full px-1 py-1.5 text-xs font-medium ${
           isActive ? 'text-theme-800' : 'text-theme-600'

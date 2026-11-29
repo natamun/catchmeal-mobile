@@ -7,6 +7,7 @@ What changed in each version of CatCHMeal, the latest first. The format follows 
 ### Added
 
 - A recipe can hold a line written as a text, such as « sel, poivre », counted for no calories: type it in the ingredient search, then « Ajouter en texte ». It goes to the shopping list as a free text, and to the AI with the recipe.
+- A tap on the tab already shown in the tab bar brings its page back to the top.
 
 ### Changed
 
